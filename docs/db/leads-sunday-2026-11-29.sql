@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 99 | A: 83 | B: 16
+-- Total: 100 | A: 84 | B: 16
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 44 (44%) | Education: 22 (22%) | Hospitality: 20 (20%) | Clinic/Other: 13 (13%)
+--   Offices: 45 (45%) | Education: 22 (22%) | Hospitality: 20 (20%) | Clinic/Other: 13 (13%)
+-- Batch 50 (parallel research fan-out): added 1 A-grade Offices (Torque Digital, Henderson -
+--   independent large-format/retail-execution commercial print company founded 2008, named co-
+--   Directors Kris Hassett and Liam Talbot confirmed on own site's full team page, 10 staff named).
+--   Independent-removalist niche came back dry for the A-grade bar - every candidate found is
+--   explicitly home-based with no fixed depot, a poor fit for this campaign's physical-premises
+--   requirement. A forest-school/homeschool-co-op sweep also came back fully dry (multi-site chains,
+--   mobile-only programmes, or informal Facebook-group-organised co-ops with no dedicated premises).
+--   File has now reached 100 leads for this run (84 A, 16 B) - 61 more than the 39 this firing
+--   inherited. Offices has run well over its 40% target (45%) since most remaining untried niches
+--   skewed that way tonight; future batches should favour Education/Hospitality/Clinic-if-standout to
+--   bring the mix back toward target.
 -- Batch 49 (parallel research fan-out): added 1 A-grade Offices (JDW Chartered Accountants Limited,
 --   Ellerslie - boutique CA practice with 4+ named directors, named Director Serena Irving with
 --   personal email confirmed on own site's directors page). A Hospitality sweep of Three Kings/Mt
@@ -815,6 +826,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'JDW Chartered Accountants Limited', 'Offices', 'https://www.jdw.co.nz', NULL, '127 Main Highway, Ellerslie, Auckland 1051', 'Serena Irving', 'Director', 'serenai@jdw.co.nz', '09 526 9681', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique chartered accounting practice, single Ellerslie office, not a chain. Named Director Serena Irving confirmed with personal email on own site''s Our Directors page. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('JDW Chartered Accountants Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('serenai@jdw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Torque Digital', 'Offices', 'https://torquedigital.com', 'approx 10', '8 Collard Place, Henderson, Auckland 0610', 'Kris Hassett and Liam Talbot', 'Directors', 'sales@torquedigital.com', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent large-format/retail-execution commercial print company founded 2008, single Henderson site, not a chain. Named co-Directors Kris Hassett and Liam Talbot confirmed on own site''s full team page (10 named staff). Email confirmed on own site''s Contact Us page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Torque Digital'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@torquedigital.com'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
