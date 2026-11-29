@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 141 | A: 118 | B: 23
+-- Total: 143 | A: 120 | B: 23
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 55 (39%) | Education: 31 (22%) | Hospitality: 35 (25%) | Clinic/Other: 20 (14%)
+--   Offices: 55 (38%) | Education: 31 (22%) | Hospitality: 35 (24%) | Clinic/Other: 22 (15%)
+-- Batch 80 (00:00 NZT Monday, coordinator, from a report-only fork mining the productive CrossFit
+--   niche further): added 2 more A-grade Clinic/Other CrossFit affiliate boxes - CrossFit
+--   Birkenhead (named Owner + Head Coach Paul Davies, opened 2009) and CrossFit Daedalus (named
+--   Coach Marc Gordon, ownership role per CrossFit.com's official directory rather than the own
+--   site itself - worth a quick recheck). Both single-site, named contact + own-site email, MX ok.
+--   A third candidate, CrossFit Kia Maia (B-grade, own-site email but no named contact found), was
+--   DELIBERATELY NOT added - Clinic/Other has now reached its ~15% cap exactly (22/143) with these
+--   two, and a weak B-grade add would push it over for no real quality gain this close to the
+--   deadline. STOP adding any more Clinic/Other leads for the rest of this firing. Mix is now very
+--   close to ideal across every category.
 -- Batch 79 (23:59 NZT, coordinator, from a report-only fork): added 2 A-grade Hospitality - Agnes
 --   (Birkenhead wine bar/bistro in a former butchery, named Owners/Operators Fran and Aaron
 --   Mazza-Carson via Denizen press; note this name appeared only in an earlier batch's notes as a
@@ -1263,6 +1273,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Water Boy', 'Hospitality', 'https://www.waterboystheliers.co.nz', NULL, '413 Tamaki Drive, St Heliers, Auckland', 'Paddy (Patrick) Kean and Victoria Blake', 'Owners', 'thirsty@waterboystheliers.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. New (2026) independent coastal pub/restaurant on the St Heliers waterfront, not a chain. Named owners confirmed via Stuff/The Denizen/Urban List press (the couple also owns a second venue, The Corner in Remuera, since 2016 - 2 Auckland sites total, under the chain threshold; The Corner is not already in docs/db under any name checked). Email confirmed on own site''s mailto link, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Water Boy'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('thirsty@waterboystheliers.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CrossFit Birkenhead', 'Clinic/Other', 'https://crossfitbirkenhead.co.nz', NULL, '22 Mokoia Road, Birkenhead, Auckland', 'Paul Davies', 'Owner + Head Coach', 'info@crossfitbirkenhead.co.nz', '021 784 988', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent CrossFit affiliate box, opened 2009 (North Shore''s first), single site, not a chain. Named Owner + Head Coach Paul Davies confirmed on own site''s Coaches page, matching an NZ Herald feature. Email confirmed on own site homepage. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CrossFit Birkenhead'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crossfitbirkenhead.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CrossFit Daedalus', 'Clinic/Other', 'https://crossfitdaedalus.co.nz', NULL, '8/18 Hannigan Drive, St Johns, Auckland 1072', 'Marc Gordon', 'Coach (listed as Owner on CrossFit.com''s official affiliate directory)', 'info@crossfitdaedalus.co.nz', '021 235 6533', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent CrossFit affiliate box, single St Johns site, not a chain. Named on own site''s Coaches page as "CrossFit Coach | Strength & Powerlifting"; ownership role sourced from CrossFit.com''s official affiliate directory rather than own site - worth a quick recheck of exact title. Email decoded from own site''s Cloudflare-obfuscated mailto (not guessed). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CrossFit Daedalus'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crossfitdaedalus.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
