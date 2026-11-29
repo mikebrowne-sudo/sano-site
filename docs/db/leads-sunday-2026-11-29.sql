@@ -2,9 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 133 | A: 111 | B: 22
+-- Total: 134 | A: 112 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 54 (41%) | Education: 31 (23%) | Hospitality: 30 (23%) | Clinic/Other: 18 (14%)
+--   Offices: 54 (40%) | Education: 31 (23%) | Hospitality: 31 (23%) | Clinic/Other: 18 (13%)
+-- Batch 74 (23:50 NZT, coordinator, from a report-only fork - no file/git access given to the fork
+--   this round to avoid repeating the earlier race condition): added 1 A-grade Hospitality
+--   (Est.1901, Ponsonby Road - independent cocktail/wine bar, new part-owner Evelin Stjepanek named
+--   via Denizen press as of a March 2026 ownership change, email confirmed on own site, MX ok). A
+--   parallel Education round-3 sweep (named-founder Montessori centres, chess/STEM academies) came
+--   back fully dry - confirms those niches are exhausted for this run (no candidate had both a
+--   named decision-maker AND an own-site email; Chess Power spans 6 NZ regions with no fixed single
+--   Auckland premises, excluded on that basis too). Mix remains close to ideal across every category.
 -- Batch 73 (23:50 NZT, coordinator, verified from a parallel fork's earlier research): added 1
 --   A-grade Hospitality (Truth or Dare, Auckland CBD/Snickel Lane - independent cocktail bar opened
 --   2025 by named Founder Theo Tjandra, 2025 Lewisham Awards Best Bartender winner; email confirmed
@@ -1174,6 +1182,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Truth or Dare', 'Hospitality', 'https://truthordarebar.com', NULL, 'Snickel Lane, 9/23 Customs Street East, Auckland CBD, Auckland 1010', 'Theo Tjandra', 'Founder', 'truthordarebar@gmail.com', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent cocktail bar opened 2025 by award-winning bartender Theo Tjandra (2025 Lewisham Awards Best Bartender), named Founder confirmed on own site. Free-mail (Gmail) address but it is the one the business itself publishes on its own site for press/general enquiries. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Truth or Dare'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('truthordarebar@gmail.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Est.1901', 'Hospitality', 'https://www.est1901.com', NULL, '224 Ponsonby Road, Auckland', 'Evelin Stjepanek', 'Owner', 'bar@est1901.com', '09 360 1901', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent cocktail and wine bar on Ponsonby Road, single site, not a chain. New part-owner Evelin Stjepanek named via a Denizen press profile (became business partner with existing owners March 2026; exact title/ownership split not explicit on own site, worth a quick recheck). Email confirmed directly on own site''s Contact section, MX ok (Spark Business Mail).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Est.1901'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('bar@est1901.com'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
