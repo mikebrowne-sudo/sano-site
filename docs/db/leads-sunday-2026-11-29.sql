@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 124 | A: 105 | B: 19
+-- Total: 126 | A: 106 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 51 (41%) | Education: 30 (24%) | Hospitality: 26 (21%) | Clinic/Other: 17 (14%)
+--   Offices: 51 (40%) | Education: 30 (24%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+-- Batch 65: West Auckland wine-country and dessert-restaurant sweep. Added 1 A-grade Hospitality
+--   (Miann, Auckland CBD/Britomart - independent dessert restaurant/patisserie + chocolate factory, 2
+--   Auckland sites under the chain threshold, named Founder Brian Campbell with personal email
+--   confirmed on own site) and 1 B-grade Hospitality (The Riverhead, Riverhead - independent historic
+--   pub/restaurant complex, email confirmed on own site, no named owner found). Dropped a duplicate
+--   (The Hunting Lodge Winery, Waimauku - already in DB from the 2026-07-06 seed file). Security-
+--   guard-training and large-salon niches both came back dry (no named directors/owners findable).
+--   B-grade now at 16% of total, still comfortably under the ~20% cap. Mix remains close to ideal
+--   across every category.
 -- Batch 64: boutique recruitment and civil/structural engineering sweep. Added 1 A-grade Offices
 --   (Micius Consultants, Takapuna - independent civil/structural engineering consultancy, three named
 --   Directors each with a personal own-site email). 3rdeye Recruitment (CBD) had a named Director
@@ -1073,6 +1082,11 @@ select 'Micius Consultants', 'Offices', 'https://www.micius.co.nz', NULL, '1/33A
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Micius Consultants'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('Benson.Zhang@micius.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Miann', 'Hospitality', 'https://miannchocolatefactory.com', NULL, '57 Fort Street, Auckland CBD, Auckland', 'Brian Campbell', 'Founder / Pastry Chef', 'brian@miann.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent dessert restaurant/patisserie and chocolate factory, 2 Auckland sites (Britomart + Ponsonby, after the former Morningside site closed) under the chain threshold. Named Founder Brian Campbell (with wife/co-founder Roselle Campbell) confirmed on own site, personal email. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Miann'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('brian@miann.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -1289,3 +1303,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Red Shed Palazzo', 'Hospitality', 'https://www.redshedpalazzo.co.nz', NULL, '16 Jesmond Road, Karaka, Auckland 2578', NULL, NULL, 'eat@redshedpalazzo.co.nz', '09 294 6687', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent garden cafe/restaurant and wedding/function venue, single Karaka site, not a chain. Operators named only via a third-party listing (Paul and Kristina Smith) with no explicit ownership title confirmed on own site, so capped at B. Email confirmed on own site''s Contact page, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Red Shed Palazzo'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('eat@redshedpalazzo.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Riverhead', 'Hospitality', 'https://www.theriverhead.co.nz', 'approx 20-50', '33 York Terrace, Riverhead, Auckland 0820', NULL, NULL, 'book@theriverhead.co.nz', '09 412 8902', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent historic pub/restaurant complex (Landing Restaurant, Portage Bar, Boat House), single Riverhead site, not a chain. Email confirmed on own site, MX ok. No named owner/manager findable on own site - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Riverhead'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('book@theriverhead.co.nz'));
