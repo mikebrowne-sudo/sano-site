@@ -2,9 +2,27 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 43 | A: 36 | B: 7
+-- Total: 48 | A: 41 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 16 (37%) | Education: 10 (23%) | Hospitality: 11 (26%) | Clinic/Other: 6 (14%)
+--   Offices: 20 (42%) | Education: 11 (23%) | Hospitality: 11 (23%) | Clinic/Other: 6 (13%)
+-- Batch 22 (parallel research fan-out): 3 parallel sweeps (Offices-east, Offices-west, Education
+--   non-chain niches). Added 4 A-grade Offices: Macfie Architecture (Devonport, boutique heritage-
+--   renovation practice, named Architectural Director Michael Macfie), TD Structures (Eden Terrace,
+--   boutique structural engineering, named Director Damian Linehan), Knowhow Limited NZ (Parnell,
+--   boutique employment-law/HR consultancy, named Director Sylvia Wood), FixHR (Mairangi Bay, boutique
+--   HR/employment-relations consultancy, named Founder/Director Ainsley Palairet - also has Wellington/
+--   Lower Hutt offices outside Auckland, so still under the 3-Auckland-site chain threshold). Added 1
+--   A-grade Education: Stow Austin Studio (Glendowie + Epsom, independent dance school, 2 sites under
+--   the chain threshold - named co-director Kristy Austin confirmed directly on own site's contact
+--   page next to her email, though her "Co-Director" title and the Glendowie street address are
+--   sourced from third-party listings rather than the studio's own site - flagged for a quick human
+--   recheck before contact). Eastern-suburb sweep (St Heliers/Mission Bay/Kohimarama/Glendowie/
+--   Meadowbank/Orakei/Glen Innes/Panmure) was mostly dry - most candidates lacked an own-site named
+--   contact or a reachable own site (one promising St Heliers law firm, Johnston Prichard Fee, dropped
+--   after its own site returned repeated 503s). Recruitment-agency and signage-company niches both came
+--   back dry (solo operators, no physical office, or directory-only). Mix is now very close to ideal
+--   across all four categories - Offices has edged slightly over its 40% target, so ease off Offices
+--   next batch in favour of Education/Hospitality/Clinic-if-standout.
 -- Batch 21 (parallel research fan-out, 9:05pm resume): pushed Offices (under target) and Education via
 --   two parallel fresh-suburb sweeps. Added 3 A-grade Offices (VGA Chartered Accountants/Mt Eden, named
 --   Founder/Director Virginia Gomes; KRISP Design/Kingsland, named Director/Founder Paul Jeffcoat;
@@ -243,6 +261,31 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Three Kings Early Learning Centre', 'Education', 'https://threekingselc.co.nz', NULL, '926 Mount Eden Road, Three Kings, Auckland 1024', 'Tracy Jensen', 'Centre Manager', 'admin@threekingselc.co.nz', '09 948 2162', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent, privately-owned single-site ECE centre in Three Kings - confirmed distinct from the nearby Kindercare and Brilliant Minds centres in the same suburb, not a chain. Named Centre Manager Tracy Jensen confirmed on own site''s Team page (threekingselc.co.nz/team). Email and address confirmed on own site''s Contact Us page, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Three Kings Early Learning Centre'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@threekingselc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Macfie Architecture', 'Offices', 'https://macfiearchitecture.co.nz', 'approx 2-5', '3 Devon Lane, Devonport, Auckland', 'Michael Macfie', 'Architectural Director', 'michael@macfiearchitecture.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique heritage-renovation architecture practice, single Devonport office, not a chain. Named Architectural Director Michael Macfie (alongside Practice Director Rebecca Macfie) confirmed on own site with personal email. MX ok (mail.macfiearchitecture.co.nz).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Macfie Architecture'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('michael@macfiearchitecture.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'TD Structures', 'Offices', 'https://tdstructures.co.nz', 'approx 5-10', '8b Charlotte Street, Eden Terrace, Auckland 1021', 'Damian Linehan', 'Director', 'engineer@tdstructures.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique structural engineering firm, single Eden Terrace office, not a chain. Named Director Damian Linehan (CPEng, took over the firm 2017/18 from retired founders, alongside co-director Guy Wood) confirmed on own site''s About page. Email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('TD Structures'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('engineer@tdstructures.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Knowhow Limited NZ', 'Offices', 'https://www.knowhow.co.nz', 'approx 5-10', 'Suite 4, Level 1, Heards Building, 168 Parnell Road, Parnell, Auckland', 'Sylvia Wood', 'Director', 'knowhow@knowhow.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique employment-law/HR consultancy, single Parnell office, not a chain. Named Director Sylvia Wood (Employment Law Institute of NZ member) confirmed on own site''s About page. Email and address published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Knowhow Limited NZ'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('knowhow@knowhow.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'FixHR', 'Offices', 'https://www.fixhr.co.nz', 'approx 5-10', '28 Constellation Drive, Mairangi Bay, Auckland 0632', 'Ainsley Palairet', 'Founder and Director', 'ainsley@fixhr.co.nz', '0800 434 947', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique HR/employment-relations consultancy, Mairangi Bay office (also has Wellington/Lower Hutt offices outside Auckland - still under the 3-Auckland-site chain threshold). Founder and Director Ainsley Palairet confirmed via own-site structured data and bio page. Personal email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('FixHR'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('ainsley@fixhr.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Stow Austin Studio', 'Education', 'https://www.stowaustinstudio.co.nz', NULL, '323 Riddell Road, Glendowie, Auckland 1071', 'Kristy Austin', 'Co-Director', 'kristy@stowaustinstudio.co.nz', '021 440 088', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent dance school with 2 Auckland sites (Glendowie/St Heliers and Epsom - under the 3-site chain threshold). Co-Director Kristy Austin named directly on the studio''s own Contact page right next to her personal email (which is confirmed on the same own-site page, MX ok - mail.stowaustinstudio.co.nz). Caveat: the "Co-Director" title and the Glendowie street address were sourced from third-party listings (a PlaySport profile and a Yellow directory listing), not stated on the studio''s own site - worth a quick recheck before contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Stow Austin Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kristy@stowaustinstudio.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
