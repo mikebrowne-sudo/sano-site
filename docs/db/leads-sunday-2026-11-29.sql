@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 36 | A: 29 | B: 7
+-- Total: 38 | A: 31 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 13 (36%) | Education: 9 (25%) | Hospitality: 9 (25%) | Clinic/Other: 5 (14%)
+--   Offices: 13 (34%) | Education: 9 (24%) | Hospitality: 11 (29%) | Clinic/Other: 5 (13%)
+-- Batch 19: new sourcing angle - searched specifically for businesses that opened in 2025/2026
+--   (fresher press coverage, less likely to already be in this campaign's list). Added 2 A-grade
+--   Hospitality: Florets (Grey Lynn - independent bakery/cafe, first bricks-and-mortar store, named
+--   Founder Maya Handley; a prior pass had logged "Florets" as a dead end on a weaker surname-only
+--   signal, this pass confirms the full name via press + email directly on own site) and Aarth
+--   (Parnell - new fine-dining Indian restaurant, chef Vicky Shah's solo debut after Cassia/Sidart/
+--   The French Café). Hospitality is now a little over its ~20% target (29%) on strong standout
+--   finds - fine to let it run slightly over given lead quality, but ease off unless something
+--   exceptional turns up. This "recent openings" angle looks more promising than most other recently
+--   tried veins and is worth repeating.
 -- Batch 18: added 1 B-grade Education (Early Explorers Childcare Centre, Avondale - ERO-confirmed
 --   family-owned single-site ECE centre, no named owner found on own site so capped at B). A broad
 --   "wildcard" sweep across all four categories (optometrists, golf academies, immigration law,
@@ -310,6 +320,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Net Branding Limited', 'Offices', 'https://netbranding.co.nz', 'approx 5-10', '165 Orakei Road, Remuera, Auckland 1050', 'Cathy Mellett', 'Founder and Director', 'sales@netbranding.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent digital marketing agency, single Remuera office, founded 2008. Founder and Director Cathy Mellett named via her own bio page on the firm''s own site. Email confirmed on own site''s About/Contact pages, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Net Branding Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@netbranding.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Florets', 'Hospitality', 'https://florets.nz', NULL, '596 Great North Road, Grey Lynn, Auckland', 'Maya Handley', 'Founder', 'maya@florets.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent bakery/cafe, first brick-and-mortar store (evolved from a by-delivery micro-bakery), single Grey Lynn site, opened 2025. Founder Maya Handley named via Concrete Playground/The Denizen press coverage of the opening. Email confirmed directly on own site, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Florets'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('maya@florets.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Aarth', 'Hospitality', 'https://aarth.co.nz', NULL, '1/333 Parnell Road, Parnell, Auckland 1052', 'Vicky Shah', 'Owner and Head Chef', 'hello@aarth.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. New fine-dining Indian restaurant, chef Vicky Shah''s debut solo venture (ex-Cassia, Sidart, The French Café), single Parnell site opened 2026. Named and role confirmed via a Denizen "Yes Chef" feature and Verve Magazine. Email confirmed on own site, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Aarth'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@aarth.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Orakei Bay Village', 'Hospitality', 'https://www.orakeibay.co.nz', NULL, '231 Orakei Road, Remuera, Auckland', 'Hannah Ness', 'Venue Manager', 'events@orakeibay.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterside wedding/function venue complex with 5 function spaces, Remuera - single site, not a chain. Named Venue Manager Hannah Ness confirmed on own site''s About page, email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
