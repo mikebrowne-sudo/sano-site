@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 115 | A: 97 | B: 18
+-- Total: 116 | A: 98 | B: 18
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 47 (41%) | Education: 29 (25%) | Hospitality: 25 (22%) | Clinic/Other: 14 (12%)
+--   Offices: 47 (41%) | Education: 29 (25%) | Hospitality: 25 (22%) | Clinic/Other: 15 (13%)
+-- Batch 57: standout-only optometry recheck (prior runs/batches dropped most independent optometrists
+--   on Ocula Group acquisition or no own-site email). Added 1 A-grade Clinic/Other (Milford
+--   Optometrists, Milford/North Shore - independent single-site practice, not Ocula-owned, named
+--   Owner-Optometrist Melissa Hay confirmed on own site). Confirmed Albany Optometrists (checked as a
+--   candidate) is ALREADY in the DB from the 2026-10-11 run - correctly skipped. Chocolate/dessert-bar
+--   niche came back dry for the staff-size bar (most are solo/small-team artisan makers). Clinic/Other
+--   now at 13%, still comfortably under its 15% cap.
 -- Batch 56: pushed into genuinely fresh South Auckland growth-suburb accounting (Karaka) and a
 --   Hobsonville Point cafe recheck. Added 1 A-grade Offices (Martin Davidson & Associates, Karaka -
 --   independent accounting/tax/trust firm, named Managing Director Martin Thomas confirmed on own
@@ -966,6 +973,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Martin Davidson & Associates', 'Offices', 'https://www.martindavidson.co.nz', NULL, '38 Leamy Way, Karaka, Auckland 2578', 'Martin Thomas', 'Managing Director', 'office@martindavidson.co.nz', '09 294 6262', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent accounting/tax/trust advisory firm, single Karaka office, not a chain - fresh South Auckland growth-area suburb for this campaign. Named Managing Director Martin Thomas confirmed on own site''s About Us page. Office email confirmed on own site''s Contact Us page, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Martin Davidson & Associates'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('office@martindavidson.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Milford Optometrists', 'Clinic/Other', 'https://www.milfordoptometrists.co.nz', NULL, '155 Kitchener Road, Milford, Auckland 0620', 'Melissa Hay', 'Optometrist / Owner', 'info@milfordoptometrists.co.nz', '09 489 4797', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent single-site optometry practice, not Ocula Group/consolidator-owned. Owner-optometrist Melissa Hay named on own site''s About page (practice owner since joining in 2003). Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Milford Optometrists'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@milfordoptometrists.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
