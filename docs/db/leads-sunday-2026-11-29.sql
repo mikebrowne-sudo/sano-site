@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 127 | A: 107 | B: 20
+-- Total: 128 | A: 108 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 52 (41%) | Education: 30 (24%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+--   Offices: 53 (41%) | Education: 30 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+-- Batch 67: interior-design studio sweep in fresh suburbs (Remuera/Parnell/Epsom - distinct from the
+--   dry Albany/Browns Bay/Milford/Northcote/Henderson/Mt Wellington/Penrose pass logged earlier).
+--   Added 1 A-grade Offices (Nicola Manning Design Limited, Remuera - independent boutique interior-
+--   design studio since 2002, confirmed physical appointment-only studio address, named Principal
+--   Designer Nicola Manning confirmed on own site). Hello Saturday (Mt Eden) had a named Director
+--   with personal email but no confirmed street address anywhere on its own site - likely a home
+--   studio, dropped per the physical-premises requirement. One Plus One Communications and Cocohills
+--   candidates from a PR-agency sweep turned out to be ALREADY in the DB - correctly skipped. Offices
+--   has edged a little over its 40% target (41%) - fine for now given total volume, but ease off
+--   further Offices pushes unless standout.
 -- Batch 66: Flat Bush law/accounting, travel agency, and employment-law sweeps. Added 1 A-grade
 --   Offices (Garry Pollak & Co, Auckland CBD - independent boutique employment-law specialist firm
 --   since 1989, named Founder Garry Pollak confirmed on own site with personal email). Shortall
@@ -1100,6 +1110,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Garry Pollak & Co', 'Offices', 'https://www.garrypollak.com', NULL, 'Level 14, 57 Fort Street, Auckland CBD, Auckland', 'Garry Pollak', 'Founder / Barrister & Solicitor', 'gpollak@garrypollak.co.nz', '09 302 2117', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique employment-law specialist firm since 1989, single Fort Street office, not a chain. Named Founder Garry Pollak confirmed on own site''s Contact page with personal email. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Garry Pollak & Co'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('gpollak@garrypollak.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Nicola Manning Design Limited', 'Offices', 'https://nmdesign.co.nz', NULL, '41 Upland Road, Remuera, Auckland 1050', 'Nicola Manning', 'Principal Designer / Director', 'hello@nmdesign.co.nz', '09 523 0108', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique interior-design studio since 2002, single Remuera studio (appointment-only, confirmed physical address), not a chain. Named Principal Designer Nicola Manning confirmed on own site. Email confirmed on own site''s Contact page, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Nicola Manning Design Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@nmdesign.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
