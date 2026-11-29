@@ -2,9 +2,22 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 4 | A: 2 | B: 2
+-- Total: 12 | A: 8 | B: 4
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 2 (50%) | Education: 0 (0%) | Hospitality: 2 (50%) | Clinic/Other: 0 (0%)
+--   Offices: 7 (58%) | Education: 3 (25%) | Hospitality: 2 (17%) | Clinic/Other: 0 (0%)
+-- Batch 3 (parallel research fan-out): Offices - East Auckland yielded 3 A-grade (Waipuna Law/East
+--   Tamaki, Monteck Carter chartered accountants/Botany, James Donovan Lawyers/Howick - 1970-era
+--   multi-generational firm) and 2 B-grade (Premium IT/East Tamaki, Business Buddy Chartered
+--   Accountants/East Tamaki - both own-site email but no named contact). Offices is now well over
+--   its 40% target (58%) - next batches should favour Education and Hospitality, and only add an
+--   Office lead if truly standout. B-grade is at 4 of 12 (33%), over the ~20% cap - prefer A-grade
+--   only from here until the ratio comes back down.
+-- Batch 2 (parallel research fan-out): Education - 3 independent Christian schools (Manukau
+--   Christian School/Manurewa, Pukekohe Christian School, Tyndale Park Christian School/Flat Bush),
+--   each its own standalone charitable trust/proprietor (not part of a chain), named Principal,
+--   admin@ email published on the school's own site, MX ok. South/East Auckland ECE and PTE search
+--   was mostly chains (BestStart, Kindercare, Kauri Kids, Kiwi Supertots, Elim Christian College -
+--   3 campuses) or no-email dead ends (MSL Training, On Demand Training, Actions for Survival).
 -- Context: prior runs (2026-10-11, 2026-11-22, plus multiple sales-leads-seed files on main) have
 --   heavily mined inner/central Auckland suburbs (Ponsonby, Parnell, Newmarket, Mt Eden, Grey Lynn,
 --   Herne Bay, CBD, Takapuna, Devonport) across most sectors. This run's strategy: push out to
@@ -37,6 +50,36 @@ select 'Studio Nine', 'Offices', 'https://studionine.co.nz', 'approx 5-10', '33-
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Studio Nine'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('katrina@studionine.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Manukau Christian School', 'Education', 'https://manukauchristian.school.nz', NULL, '77 Rogers Road, Manurewa, Auckland', 'Scott Kennedy', 'Principal', 'admin@manukauchristian.school.nz', '09-269-1050', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent Year 1-13 Christian school (Christian Schools of Auckland Charitable Trust, single Manurewa site, not a multi-site chain), own fixed campus. Principal Scott Kennedy named via Education Counts school profile; email published on school''s own homepage (manukauchristian.school.nz). MX ok (Outlook).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Manukau Christian School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@manukauchristian.school.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pukekohe Christian School', 'Education', 'https://pcschool.co.nz', NULL, 'Pukekohe, Auckland', 'Carolyn Cornu', 'Principal', 'admin@pcschool.co.nz', '09-238-6449', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent single-site Christian school (Pukekohe Christian School Trust, separate proprietor from Manukau Christian School). Principal Carolyn Cornu named on school''s own About Us page. Email published on school''s own homepage, MX ok (Outlook). Exact street number not confirmed on-site - verify before a physical mailing.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pukekohe Christian School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@pcschool.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Tyndale Park Christian School', 'Education', 'https://tyndalepark.school.nz', NULL, '180 Murphys Road, Flat Bush, Auckland 2019', 'Prasad Patchigalla', 'Principal', 'admin@tyndalepark.school.nz', '09-274-9771', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent single-site Christian school, Years 1-13, own Flat Bush campus (Tyndale Park Christian School Trust, standalone proprietor). Principal Prasad Patchigalla named and signed on school''s own About Us page. Email published on same page/footer, MX ok (Google Workspace). Footer and a vacancies sub-page show two different street numbers (180 vs 206) - confirm on arrival.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Tyndale Park Christian School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@tyndalepark.school.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Waipuna Law', 'Offices', 'https://waipunalaw.co.nz', 'approx 5-10', '103C Harris Road, East Tamaki, Auckland 2013', 'Paul Wilson', 'Principal Lawyer', 'lawhelp@waipunalaw.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique East Tamaki law firm, own real office premises. Named Principal Lawyer Paul Wilson confirmed on own site (waipunalaw.co.nz/contact), email published on same page, MX ok (Outlook). Single-site practice, not a chain.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Waipuna Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('lawhelp@waipunalaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Monteck Carter', 'Offices', 'https://mc2ca.co.nz', 'approx 10-15', 'Level 1, Building 5, Eastside Business Park, 15 Accent Drive, Botany, Auckland', 'Michael Tobeck', 'Partner', 'administrator@mc2ca.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Botany/East Tamaki chartered accounting practice, own leased office. Named Partner Michael Tobeck confirmed on own About page ("Principal Details" list), matches a client testimonial naming him by first name as the firm''s adviser. Email published on own contact page, MX ok (Outlook). Single Auckland office, not a chain.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Monteck Carter'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('administrator@mc2ca.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'James Donovan Lawyers', 'Offices', 'https://jamesdonovan.co.nz', 'approx 6-10', '22 Picton St, Howick, Auckland 2014', 'Lizelle Smit', 'Office Manager', 'lizelle@jamesdonovan.co.nz', '09 534 7169', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Multi-generational Howick law firm trading since 1970, own premises (renovated 2023 per own site). Named Office Manager Lizelle Smit with personal email confirmed on own About/team page, MX ok (Outlook). Single-site practice, not a chain.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('James Donovan Lawyers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('lizelle@jamesdonovan.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -48,3 +91,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Hello Sailor', 'Hospitality', 'https://www.hellosailor.co.nz', NULL, 'Half Moon Bay Marina, East Auckland', NULL, NULL, 'manager@hellosailor.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterfront restaurant/bar at Half Moon Bay Marina, East Auckland - single site. manager@hellosailor.nz confirmed via own site https://www.hellosailor.co.nz, MX ok (Outlook/Microsoft 365). Role-based address, no named venue manager found - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Hello Sailor'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@hellosailor.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Premium IT', 'Offices', 'https://www.premiumit.co.nz', 'approx 2-9', 'Building 1, Unit B, 15 Accent Drive, East Tamaki, Auckland 2013', NULL, NULL, 'hello@premiumIT.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. East Tamaki managed-IT/cloud VoIP firm, real office premises (GoodFirms lists 2-9 staff). Email published on own site (premiumit.co.nz/contact), MX ok. No named decision-maker found - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Premium IT'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@premiumIT.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Business Buddy Chartered Accountants (JP Associates Ltd)', 'Offices', 'https://businessbuddy.co.nz', 'approx 5-10', '2 Birmingham Road, East Tamaki, Auckland 2013', NULL, NULL, 'info@jpassociates.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. East Tamaki chartered accounting practice (trades as Business Buddy), own office premises. Email published on own site (businessbuddy.co.nz/contact and /team), MX ok (Outlook). No named director/partner confirmed as this entity''s current principal - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Business Buddy Chartered Accountants (JP Associates Ltd)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@jpassociates.co.nz'));
