@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 74 | A: 60 | B: 14
+-- Total: 77 | A: 63 | B: 14
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 31 (42%) | Education: 19 (26%) | Hospitality: 15 (20%) | Clinic/Other: 9 (12%)
+--   Offices: 32 (42%) | Education: 20 (26%) | Hospitality: 15 (19%) | Clinic/Other: 10 (13%)
+-- Batch 33 (parallel research fan-out, A-grade-only directive since B-grade quota is nearly full):
+--   added 1 A-grade Offices (CivilPlan Consultants Limited, Manukau - civil engineering/planning/
+--   surveying consultancy, 2 Auckland offices under the chain threshold, named Managing Director Mike
+--   Smith), 1 A-grade Clinic/Other (Eden Orthodontics, Mt Eden - independent specialist orthodontic
+--   practice, named Specialist Orthodontist Dr Rachel Smith, who the own site implies leads the
+--   practice though no explicit "owner" title is stated - worth a quick recheck), and 1 A-grade
+--   Education (Browne School of Art Ltd, Grey Lynn - independent fine-arts school since 2013, named
+--   Founder Matthew Browne). Landscape architecture and pottery/ceramics niches were both thin for the
+--   A-grade bar (mostly solo/home-based practitioners with no confirmed physical office or no own-site
+--   email). Mix remains close to ideal across every category.
 -- Batch 32 (parallel research fan-out): added 1 A-grade Hospitality (The Alderman, Henderson -
 --   independent cafe/eatery in a heritage building, named co-owners/business partners Donna Hutchins
 --   and Shaun Margan via The Denizen press, ~25 years' industry experience each) and 1 B-grade
@@ -526,6 +536,21 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Alderman', 'Hospitality', 'https://aldermanhenderson.co.nz', NULL, '22 Alderman Drive, Henderson, Auckland', 'Donna Hutchins and Shaun Margan', 'Owners/Business Partners', 'info@aldermanhenderson.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent cafe/eatery in a heritage Henderson building, single site, self-described as "independently owned," not a chain. Named co-owners/business partners Donna Hutchins and Shaun Margan (~25 years'' industry experience each) confirmed via a The Denizen press feature. Email confirmed on own site, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Alderman'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@aldermanhenderson.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CivilPlan Consultants Limited', 'Offices', 'https://civilplan.co.nz', NULL, 'Van Den Brink House, Level 1, 652 Great South Road, Manukau 2104', 'Mike Smith', 'Managing Director', 'info@civilplan.co.nz', '09 222 2445', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Civil engineering/planning/surveying consultancy, 2 Auckland offices (Manukau and Auckland CBD) - under the 3-site chain threshold, not a franchise/chain brand. Named Managing Director Mike Smith confirmed on own site''s Team page. Email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CivilPlan Consultants Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@civilplan.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Eden Orthodontics', 'Clinic/Other', 'https://www.edenorthodontics.co.nz', NULL, '114 Dominion Road, Mt Eden, Auckland 1024', 'Dr Rachel Smith', 'Specialist Orthodontist', 'theteam@edenorthodontics.co.nz', '(09) 623-4104', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent single-site specialist orthodontic practice, Mt Eden, not consolidator-owned. Named Specialist Orthodontist Dr Rachel Smith confirmed on own site''s Meet the Team page, which implies she leads the practice ("I''m proud to lead an incredible team") though no explicit "owner" title is stated - worth a quick recheck before contact. Email confirmed on own site, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Eden Orthodontics'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('theteam@edenorthodontics.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Browne School of Art Ltd', 'Education', 'https://www.browne.school.nz', NULL, '194 Great North Road, Grey Lynn, Auckland 1021', 'Matthew Browne', 'Founder', 'info@browne.school.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent fine-arts school (painting/drawing year-long and short courses) since 2013, single Grey Lynn studio, not a chain. Named Founder Matthew Browne (painter and tutor) confirmed on own site''s About page. Email confirmed in own site''s footer, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Browne School of Art Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@browne.school.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
