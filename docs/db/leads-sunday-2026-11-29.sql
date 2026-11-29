@@ -2,9 +2,14 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 16 | A: 12 | B: 4
+-- Total: 18 | A: 14 | B: 4
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (44%) | Education: 6 (38%) | Hospitality: 2 (13%) | Clinic/Other: 1 (6%)
+--   Offices: 7 (39%) | Education: 6 (33%) | Hospitality: 4 (22%) | Clinic/Other: 1 (6%)
+-- Batch 6: broadened Hospitality beyond restaurants/bars - added 2 A-grade: Epic Beer (Onehunga
+--   craft brewery/taproom, named founder Luke Nicholas) and Mor Bakery (Remuera patisserie, named
+--   co-owner Kelsie Culpan via press). B-grade is now at 4 of 18 (22%), close to the ~20% cap again.
+--   A promising catering-company lead (The Great Catering Company) was held back - founder name only
+--   confirmed via a ~1995-era source, too stale to trust as current.
 -- Batch 5: added 3 more A-grade Education (Westminster Christian School/Unsworth Heights, City
 --   Impact Church School/Oteha-Albany, Patricia Rowley Dance Studio/Glenfield - 1970s-era theatrical
 --   dance studio with named founder). B-grade is at 4 of 16 (25%), still over the ~20% cap - 2 more
@@ -134,3 +139,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Patricia Rowley Dance Studio', 'Education', 'https://www.patriciarowleydancestudio.co.nz', NULL, '453b Glenfield Road, Glenfield, Auckland 0629', 'Patricia Rowley', 'Founder, Director and Principal Teacher', 'theatrical@xtra.co.nz', '09 444 9913', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent theatrical/performing-arts dance studio operating since the early 1970s, own Glenfield studio. Founder/Director/Principal Teacher Patricia Rowley explicitly named with that role on own site''s About page; email confirmed on own site, MX ok. Free-mail address (xtra.co.nz) but it is the address the business itself publishes.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Patricia Rowley Dance Studio'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('theatrical@xtra.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Epic Beer', 'Hospitality', 'https://epicbeer.com', NULL, '230B Neilson Street, Onehunga, Auckland', 'Luke Nicholas', 'Founder', 'contact@epicbeer.com', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent craft brewery + taproom, single site (Onehunga - production and taproom on the same premises). Founder Luke Nicholas named on own site About Us page, email confirmed on same site''s Contact Us section, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Epic Beer'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@epicbeer.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mor Bakery', 'Hospitality', 'https://morbakery.co.nz', NULL, '158 Remuera Road, Remuera, Auckland 1050', 'Kelsie Culpan', 'Co-Owner', 'hello@morbakery.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent patisserie/bakery with its own retail + production premises, single site (pivoted from delivery-only to one bricks-and-mortar store per press coverage). Co-owner Kelsie Culpan named via press (nzbusiness.co.nz); email confirmed on own site''s Contact page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mor Bakery'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@morbakery.co.nz'));
