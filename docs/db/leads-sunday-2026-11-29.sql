@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 116 | A: 98 | B: 18
+-- Total: 117 | A: 99 | B: 18
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 47 (41%) | Education: 29 (25%) | Hospitality: 25 (22%) | Clinic/Other: 15 (13%)
+--   Offices: 48 (41%) | Education: 29 (25%) | Hospitality: 25 (21%) | Clinic/Other: 15 (13%)
+-- Batch 58: fresh-suburb IT-managed-services and insurance-broker sweep (Manukau/Henderson/Papakura/
+--   East Tamaki/Botany/Flat Bush). Added 1 A-grade Offices (Computer Services Ltd, Albany -
+--   independent three-generation family IT support business, 100% locally owned, named Founder/
+--   Director/CTO Alex Locatelli confirmed on own site). PIC Insurance Brokers (East Tamaki) was found
+--   but is ALREADY in the DB from the 2026-08-02 seed file (also turns out to be a 3+-Auckland-site
+--   national brokerage - East Tamaki/Rosedale/Pukekohe at least - so doubly correctly excluded).
+--   Several other insurance-broker candidates (Creme Insurance, Scott Commercial, Andrew Scragg &
+--   Associates) had only undated directory-sourced director names and no reachable own-site email -
+--   dropped. Mix remains close to ideal across every category.
 -- Batch 57: standout-only optometry recheck (prior runs/batches dropped most independent optometrists
 --   on Ocula Group acquisition or no own-site email). Added 1 A-grade Clinic/Other (Milford
 --   Optometrists, Milford/North Shore - independent single-site practice, not Ocula-owned, named
@@ -978,6 +987,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Milford Optometrists', 'Clinic/Other', 'https://www.milfordoptometrists.co.nz', NULL, '155 Kitchener Road, Milford, Auckland 0620', 'Melissa Hay', 'Optometrist / Owner', 'info@milfordoptometrists.co.nz', '09 489 4797', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent single-site optometry practice, not Ocula Group/consolidator-owned. Owner-optometrist Melissa Hay named on own site''s About page (practice owner since joining in 2003). Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Milford Optometrists'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@milfordoptometrists.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Computer Services Ltd', 'Offices', 'https://computerservices.co.nz', NULL, '118 Bush Road, Albany, Auckland 0630', 'Alex Locatelli', 'Founder / Director / CTO', 'helpdesk@computerservices.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent IT managed-services/support firm, three-generation family business, 100% locally owned, single Albany office, not a chain. Named Founder/Director/CTO Alex Locatelli confirmed on own site. Email confirmed on own site (protected mailto link, not guessed), MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Computer Services Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('helpdesk@computerservices.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
