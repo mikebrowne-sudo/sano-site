@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 72 | A: 59 | B: 13
+-- Total: 74 | A: 60 | B: 14
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 31 (43%) | Education: 19 (26%) | Hospitality: 13 (18%) | Clinic/Other: 9 (13%)
+--   Offices: 31 (42%) | Education: 19 (26%) | Hospitality: 15 (20%) | Clinic/Other: 9 (12%)
+-- Batch 32 (parallel research fan-out): added 1 A-grade Hospitality (The Alderman, Henderson -
+--   independent cafe/eatery in a heritage building, named co-owners/business partners Donna Hutchins
+--   and Shaun Margan via The Denizen press, ~25 years' industry experience each) and 1 B-grade
+--   Hospitality (Aroha Motel & Apartments, Manukau - family-owned independent motel, own-site free-mail
+--   email, no named owner). A standalone-independent-private-school sweep via the Education Counts
+--   register came back fully dry - most Auckland independent schools (Pinehurst, Diocesan, Ficino) name
+--   no Principal and publish no direct email, routing everything through generic contact forms;
+--   logged as a poor vein going forward. Hospitality now sits exactly on its 20% target. B-grade at 14
+--   of 74 (19%), right at the ~20% cap - prefer A-grade exclusively from here.
 -- Batch 31 (parallel research fan-out): added 2 A-grade Offices - Platinum Mortgages (Red Beach, North
 --   Shore - independent, not bank-tied/not Loan Market/NZHL/Mortgage Lab franchise, named Director Angela
 --   Downie) and Vivid Icon (East Tamaki - independent branding/design studio, named Founder and
@@ -513,6 +522,11 @@ select 'Vivid Icon', 'Offices', 'https://vividicon.co.nz', NULL, '9 Laidlaw Way,
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Vivid Icon'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@vividicon.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Alderman', 'Hospitality', 'https://aldermanhenderson.co.nz', NULL, '22 Alderman Drive, Henderson, Auckland', 'Donna Hutchins and Shaun Margan', 'Owners/Business Partners', 'info@aldermanhenderson.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent cafe/eatery in a heritage Henderson building, single site, self-described as "independently owned," not a chain. Named co-owners/business partners Donna Hutchins and Shaun Margan (~25 years'' industry experience each) confirmed via a The Denizen press feature. Email confirmed on own site, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Alderman'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@aldermanhenderson.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -699,3 +713,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Cavalli College', 'Education', 'https://cavallicollege.nz', NULL, '91 Shakespeare Road, Milford, Auckland 0620', NULL, NULL, 'info@cavallicollege.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. NZQA Category 1 provider (early childhood education/care, health & wellbeing, foundation studies), single confirmed Milford campus, not a chain. Email confirmed on own site''s Contact section, MX ok (Outlook/Microsoft 365). No named director/principal found on own site (only an "Enrolments Team" referenced) - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Cavalli College'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@cavallicollege.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Aroha Motel & Apartments', 'Hospitality', 'https://www.arohamotelandapartments.co.nz', NULL, '558 Great South Road, Manukau, Auckland', NULL, NULL, 'arohamotels@gmail.com', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent, locally-run family-owned motel, single Manukau site, self-described as "a locally run, family-owned motel," not a chain brand. Free-mail email is the address the business itself publishes on its own site, MX ok (Gmail). No named owner found - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Aroha Motel & Apartments'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('arohamotels@gmail.com'));
