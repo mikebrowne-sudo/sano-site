@@ -2,9 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 32 | A: 26 | B: 6
+-- Total: 34 | A: 28 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 11 (34%) | Education: 8 (25%) | Hospitality: 8 (25%) | Clinic/Other: 5 (16%)
+--   Offices: 12 (35%) | Education: 8 (24%) | Hospitality: 9 (26%) | Clinic/Other: 5 (15%)
+-- Batch 16: added 1 A-grade Offices (The Back Office Company, Newmarket - independent outsourced
+--   bookkeeping firm, Xero Gold Champion Partner with 23 advisors, named Managing Director Arran
+--   Finlayson) and 1 A-grade Hospitality (Little 'Lato, Ponsonby - award-winning independent gelato
+--   bar, named Founder Hannah Wood via press). Architecture-via-awards sourcing came back dry this
+--   round (most award-winning small practices lack a named current director on their own site or
+--   only publish a generic firm inbox). Mix is now close to ideal across every category - Clinic/
+--   Other sits right at its ~15% cap, Offices still has a little room to its 40% target, Education
+--   and Hospitality are both close to their targets.
 -- Batch 15: added 1 A-grade Offices (Pukekohe Travel - independent brick-and-mortar travel agency
 --   since 1978, named Director Damian O'Connor, not a Flight Centre/House of Travel/Helloworld
 --   franchise). Boutique management-consulting/executive-coaching search came back dry - most
@@ -265,6 +273,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Pukekohe Travel', 'Offices', 'https://www.pukekohetravel.co.nz', 'approx 6-10', '89 King Street, Pukekohe 2120, Auckland', 'Damian O''Connor', 'Director', 'damian@pukekohetravel.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent, owner-operated brick-and-mortar travel agency since 1978 (not a franchise like Flight Centre/House of Travel/Helloworld), single Pukekohe retail/office premises. Named Director Damian O''Connor confirmed on own site''s staff page, personal email published on same page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Pukekohe Travel'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('damian@pukekohetravel.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Back Office Company', 'Offices', 'https://www.tbo.nz', 'approx 23', 'Level 1, 2A Railway Street, Newmarket, Auckland', 'Arran Finlayson', 'Managing Director', 'info@tbo.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent bookkeeping/outsourced back-office firm, single Newmarket office, Xero Gold Champion Partner since 2015 with 23 advisors (a genuinely staffed office, not a sole operator). Named Managing Director Arran Finlayson confirmed on own site''s About Us page. Email published on own site, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Back Office Company'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@tbo.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Little ''Lato', 'Hospitality', 'https://littlelato.nz', NULL, '119 Ponsonby Road, Ponsonby, Auckland', 'Hannah Wood', 'Founder', 'hannah@littlelato.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent gelato bar, single Ponsonby storefront, award-winning (press-named NZ''s favourite scoop shop). Founder Hannah Wood named via The Denizen press feature. Personal-style email confirmed via mailto: link in raw HTML of own site, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Little ''Lato'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hannah@littlelato.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Orakei Bay Village', 'Hospitality', 'https://www.orakeibay.co.nz', NULL, '231 Orakei Road, Remuera, Auckland', 'Hannah Ness', 'Venue Manager', 'events@orakeibay.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterside wedding/function venue complex with 5 function spaces, Remuera - single site, not a chain. Named Venue Manager Hannah Ness confirmed on own site''s About page, email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
