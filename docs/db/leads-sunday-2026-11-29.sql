@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 69 | A: 57 | B: 12
+-- Total: 72 | A: 59 | B: 13
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 29 (42%) | Education: 18 (26%) | Hospitality: 13 (19%) | Clinic/Other: 9 (13%)
+--   Offices: 31 (43%) | Education: 19 (26%) | Hospitality: 13 (18%) | Clinic/Other: 9 (13%)
+-- Batch 31 (parallel research fan-out): added 2 A-grade Offices - Platinum Mortgages (Red Beach, North
+--   Shore - independent, not bank-tied/not Loan Market/NZHL/Mortgage Lab franchise, named Director Angela
+--   Downie) and Vivid Icon (East Tamaki - independent branding/design studio, named Founder and
+--   Creative Director Shabbir Mohammed). Added 1 B-grade Education: Cavalli College (Milford - NZQA
+--   Category 1 provider, foundation studies/ECE/health & wellbeing, single confirmed campus, own-site
+--   email but no named decision-maker). Commercial-property-valuation niche came back dry (all
+--   candidates were large national/international firms - Bayleys, CBRE, Colliers, JLL - not boutiques).
+--   International-student pathway college niche also mostly dry - several multi-campus chains (NZIE,
+--   NZSE) and institutional/Study-Group-affiliated providers (UoA International College, Taylors
+--   College) excluded. Offices is now a little over its 40% target (43%) - ease off Offices next batch
+--   in favour of Hospitality/Education/Clinic-if-standout. B-grade at 13 of 72 (18%), still under cap.
 -- Batch 30 (parallel research fan-out): 3 sweeps (Offices advertising/importers, Clinic/Other
 --   psychology/optometry, Education beauty/business/IT PTEs). Added 1 A-grade Offices (Orangebox,
 --   Rosedale - independent marketing/communications/mailhouse-creative agency, named co-Founders
@@ -492,6 +503,16 @@ select 'Techtorium NZIIT', 'Education', 'https://www.techtorium.ac.nz', NULL, 'L
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Techtorium NZIIT'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('learn@techtorium.ac.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Platinum Mortgages', 'Offices', 'https://www.platinummortgages.co.nz', 'approx 1-5', '190 Hibiscus Coast Highway, Red Beach, Auckland 0932', 'Angela Downie', 'Director, Financial Adviser', 'info@platinummortgages.co.nz', '0800 536 346', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique mortgage advisory, not bank-tied and not a Loan Market/NZHL/Mortgage Lab franchise, single North Shore (Red Beach) office. Named Director Angela Downie confirmed on own site''s About Us page. Email confirmed on same page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Platinum Mortgages'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@platinummortgages.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Vivid Icon', 'Offices', 'https://vividicon.co.nz', NULL, '9 Laidlaw Way, East Tamaki, Auckland 2013', 'Shabbir Mohammed', 'Founder and Creative Director', 'sales@vividicon.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent branding/design studio, single East Tamaki office, not a chain. Named Founder and Creative Director Shabbir Mohammed confirmed on own site''s About page. Email confirmed on same page, MX ok (1stdomains.net.nz).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Vivid Icon'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@vividicon.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -673,3 +694,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Oma Rapeti Early Learning Centre', 'Education', 'https://omarapeti.net.nz', NULL, '371 Main Road, Kumeu, Auckland', NULL, NULL, 'kumeu@omarapeti.net.nz', '09 213 4292', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent play-based ECE operator with 2 Auckland-area centres (Kumeu and Freemans Bay) - under the 3-site chain threshold, not a chain brand. Address, phone and email confirmed on own site (omarapeti.net.nz), MX ok (Google Workspace). No named owner/director found on own site - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Oma Rapeti Early Learning Centre'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('kumeu@omarapeti.net.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cavalli College', 'Education', 'https://cavallicollege.nz', NULL, '91 Shakespeare Road, Milford, Auckland 0620', NULL, NULL, 'info@cavallicollege.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. NZQA Category 1 provider (early childhood education/care, health & wellbeing, foundation studies), single confirmed Milford campus, not a chain. Email confirmed on own site''s Contact section, MX ok (Outlook/Microsoft 365). No named director/principal found on own site (only an "Enrolments Team" referenced) - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cavalli College'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@cavallicollege.nz'));
