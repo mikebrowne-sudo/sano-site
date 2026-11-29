@@ -2,9 +2,15 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 128 | A: 108 | B: 20
+-- Total: 129 | A: 108 | B: 21
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 53 (41%) | Education: 30 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+--   Offices: 53 (41%) | Education: 30 (23%) | Hospitality: 29 (22%) | Clinic/Other: 17 (13%)
+-- Batch 68: corporate-catering and North Shore tutoring-centre sweep. Added 1 B-grade Hospitality
+--   (Urban Gourmet, Epsom - independent corporate/event catering company since 1999, confirmed
+--   physical premises, email on own site, but named founders not reconfirmed as current - capped at
+--   B). North Shore tutoring centres (Albany/Browns Bay/Takapuna/Glenfield) remain dry for named
+--   owners (Kip McGrath/NumberWorks dominate; independents like Stepping Ahead/Extraordinary Kids
+--   name no owner). B-grade now at 16% of total, still under the ~20% cap.
 -- Batch 67: interior-design studio sweep in fresh suburbs (Remuera/Parnell/Epsom - distinct from the
 --   dry Albany/Browns Bay/Milford/Northcote/Henderson/Mt Wellington/Penrose pass logged earlier).
 --   Added 1 A-grade Offices (Nicola Manning Design Limited, Remuera - independent boutique interior-
@@ -1337,3 +1343,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Riverhead', 'Hospitality', 'https://www.theriverhead.co.nz', 'approx 20-50', '33 York Terrace, Riverhead, Auckland 0820', NULL, NULL, 'book@theriverhead.co.nz', '09 412 8902', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent historic pub/restaurant complex (Landing Restaurant, Portage Bar, Boat House), single Riverhead site, not a chain. Email confirmed on own site, MX ok. No named owner/manager findable on own site - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Riverhead'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('book@theriverhead.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Urban Gourmet', 'Hospitality', 'https://www.urbangourmet.co.nz', NULL, '8 Mountain Road, Epsom, Auckland 1023', NULL, NULL, 'info@urbangourmet.co.nz', '09 366 3086', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent corporate/event catering company since 1999, single Epsom kitchen/office premises, not a chain. Founders Anne and David Doughty named only via older press, not confirmed as current on own site - capped at B pending reconfirmation. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Urban Gourmet'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@urbangourmet.co.nz'));
