@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 56 | A: 46 | B: 10
+-- Total: 60 | A: 49 | B: 11
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 23 (41%) | Education: 14 (25%) | Hospitality: 11 (20%) | Clinic/Other: 8 (14%)
+--   Offices: 25 (42%) | Education: 15 (25%) | Hospitality: 11 (18%) | Clinic/Other: 9 (15%)
+-- Batch 26 (parallel research fan-out): 3 sweeps via official registers/fresh niches. Added 1 A-grade
+--   Clinic/Other (Bay Skin Studio, Mairangi Bay - independent owner-operated skin/appearance-medicine
+--   clinic, named Owner Shantel Taylor, RN; also a small 2nd clinic in Waipu, Northland - outside
+--   Auckland, still under the 3-site chain threshold). Clinic/Other is now right at its 15% cap - stop
+--   pushing further unless something truly exceptional turns up. Added 2 Offices via an NZIA-register
+--   sweep of boutique Grey Lynn architecture practices: Rogan Nash Architects (A-grade, named co-
+--   Directors Kate Rogan and Eva Nash) and Architecture Smith + Scully (B-grade - eponymous practice
+--   names both principals, Carolyn Smith and Hilary Scully, on its own site but states no explicit
+--   title for either). Added 1 A-grade Education (Titirangi Rudolf Steiner School - NZ's only
+--   independent Steiner/Waldorf school with playgroup-through-high-school, named Operations Manager
+--   Melanie Ryder; distinct from the state-integrated Michael Park School in Ellerslie, which was
+--   checked and excluded as not independent). QS-firm and chiropractor/osteopath niches both came back
+--   thin/dry this round - QS consolidated into larger multi-office firms, chiro/osteo mostly no named
+--   owner. Mix remains close to ideal: Offices a touch over (42%), Education right on target (25%),
+--   Hospitality now a little under (18% vs ~20%) - favour Hospitality (standout-only, it's near its
+--   target already so don't force weak finds) next if a strong one turns up. B-grade at 11 of 60 (18%),
+--   approaching the ~20% cap - keep preferring A-grade from here.
 -- Batch 25 (parallel research fan-out): pushed Clinic/Other (had headroom to its cap), ECE, and South
 --   Auckland Offices. Added 2 A-grade Clinic/Other (The Strand Veterinarian, Parnell - independent vet
 --   clinic, named Founder Dr Megan Alderson via own site's "Founder's Journey" page; Ranfurly Dental
@@ -364,6 +381,21 @@ select 'Draft NZ', 'Offices', 'https://www.draftnz.co.nz', NULL, '11/9 Freeman W
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Draft NZ'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@draftnz.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Bay Skin Studio', 'Clinic/Other', 'https://bayskinstudio.co.nz', NULL, '27 Matipo Road, Mairangi Bay, Auckland 0630', 'Shantel Taylor', 'Owner (Registered Nurse)', 'appointments@bayskinstudio.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent owner-operated appearance-medicine/skin clinic, Mairangi Bay (also a small clinic in Waipu, Northland - outside Auckland, still under the 3-site chain threshold). Named Owner Shantel Taylor, RN, confirmed on own site. Email confirmed on own site''s contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Bay Skin Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('appointments@bayskinstudio.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Rogan Nash Architects', 'Offices', 'https://rogannash.com', NULL, '1/29 Surrey Crescent, Grey Lynn, Auckland 1021', 'Kate Rogan and Eva Nash', 'Directors', 'mail@rogannash.com', '09 361 2548', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique residential architecture/interiors practice, single Grey Lynn studio, not a chain. Named co-Directors Kate Rogan and Eva Nash (co-founded 2012) confirmed on own site. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Rogan Nash Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('mail@rogannash.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Titirangi Rudolf Steiner School', 'Education', 'https://titirangi.steiner.school.nz', NULL, '5 Helios Place, Titirangi, Auckland', 'Melanie Ryder', 'Operations Manager', 'admin@titirangi.steiner.school.nz', '+64 9 817 4386', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. New Zealand''s only independent Steiner/Waldorf school, playgroup through high school, single Titirangi campus - distinct from the state-integrated Michael Park School (Ellerslie), not a chain. Named Operations Manager Melanie Ryder confirmed on own site''s Our Team page. Email confirmed on own site''s Contact Us page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Titirangi Rudolf Steiner School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@titirangi.steiner.school.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -535,3 +567,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Mt Wellies Childcare', 'Education', 'https://mtwellies.co.nz', NULL, '31-35 Carbine Road, Mt Wellington, Auckland', NULL, NULL, 'info@mtwellies.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. ERO-confirmed family-owned and operated ECE centre, single-brand (one sister service, under the 3-site chain threshold), Mt Wellington. Email confirmed on own site (mtwellies.co.nz), MX ok (Outlook/Microsoft 365). No named owner/director found on own site - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Mt Wellies Childcare'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@mtwellies.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Architecture Smith + Scully', 'Offices', 'https://www.smith-scully.com', NULL, 'Studio 1A, Level 3/58 Surrey Crescent, Grey Lynn, Auckland 1021', 'Carolyn Smith and Hilary Scully', NULL, 'info@smith-scully.com', '09 845 6249', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique award-winning architecture practice, single Grey Lynn studio, not a chain. Named principals Carolyn Smith and Hilary Scully confirmed on own site (via client testimonials), but no explicit title/role is stated for either - capped at B. Email confirmed on own site, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Architecture Smith + Scully'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@smith-scully.com'));
