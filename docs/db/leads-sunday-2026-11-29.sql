@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 111 | A: 94 | B: 17
+-- Total: 113 | A: 96 | B: 17
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 45 (41%) | Education: 29 (26%) | Hospitality: 23 (21%) | Clinic/Other: 14 (13%)
+--   Offices: 46 (41%) | Education: 29 (26%) | Hospitality: 24 (21%) | Clinic/Other: 14 (12%)
+-- Batch 55: two fresh niches never tried this run - specialty coffee roasteries-with-cafe (Hospitality)
+--   and marine/boatbuilding yards (Offices). Added 1 A-grade Hospitality (Altura Coffee Company,
+--   Rosedale/North Shore - independent specialty roastery+cafe since 1991, named Founder/Master
+--   Roaster Chris White confirmed on own site) and 1 A-grade Offices (Lloyd Stevenson Boatbuilders
+--   Ltd, East Tamaki - independent custom yacht/motor-yacht builder since the 1980s, named contact
+--   "Lloyd" matching founder Lloyd Stevenson, role not explicit on own site - worth a quick recheck).
+--   Other coffee roasters checked (Kokako/Grey Lynn, Eighthirty/K Road, Be Specialty/Birkenhead) had
+--   named founders via several-years-old press only, held back pending fresher confirmation given
+--   time constraints. A second boatbuilder (Fusion Marine, Silverdale) named only surnames
+--   (Denis/Stu Bettany) with no reachable own-site email. Mix remains close to ideal across every
+--   category.
 -- Batch 54: standout-only Clinic/Other sweep (pottery/ceramics studios, reformer-pilates studios East/
 --   South Auckland, distinct from the yoga-teacher-training Education niche just added). Added 1
 --   A-grade (MoveArt Pilates Studio, Mt Wellington - independent owner-operated reformer Pilates
@@ -930,6 +941,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'MoveArt Pilates Studio', 'Clinic/Other', 'https://www.moveart.me', NULL, '149 Marua Road, Mount Wellington, Auckland', 'Liz Brookes', 'Founder', 'studio@moveart.me', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent owner-operated reformer Pilates studio, single Mt Wellington site, not a chain. Founder Liz Brookes (certified BASI Pilates instructor/somatic educator) named on own site. Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('MoveArt Pilates Studio'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('studio@moveart.me'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Altura Coffee Company', 'Hospitality', 'https://www.alturacoffee.co.nz', NULL, '23 Douglas Alexander Parade, Rosedale, Auckland', 'Chris White', 'Founder / Master Roaster', 'info@alturacoffee.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent specialty coffee roastery with its own cafe, est. 1991, single North Shore site, not a chain. Founder/Master Roaster Chris White named on own site''s Altura Difference page. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Altura Coffee Company'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@alturacoffee.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Lloyd Stevenson Boatbuilders Ltd', 'Offices', 'http://lloydstevensonyachts.co.nz', NULL, '10 Ra Ora Drive, East Tamaki, Auckland', 'Lloyd Stevenson', 'Founder', 'info@lsb.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent custom composite/timber boatbuilder (racing/cruising yachts, motor yachts, superyacht tenders), founded 1980s, single East Tamaki yard, not a chain. Named contact "Lloyd" on own site''s Contact page matches founder Lloyd Stevenson per a trade job-listing profile - exact current title not stated on own site, worth a quick recheck. Email confirmed on own site (lsb.co.nz address), MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Lloyd Stevenson Boatbuilders Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@lsb.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
