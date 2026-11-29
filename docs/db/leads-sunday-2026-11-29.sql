@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 129 | A: 108 | B: 21
+-- Total: 130 | A: 109 | B: 21
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 53 (41%) | Education: 30 (23%) | Hospitality: 29 (22%) | Clinic/Other: 17 (13%)
+--   Offices: 53 (41%) | Education: 30 (23%) | Hospitality: 29 (22%) | Clinic/Other: 18 (14%)
+-- Batch 69: event-AV/production company sweep (dry - no named director with a confirmed address) and
+--   a standout-only boutique-physio recheck. Added 1 A-grade Clinic/Other (The Urban Physio Limited,
+--   Ponsonby - independent boutique physiotherapy clinic est. 2017, named Director/co-Owner Catherine
+--   Royce confirmed via the NZ Companies Office register rather than the own site itself - worth a
+--   quick recheck). The Rock Factory (Ellerslie, event/AV hire) had a personal-sounding email but no
+--   named owner or confirmed street address - dropped. Clinic/Other now at 14%, right under its 15%
+--   cap - this should be close to the last addition to this category for the run.
 -- Batch 68: corporate-catering and North Shore tutoring-centre sweep. Added 1 B-grade Hospitality
 --   (Urban Gourmet, Epsom - independent corporate/event catering company since 1999, confirmed
 --   physical premises, email on own site, but named founders not reconfirmed as current - capped at
@@ -1121,6 +1128,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Nicola Manning Design Limited', 'Offices', 'https://nmdesign.co.nz', NULL, '41 Upland Road, Remuera, Auckland 1050', 'Nicola Manning', 'Principal Designer / Director', 'hello@nmdesign.co.nz', '09 523 0108', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique interior-design studio since 2002, single Remuera studio (appointment-only, confirmed physical address), not a chain. Named Principal Designer Nicola Manning confirmed on own site. Email confirmed on own site''s Contact page, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Nicola Manning Design Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@nmdesign.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Urban Physio Limited', 'Clinic/Other', 'https://www.theurbanphysio.co.nz', NULL, '76 Jervois Road, Ponsonby, Auckland 1011', 'Catherine Royce', 'Director / Owner', 'info@theurbanphysio.co.nz', '09 216 7799', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent boutique physiotherapy clinic est. 2017, single Ponsonby site, not a consolidator chain. Named Director/co-Owner Catherine Royce confirmed via the NZ Companies Office register (not stated on own site itself - worth a quick recheck). Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Urban Physio Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@theurbanphysio.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
