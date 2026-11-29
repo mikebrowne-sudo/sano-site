@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 90 | A: 75 | B: 15
+-- Total: 91 | A: 76 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 37 (41%) | Education: 22 (24%) | Hospitality: 19 (21%) | Clinic/Other: 12 (13%)
+--   Offices: 38 (42%) | Education: 22 (24%) | Hospitality: 19 (21%) | Clinic/Other: 12 (13%)
+-- Batch 42: added 1 A-grade Offices (JKF International Ltd, Beachlands - independent international
+--   freight forwarder founded 2014, named Owner and Managing Director Jason Keane - role sourced from
+--   a CBAFF trade directory rather than the firm's own site, which names him without a title, worth a
+--   quick recheck). Marine surveying, translation-agency, and private-investigation niches all failed
+--   verification this round (no own website/email, PO-Box-only addresses, or no physical premises -
+--   private investigation firms in particular tend to be mobile/home-based, a poor fit for this
+--   campaign). Mix remains close to ideal across every category.
 -- Batch 41 (parallel research fan-out): added 1 A-grade Offices (Crang Civil, Penrose - independent
 --   civil/structural/geotechnical engineering consultancy founded 2010, 2 Auckland offices (Penrose +
 --   Albany/North Shore per ACENZ) under the chain threshold, named Managing Director Vaughan Crang
@@ -689,6 +696,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Crang Civil', 'Offices', 'https://crangcivil.co.nz', NULL, '1016A Great South Road, Penrose, Auckland', 'Vaughan Crang', 'Managing Director', 'info@crangcivil.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent civil/structural/geotechnical engineering consultancy, founded 2010, 2 Auckland offices (Penrose and Albany/North Shore per ACENZ) - under the 3-site chain threshold, not a chain brand. Named Managing Director Vaughan Crang confirmed on own site''s Meet the Team page. Email confirmed on own site''s homepage, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Crang Civil'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crangcivil.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'JKF International Ltd', 'Offices', 'https://www.jkf.kiwi', NULL, 'Ranger House, 190 Jack Lachlan Drive, Beachlands, Auckland 2018', 'Jason Keane', 'Owner and Managing Director', 'jason@jkf.kiwi', '09 536 5361', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent international freight forwarder, single Beachlands office, founded 2014 (10th anniversary in 2024 per trade press), not a chain. Named contact Jason Keane confirmed on own site''s Contact page with personal email; "Owner and Managing Director" title sourced from a CBAFF trade directory listing rather than the own site itself, worth a quick recheck before contact. MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('JKF International Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('jason@jkf.kiwi'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
