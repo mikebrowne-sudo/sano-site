@@ -1,0 +1,14 @@
+-- Sano Sunday lead burst 2026-11-29 - review, then run in the Supabase SQL editor
+-- Each insert skips existing companies/emails.
+--
+-- SUMMARY (running totals, updated after each batch)
+-- Total: 0 | A: 0 | B: 0
+-- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
+--   Offices: 0 (0%) | Education: 0 (0%) | Hospitality: 0 (0%) | Clinic/Other: 0 (0%)
+-- Context: prior runs (2026-10-11, 2026-11-22, plus multiple sales-leads-seed files on main) have
+--   heavily mined inner/central Auckland suburbs (Ponsonby, Parnell, Newmarket, Mt Eden, Grey Lynn,
+--   Herne Bay, CBD, Takapuna, Devonport) across most sectors. This run's strategy: push out to
+--   East Auckland (Howick/Botany/Pakuranga/Flat Bush), West Auckland (Henderson/New Lynn/Te Atatu),
+--   South Auckland (Manukau/Papakura/Pukekohe), and North Shore suburbs not yet hit (Albany/Browns
+--   Bay/Milford/Glenfield/Birkenhead/Northcote), favouring sectors/niches not yet exhausted there.
+-- Sectors/suburbs covered this run: (updated per batch below)
