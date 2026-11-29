@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 77 | A: 63 | B: 14
+-- Total: 80 | A: 65 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 32 (42%) | Education: 20 (26%) | Hospitality: 15 (19%) | Clinic/Other: 10 (13%)
+--   Offices: 33 (41%) | Education: 21 (26%) | Hospitality: 15 (19%) | Clinic/Other: 11 (14%)
+-- Batch 34 (parallel research fan-out, A-grade-preferred): added 1 A-grade Offices (Skeates Law
+--   Limited, trading as Skeates Simpson Law, Mt Eden - boutique property/trusts/wills/estate-planning
+--   firm, named Director Graeme Skeates, alongside co-Director Cheryl Simpson), 1 A-grade Clinic/Other
+--   (Happipuncture Clinic, Windsor Park/Northcote - independent acupuncture/TCM/allied-health clinic
+--   with 2 Auckland sites under the chain threshold, named Founder/Director Caren Chen), and 1 B-grade
+--   Education (Pitter Patter, Te Atatu South - independent 2-site ECE operator, own-site email
+--   decoded from a Cloudflare-protected mailto link, no named contact found). Digital marketing/SEO
+--   agency and audiology niches both came back thin for the A-grade bar. Mix remains close to ideal;
+--   B-grade at 15 of 80 (19%), right at the ~20% cap - prefer A-grade exclusively from here on.
 -- Batch 33 (parallel research fan-out, A-grade-only directive since B-grade quota is nearly full):
 --   added 1 A-grade Offices (CivilPlan Consultants Limited, Manukau - civil engineering/planning/
 --   surveying consultancy, 2 Auckland offices under the chain threshold, named Managing Director Mike
@@ -552,6 +561,16 @@ select 'Browne School of Art Ltd', 'Education', 'https://www.browne.school.nz', 
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Browne School of Art Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@browne.school.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Skeates Law Limited', 'Offices', 'https://www.skeateslaw.co.nz', NULL, '1/19 Edwin Street, Mount Eden, Auckland', 'Graeme Skeates', 'Director', 'graeme@skeateslaw.co.nz', '09 369 5230', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique property/trusts/wills/estate-planning law firm (trading as Skeates Simpson Law), single Mt Eden office, not a chain. Named Director Graeme Skeates, alongside co-Director Cheryl Simpson, confirmed on own site''s About page. Email confirmed on same page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Skeates Law Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('graeme@skeateslaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Happipuncture Clinic', 'Clinic/Other', 'https://happipuncture.co.nz', NULL, '512a East Coast Road, Windsor Park, Auckland 0630', 'Caren Chen', 'Founder and Director', 'contact@happipuncture.co.nz', '09 218 2992', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent acupuncture/TCM/allied-health clinic, 2 Auckland sites (Windsor Park and Northcote) - under the 3-site chain threshold, not a chain brand. Named Founder and Director Caren Chen confirmed on own site''s About/Team page. Email confirmed on same page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Happipuncture Clinic'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@happipuncture.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -743,3 +762,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Aroha Motel & Apartments', 'Hospitality', 'https://www.arohamotelandapartments.co.nz', NULL, '558 Great South Road, Manukau, Auckland', NULL, NULL, 'arohamotels@gmail.com', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent, locally-run family-owned motel, single Manukau site, self-described as "a locally run, family-owned motel," not a chain brand. Free-mail email is the address the business itself publishes on its own site, MX ok (Gmail). No named owner found - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Aroha Motel & Apartments'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('arohamotels@gmail.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pitter Patter (Te Atatu South)', 'Education', 'https://pitterpatter.nz/te-atatu-south', NULL, '163 McLeod Road, Te Atatu South, Auckland 0610', NULL, NULL, 'mcleod@pitterpatter.nz', '09-838 1433', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent ECE operator with 2 Auckland sites (Te Atatu South and Mt Roskill) - under the 3-site chain threshold, not a chain brand. Email decoded from a Cloudflare-protected mailto link on own site, MX ok (Google Workspace). No named owner/director found - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pitter Patter (Te Atatu South)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('mcleod@pitterpatter.nz'));
