@@ -2,9 +2,27 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 150 | A: 124 | B: 26
+-- Total: 151 | A: 124 | B: 27
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 58 (39%) | Education: 35 (23%) | Hospitality: 35 (23%) | Clinic/Other: 22 (15%)
+--   Offices: 59 (39%) | Education: 35 (23%) | Hospitality: 35 (23%) | Clinic/Other: 22 (15%)
+-- Batch 83 (00:19 NZT Monday, coordinator, 00:05 NZT firing, FINAL batch this firing - stopping all
+--   further research now ahead of the 00:55 NZT wrap-up deadline to finish integrity checks and the
+--   PR): added 1 B-grade Offices - Ease Insurance Brokers (Ease New Zealand Ltd), St Johns, small
+--   independent insurance brokerage, own-site email, MX ok, but no named contact confirmed on the
+--   own site (a 2019 third-party magazine profile names a principal, too stale/unconfirmed to use
+--   for A-grade). Two other candidates from this round's parallel forks were researched and
+--   DELIBERATELY NOT added as duplicates already in this file: Return (165 Ponsonby Road restaurant,
+--   chef/co-owner Matt Lambert) is already present at line ~975 under the same company name and
+--   email; James Donovan Law/Lawyers (Howick) is already present as an A-grade entry under the same
+--   company. B-grade now 27 of 151 (18%), still under the ~20% cap. Research this firing is largely
+--   exhausted - the last 3 rounds of parallel forks returned mostly duplicates of entries already in
+--   this file or dead ends (unreachable sites, chain/franchise exclusions, stale third-party-only
+--   contacts), a strong signal this file has been thoroughly mined across its ~15 sub-firings since
+--   2026-11-22's prior Sunday run. Mix remains close to ideal across every category: Offices 39%
+--   (vs 40% target), Education/Hospitality both 23% (vs 25%/20% targets respectively, i.e. Education
+--   still slightly under and Hospitality slightly over - net fine), Clinic/Other exactly at its 15%
+--   cap. Recommend any future Sunday-burst session start with genuinely new niches/suburbs not yet
+--   logged in this file's batch history, rather than repeating the extensively-covered ground.
 -- Batch 82 (00:14 NZT Monday, coordinator, 00:05 NZT firing, from two more parallel report-only
 --   forks targeting Education specifically, the furthest-under-target category): added 2 A-grade
 --   Education (Auckland Drum School, Grey Lynn - named Director Ryan Carroll on own Contact page,
@@ -1597,3 +1615,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Luna Montessori Preschool', 'Education', 'https://www.lunamontessori.com', NULL, '10 Blenheim Street, Glenfield, Auckland', NULL, NULL, 'admin@lunamontessori.com', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent, family-owned-and-operated Montessori preschool (own site''s own description), single Glenfield site, not a chain. Email confirmed on own site, MX ok. No individual owner named on own site - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Luna Montessori Preschool'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@lunamontessori.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ease Insurance Brokers (Ease New Zealand Ltd)', 'Offices', 'https://www.easeinsurance.co.nz', 'approx 3-5', 'Building 730, Level 3, 261 Morrin Road, St Johns, Auckland 1072', NULL, NULL, 'andrew@easenz.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices (insurance broker). Small independent insurance brokerage, single St Johns premises, not a chain/network (distinct from AJG/Howden/BrokerWeb/Apex). A 2019 insurancebusinessmag.com profile names Andrew Ball as Company Principal, but this isn''t confirmed on the business''s own site (no individual named there) and is stale - capped at B. Email confirmed on own site''s Contact/About pages, MX ok (Outlook).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ease Insurance Brokers (Ease New Zealand Ltd)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('andrew@easenz.co.nz'));
