@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 66 | A: 54 | B: 12
+-- Total: 67 | A: 55 | B: 12
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 27 (41%) | Education: 17 (26%) | Hospitality: 13 (20%) | Clinic/Other: 9 (14%)
+--   Offices: 28 (42%) | Education: 17 (25%) | Hospitality: 13 (19%) | Clinic/Other: 9 (13%)
+-- Batch 29 (parallel research fan-out): 3 sweeps (Offices real-estate/accounting, Offices law in fresh
+--   suburbs, Education music/driving schools). Added 1 A-grade Offices: Duggan Murphy (Ellerslie) -
+--   boutique family/property law firm, named Owner Virginia Mills (38 years leading the firm) via own
+--   site. A candidate from the real-estate/accounting sweep, Kennerley & Co, was found but is ALREADY
+--   in the DB from the 2026-08-02 seed file (same email, slightly different company-name spelling) -
+--   correctly skipped, not re-added. Independent boutique real-estate agencies proved a poor vein
+--   (every candidate resolved to a forbidden chain branch, or lacked a confirmed single-office address/
+--   email). Music-school and driving-school niches came back fully dry this round - driving schools in
+--   particular are structurally a poor fit for this campaign (nearly all are solo instructors working
+--   from a car/home office, not a staffed physical depot) - recommend not re-chasing driving schools
+--   again. Mix remains close to ideal across all categories.
 -- Batch 28 (parallel research fan-out): 3 sweeps (Offices IT/software/cybersecurity, rural-fringe ECE,
 --   Hospitality catering/venues). Added 1 A-grade Offices (Digital Arena Limited, Rosedale -
 --   independent Apple-focused IT managed-services firm, named Director Neil McGowan confirmed on own
@@ -449,6 +460,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Sustainable Food Co', 'Hospitality', 'https://thesustainablefoodco.co.nz', NULL, 'Unit C2, 43A Linwood Avenue, Mount Albert, Auckland 1025', 'Amy Klitscher', 'Founder', 'hello@thesustainablefoodco.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent zero-waste corporate/event catering company, single Mt Albert site, NZ''s first carbon-tracked caterer per press (Sustainable Business Network award recognition 2021-2023), not a chain. Named Founder Amy Klitscher confirmed via multiple consistent press sources (RNZ, NZ Herald, Sustainable Business Network) - not stated on the own-site contact page itself, worth a quick recheck before contact. Email confirmed on own site''s Contact page, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Sustainable Food Co'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@thesustainablefoodco.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Duggan Murphy', 'Offices', 'https://duggan-murphy.co.nz', NULL, '8A Robert Street, Ellerslie, Auckland 1051', 'Virginia Mills', 'Owner', 'virginia@duggan-murphy.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique family/property law firm, single Ellerslie office, not a chain. Named Owner Virginia Mills (has led the firm for 38 years) confirmed on own site''s About page with personal email. MX ok (sparkbusinessmail.co.nz).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Duggan Murphy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('virginia@duggan-murphy.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
