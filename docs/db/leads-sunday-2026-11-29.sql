@@ -2,9 +2,15 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 138 | A: 115 | B: 23
+-- Total: 139 | A: 116 | B: 23
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 55 (40%) | Education: 31 (22%) | Hospitality: 32 (23%) | Clinic/Other: 20 (14%)
+--   Offices: 55 (40%) | Education: 31 (22%) | Hospitality: 33 (24%) | Clinic/Other: 20 (14%)
+-- Batch 78 (23:57 NZT, coordinator, from a report-only fork): added 1 A-grade Hospitality (Ouzo,
+--   Takapuna - brand-new independent Greek-inspired restaurant that opened 26 Nov 2026, named Owner
+--   Leisha Jones via press, email on own site, MX ok. Executive chef also cooks at a separate
+--   sister-brand restaurant under the same team - different brand, not a second site of Ouzo
+--   itself, so not treated as a chain issue). A parallel North Shore sweep (Milford/Browns Bay/
+--   Devonport) came back dry beyond this one find. Mix remains close to ideal across every category.
 -- Batch 77 (23:56 NZT, coordinator, from a report-only fork - a genuinely fresh niche that worked
 --   well): added 2 A-grade Clinic/Other, both independent CrossFit affiliate boxes (a niche not
 --   tried earlier this run - CrossFit affiliates are almost always independently owned with named
@@ -1232,6 +1238,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'CrossFit Affinity', 'Clinic/Other', 'https://www.crossfitaffinity.co.nz', NULL, '190 Jack Lachlan Drive, Beachlands, Auckland 2018', 'Troy Newton and Claire Newton', 'Owner & Head Coach / Owner', 'info@crossfitaffinity.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent CrossFit affiliate box in Pine Harbour Marina business park, Beachlands, single site, not a chain. Both owners named with role on own site homepage, email confirmed same page. MX ok (Outlook/Microsoft 365). Shares a street address with JKF International (already in this file) - same business park, different unit, not a duplicate.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('CrossFit Affinity'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crossfitaffinity.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ouzo', 'Hospitality', 'https://www.ouzoresto.co', NULL, '40 Hurstmere Road, Takapuna, Auckland 0622', 'Leisha Jones', 'Owner', 'hello@ouzoresto.co', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Brand-new (opened 26 Nov 2026) independent Greek-inspired restaurant in Takapuna, single site, not a chain. Owner Leisha Jones named via I Love Takapuna press feature (not stated on own site itself, worth a quick recheck). Executive chef also helms a separate sister-brand restaurant (Mama, Newmarket) under the same team - a different brand name, not treated as a second Ouzo site. Email confirmed on own site''s Contact page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ouzo'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@ouzoresto.co'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
