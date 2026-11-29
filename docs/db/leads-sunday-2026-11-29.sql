@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 80 | A: 65 | B: 15
+-- Total: 82 | A: 67 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 33 (41%) | Education: 21 (26%) | Hospitality: 15 (19%) | Clinic/Other: 11 (14%)
+--   Offices: 33 (40%) | Education: 22 (27%) | Hospitality: 15 (18%) | Clinic/Other: 12 (15%)
+-- Batch 35 (parallel research fan-out, A-grade-only): added 1 A-grade Education (South Pacific
+--   College of Natural Medicine, Ellerslie - independent NZQA-registered naturopathy/natural-medicine
+--   college, single campus, named Chief Executive Robyn Carruthers) and 1 A-grade Clinic/Other
+--   (Spacebar Design, Wairau Valley - independent furniture/cabinetry design studio with a take-back
+--   sustainability programme, 2025 David Awards Supreme Winner + Most Innovative Business, named
+--   Founder Anson Kong confirmed via NZBusiness press coverage and corroborated by a customer review
+--   on own site). Business-award sweep (Westpac Auckland Business Awards, Reader's Digest Quality
+--   Service Awards, David Awards) mostly surfaced large multi-branch winners or inaccessible finalist
+--   lists - Spacebar Design was the one standout. Clinic/Other is now right at its 15% cap - stop
+--   pushing this category further unless something truly exceptional turns up. Offices right on its
+--   40% target. B-grade at 15 of 82 (18%).
 -- Batch 34 (parallel research fan-out, A-grade-preferred): added 1 A-grade Offices (Skeates Law
 --   Limited, trading as Skeates Simpson Law, Mt Eden - boutique property/trusts/wills/estate-planning
 --   firm, named Director Graeme Skeates, alongside co-Director Cheryl Simpson), 1 A-grade Clinic/Other
@@ -570,6 +581,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Happipuncture Clinic', 'Clinic/Other', 'https://happipuncture.co.nz', NULL, '512a East Coast Road, Windsor Park, Auckland 0630', 'Caren Chen', 'Founder and Director', 'contact@happipuncture.co.nz', '09 218 2992', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent acupuncture/TCM/allied-health clinic, 2 Auckland sites (Windsor Park and Northcote) - under the 3-site chain threshold, not a chain brand. Named Founder and Director Caren Chen confirmed on own site''s About/Team page. Email confirmed on same page, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Happipuncture Clinic'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@happipuncture.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'South Pacific College of Natural Medicine', 'Education', 'https://www.spcnm.ac.nz', NULL, '8 Arthur Street, Ellerslie, Auckland 1051', 'Robyn Carruthers', 'Chief Executive', 'enquiries@spcnm.ac.nz', '+64 9 579 4997', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent NZQA-registered naturopathy/natural-medicine college, single Ellerslie campus, not a chain. Named Chief Executive Robyn Carruthers confirmed on own site''s staff profiles page. Email confirmed on own site''s homepage and Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('South Pacific College of Natural Medicine'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@spcnm.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Spacebar Design', 'Clinic/Other', 'https://spacebardesign.co.nz', NULL, '2/28 Porana Road, Wairau Valley, Auckland 0627', 'Anson Kong', 'Founder', 'info@spacebardesign.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent furniture/cabinetry design studio with a take-back sustainability programme, single Wairau Valley workshop, not a chain - 2025 David Awards Supreme Winner and Most Innovative Business. Named co-Founder Anson Kong (with co-founder Tim Lee) confirmed via NZBusiness.co.nz press coverage, corroborated by a customer review naming him on own site. Email confirmed on own site, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Spacebar Design'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@spacebardesign.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
