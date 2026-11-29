@@ -2,9 +2,23 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 98 | A: 82 | B: 16
+-- Total: 99 | A: 83 | B: 16
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 43 (44%) | Education: 22 (22%) | Hospitality: 20 (20%) | Clinic/Other: 13 (13%)
+--   Offices: 44 (44%) | Education: 22 (22%) | Hospitality: 20 (20%) | Clinic/Other: 13 (13%)
+-- Batch 49 (parallel research fan-out): added 1 A-grade Offices (JDW Chartered Accountants Limited,
+--   Ellerslie - boutique CA practice with 4+ named directors, named Director Serena Irving with
+--   personal email confirmed on own site's directors page). A Hospitality sweep of Three Kings/Mt
+--   Wellington/Ellerslie/Kingsland came back fully dry - every candidate had only stale or
+--   unconfirmed press-sourced owner names and no discoverable own-site email. A law-firm candidate
+--   (Duncan King Law, Kingsland) was dropped despite a named Director (Kristine King) because no
+--   own-domain website or fetchable email could be found - the NZ Law Society register page alone
+--   isn't sufficient per this campaign's rules. Mix remains close to ideal across every category.
+--   Research this session has now run through dozens of office/education/hospitality/clinic niches
+--   and suburbs with heavy diminishing returns in the last several rounds - a strong signal the
+--   easily-discoverable A-grade territory for tonight is substantially mined out. Pausing active
+--   broad fan-out research here for this firing; the next scheduled firing (23:05 or 00:05 NZT) should
+--   resume with fresh angles rather than repeating the niches/suburbs logged as dry across this file's
+--   batch notes.
 -- Batch 48 (direct/sequential research): added 1 B-grade Hospitality (Normanby Fine Wine & Spirits,
 --   Mt Eden - wine retailer/bar/tasting room, "led by" wine expert Liz Wheadon, who per press is also
 --   Webb's Director of Wine - described as an independent venture with a "synergy" to Webb's rather
@@ -796,6 +810,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Designers'' Collection', 'Offices', 'https://designerscollection.co.nz', NULL, 'The Foundation, 8 George Street, Newmarket, Auckland 1023', 'Rod Hanna', 'Owner', 'rod@designerscollection.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent custom-furniture design/manufacturing business since 1986, single Newmarket showroom/design studio, not a chain. Named Owner Rod Hanna confirmed via an ArchiPro press profile; the firm''s own site lists him only as "Rod" under Contact Information without a stated title, so the role is press-sourced - personal email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Designers'' Collection'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('rod@designerscollection.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'JDW Chartered Accountants Limited', 'Offices', 'https://www.jdw.co.nz', NULL, '127 Main Highway, Ellerslie, Auckland 1051', 'Serena Irving', 'Director', 'serenai@jdw.co.nz', '09 526 9681', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique chartered accounting practice, single Ellerslie office, not a chain. Named Director Serena Irving confirmed with personal email on own site''s Our Directors page. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('JDW Chartered Accountants Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('serenai@jdw.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
