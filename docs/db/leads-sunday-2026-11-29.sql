@@ -2,9 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 109 | A: 93 | B: 16
+-- Total: 110 | A: 93 | B: 17
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 45 (41%) | Education: 29 (27%) | Hospitality: 22 (20%) | Clinic/Other: 13 (12%)
+--   Offices: 45 (41%) | Education: 29 (26%) | Hospitality: 23 (21%) | Clinic/Other: 13 (12%)
+-- Batch 53: golf-club function-centre sweep (East Auckland) came back dry for a named contact at
+--   every club tried (Pakuranga, Akarana, Remuera, Pupuke - all generic admin@/bar@/golf@ emails, no
+--   named Functions/Clubhouse Manager on any own site) - added 1 B-grade (Pakuranga Golf Club,
+--   Golflands - own-site email, MX ok, no named contact). Waiheke/Matakana winery-restaurant venues
+--   also thin (Plume Restaurant - named Owner/Director Farida Cooper confirmed via own site, but no
+--   email found anywhere on-site; Poderi Crisci site returning intermittent 503s) - both dropped per
+--   the no-email/no-guessing rule. Logging golf-club-functions and Waiheke/Matakana wineries as thin
+--   veins going forward.
 -- Batch 52: fresh Education niche (yoga/pilates teacher-training studios and a floristry school,
 --   distinct from the pilates/yoga STUDIO niche already logged, plus a performing-arts school). Added
 --   4 A-grade Education: Auckland Yoga Academy (CBD, est. 1991, named Founder/Director Peter Nilsson),
@@ -909,6 +917,11 @@ where not exists (select 1 from public.sales_leads where lower(company) = lower(
   and not exists (select 1 from public.sales_leads where lower(email) = lower('deborah@excel.ac.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pakuranga Golf Club', 'Hospitality', 'https://www.pakurangagolf.co.nz', NULL, '199 Botany Road, Golflands, Auckland 2013', NULL, NULL, 'admin@pakurangagolf.co.nz', '09 534 3818', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent golf club with its own Greenside Function Centre (10-200 guest weddings/events), single club, not a chain. Email confirmed on own site''s Bar & Function Centre / Contact Us pages, MX ok. No named Functions/Clubhouse Manager findable on own site - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pakuranga Golf Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@pakurangagolf.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Seafield School of English', 'Education', 'https://seafield.ac.nz', NULL, 'Level 4, 99 Albert Street, Auckland CBD, Auckland 1010', NULL, NULL, 'study@seafield.ac.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent NZQA-registered English-language school, single Auckland CBD site. Email and address confirmed on own site (seafield.ac.nz, mailto: link repeated on homepage and About page), site shows a recent dateModified confirming current trading. MX ok (Outlook/Microsoft 365). No named principal/director found on own site - capped at B.'
