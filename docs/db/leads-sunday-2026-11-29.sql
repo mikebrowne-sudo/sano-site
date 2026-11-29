@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 123 | A: 104 | B: 19
+-- Total: 124 | A: 105 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 50 (41%) | Education: 30 (24%) | Hospitality: 26 (21%) | Clinic/Other: 17 (14%)
+--   Offices: 51 (41%) | Education: 30 (24%) | Hospitality: 26 (21%) | Clinic/Other: 17 (14%)
+-- Batch 64: boutique recruitment and civil/structural engineering sweep. Added 1 A-grade Offices
+--   (Micius Consultants, Takapuna - independent civil/structural engineering consultancy, three named
+--   Directors each with a personal own-site email). 3rdeye Recruitment (CBD) had a named Director
+--   (Andy Sive) and personal email but no discoverable physical address anywhere on its own site -
+--   likely home/mobile-based, dropped per the physical-premises requirement. Mix remains close to
+--   ideal across every category - 124 leads now in this run's file (up from the 100 this firing
+--   inherited at the start of this 23:05 NZT session).
 -- Batch 63: independent funeral-home recheck (prior batches - 8, 43 - found this niche dry, but tried
 --   fresh names this time). Added 1 A-grade Clinic/Other (Marshall Funeral Directors, Manukau City -
 --   independent family-owned funeral home, not a Propel Funeral Partners-style consolidator, named
@@ -1060,6 +1067,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Marshall Funeral Directors', 'Clinic/Other', 'https://marshallfunerals.co.nz', NULL, 'Unit C3, The Park, 710 Great South Road, Manukau City, Auckland', 'Colin G. Marshall', 'Managing Director / Funeral Director', 'marshall.funerals@xtra.co.nz', '09 266 9912', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent family-owned funeral home, single Manukau site, not a Propel Funeral Partners-style consolidator (prior batches dropped several funeral homes on that ownership issue). Named Managing Director Colin G. Marshall confirmed on own site. Free-mail email (xtra.co.nz) but genuinely the address published in the site''s own footer, not guessed - MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Marshall Funeral Directors'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('marshall.funerals@xtra.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Micius Consultants', 'Offices', 'https://www.micius.co.nz', NULL, '1/33A Anzac Street, Takapuna, Auckland 0622', 'Benson Zhang', 'Director / Structural Engineer', 'Benson.Zhang@micius.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent civil/structural engineering consultancy, single Takapuna office, not a chain. Three named Directors (Benson Zhang, Matthew Yu, Han Tong) each with a personal email confirmed on own site. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Micius Consultants'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('Benson.Zhang@micius.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
