@@ -2,9 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 63 | A: 52 | B: 11
+-- Total: 66 | A: 54 | B: 12
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 26 (41%) | Education: 16 (25%) | Hospitality: 12 (19%) | Clinic/Other: 9 (14%)
+--   Offices: 27 (41%) | Education: 17 (26%) | Hospitality: 13 (20%) | Clinic/Other: 9 (14%)
+-- Batch 28 (parallel research fan-out): 3 sweeps (Offices IT/software/cybersecurity, rural-fringe ECE,
+--   Hospitality catering/venues). Added 1 A-grade Offices (Digital Arena Limited, Rosedale -
+--   independent Apple-focused IT managed-services firm, named Director Neil McGowan confirmed on own
+--   site, also named Founder/CEO via Campaign Brief trade press). Added 1 A-grade Hospitality (The
+--   Sustainable Food Co, Mt Albert - NZ's first carbon-tracked zero-waste corporate/event catering
+--   company, named Founder Amy Klitscher confirmed via multiple consistent press sources - RNZ, NZ
+--   Herald, Sustainable Business Network awards - though not stated on the own-site contact page
+--   itself, worth a quick recheck before contact). Added 1 B-grade Education (Oma Rapeti Early
+--   Learning Centre, Kumeu - independent playbased ECE operator with 2 Auckland-area centres under the
+--   chain threshold, own-site email but no named contact). Rural-fringe ECE sweep (Beachlands/Maraetai/
+--   Kumeu/Riverhead/Coatesville/Helensville/Waiuku/Clevedon/Whitford) was very thin beyond the one B-
+--   grade find - most owners there are named only by first name or via unverifiable aggregators.
+--   Boutique software/cybersecurity niche was also thin - several promising firms (Brainworx, Elive,
+--   Native Software) dropped on no own-site email or unconfirmed role. Mix is now right on target
+--   across every category - Offices 41%, Education 26%, Hospitality exactly 20%, Clinic/Other 14%
+--   (just under its 15% cap). B-grade at 12 of 66 (18%), still under the ~20% cap.
 -- Batch 27 (parallel research fan-out): 3 sweeps (Hospitality standout-only, Offices fresh niches,
 --   Education trade-PTE register). Added 1 standout A-grade Hospitality: Return (Ponsonby) - brand-new
 --   (2026) restaurant from Michelin-recognised chef Matt Lambert and wife/co-owner Barbara Lambert
@@ -424,6 +440,16 @@ select 'CC Training Academy Limited', 'Education', 'https://ccta.co.nz', NULL, '
 where not exists (select 1 from public.sales_leads where lower(company) = lower('CC Training Academy Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@ccta.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Digital Arena Limited', 'Offices', 'https://digitalarena.co.nz', NULL, 'Building A, 14-22 Triton Drive, Rosedale, Auckland 0632', 'Neil McGowan', 'Director', 'contactus@digitalarena.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent Apple-focused IT managed-services firm, single Rosedale office, not a chain. Named Director Neil McGowan confirmed on own site''s About page (also named Founder/CEO via Campaign Brief trade press). Email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Digital Arena Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('contactus@digitalarena.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Sustainable Food Co', 'Hospitality', 'https://thesustainablefoodco.co.nz', NULL, 'Unit C2, 43A Linwood Avenue, Mount Albert, Auckland 1025', 'Amy Klitscher', 'Founder', 'hello@thesustainablefoodco.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent zero-waste corporate/event catering company, single Mt Albert site, NZ''s first carbon-tracked caterer per press (Sustainable Business Network award recognition 2021-2023), not a chain. Named Founder Amy Klitscher confirmed via multiple consistent press sources (RNZ, NZ Herald, Sustainable Business Network) - not stated on the own-site contact page itself, worth a quick recheck before contact. Email confirmed on own site''s Contact page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Sustainable Food Co'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@thesustainablefoodco.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -600,3 +626,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Architecture Smith + Scully', 'Offices', 'https://www.smith-scully.com', NULL, 'Studio 1A, Level 3/58 Surrey Crescent, Grey Lynn, Auckland 1021', 'Carolyn Smith and Hilary Scully', NULL, 'info@smith-scully.com', '09 845 6249', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique award-winning architecture practice, single Grey Lynn studio, not a chain. Named principals Carolyn Smith and Hilary Scully confirmed on own site (via client testimonials), but no explicit title/role is stated for either - capped at B. Email confirmed on own site, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Architecture Smith + Scully'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@smith-scully.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Oma Rapeti Early Learning Centre', 'Education', 'https://omarapeti.net.nz', NULL, '371 Main Road, Kumeu, Auckland', NULL, NULL, 'kumeu@omarapeti.net.nz', '09 213 4292', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent play-based ECE operator with 2 Auckland-area centres (Kumeu and Freemans Bay) - under the 3-site chain threshold, not a chain brand. Address, phone and email confirmed on own site (omarapeti.net.nz), MX ok (Google Workspace). No named owner/director found on own site - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Oma Rapeti Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kumeu@omarapeti.net.nz'));
