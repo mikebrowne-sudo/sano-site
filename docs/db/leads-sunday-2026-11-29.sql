@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 121 | A: 102 | B: 19
+-- Total: 122 | A: 103 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 49 (40%) | Education: 30 (25%) | Hospitality: 26 (21%) | Clinic/Other: 16 (13%)
+--   Offices: 50 (41%) | Education: 30 (25%) | Hospitality: 26 (21%) | Clinic/Other: 16 (13%)
+-- Batch 62: boutique-architecture sweep in West Auckland (fresh suburb for this niche - prior
+--   architect finds were Devonport/Mt Albert/Grey Lynn/Manukau). Added 1 A-grade Offices (Alliance
+--   Architecture Ltd, Henderson - independent boutique residential practice formed 2013, named
+--   Director Julie Evans + co-Director Susi Thomson confirmed on own site). Franklin/Pukekohe business
+--   chamber member sweep and a South Auckland architecture sweep both came back dry (no named
+--   director findable, or results mismatched to a US "Franklin" chamber). Mix remains close to ideal
+--   across every category.
 -- Batch 61: sailing-school and dive-school sweep (extending the aviation/marine-training vein). Added
 --   1 A-grade Education (Yacht Training, Westhaven Marina - independent IYT-certified learn-to-sail
 --   school since 1998, not a yacht club, named Owner/Principal Laura Lowther confirmed on own site).
@@ -1033,6 +1040,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Yacht Training', 'Education', 'https://yachttraining.co.nz', NULL, 'Westhaven Marina, Auckland 1011', 'Laura Lowther', 'Owner, Principal & Lead Instructor', 'contact@yachttraining.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent IYT-certified sailing/learn-to-sail school since 1998, single Westhaven Marina site, not a yacht club or chain - part of the same aviation/marine training vein as the Ardmore flight schools added earlier this run. Named Owner/Principal Laura Lowther confirmed on own site. Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Yacht Training'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@yachttraining.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Alliance Architecture Ltd', 'Offices', 'https://www.alliancearchitecture.co.nz', NULL, 'Suite 4, Level 2, WINPAC House, 2 Waipareira Avenue, Henderson, Auckland', 'Julie Evans', 'Director / Architectural Designer', 'office@allarch.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique residential architecture practice formed 2013, single Henderson office, not a chain. Named Director Julie Evans (plus co-Director/Operations Manager Susi Thomson) confirmed on own site''s About Us page. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Alliance Architecture Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@allarch.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
