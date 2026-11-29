@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 135 | A: 113 | B: 22
+-- Total: 136 | A: 113 | B: 23
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 54 (40%) | Education: 31 (23%) | Hospitality: 32 (24%) | Clinic/Other: 18 (13%)
+--   Offices: 55 (40%) | Education: 31 (23%) | Hospitality: 32 (24%) | Clinic/Other: 18 (13%)
+-- Batch 76 (23:55 NZT, coordinator, FINAL batch this firing - stopping all further research now to
+--   finish final integrity checks and update the PR before the 00:55 NZT wrap-up deadline): added 1
+--   B-grade Offices (RAPT! / Rapt Limited, Albany - independent commercial signage/large-format
+--   print business since 2004, single site, not a chain; own site publishes the email but names no
+--   individual - a LinkedIn listing names owners Blair and Julie Wadman, but per campaign rules that
+--   can't be used to confirm a name/email combo, so capped at B). A parallel Education sweep (beauty-
+--   therapy academies, real-estate CPD training, maritime/diving training) came back fully dry - all
+--   candidates were either relocated outside Auckland, multi-site charitable trusts, or had an
+--   unreachable/ambiguous own site. B-grade now at 23 of 136 (17%), still under the ~20% cap. Mix
+--   remains close to ideal across every category. File is being finalised for this 23:05 NZT firing.
 -- Batch 75 (23:50 NZT, coordinator, final research batch this firing ahead of the 00:55 NZT wrap-up
 --   deadline - from a report-only fork, no file/git access given): added 1 A-grade Hospitality
 --   (Passage Rock Wines, Waiheke Island - independent boutique winery/restaurant run by named owners
@@ -1435,3 +1445,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Xpressions Gymnastics (Hobsonville)', 'Education', 'https://xpressions.co.nz', NULL, 'Unit 1, 4 Workspace Drive, Hobsonville, Auckland 0618', NULL, NULL, 'hello@xpressions.co.nz', '09 416 0003', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent purpose-built gymnastics academy, 2 Auckland sites (Hobsonville + Kumeu) under the chain threshold - recently rebranded from "Gym Kids/Gym Zone" (founders Tania and Pablo Donnianni) to Xpressions Gymnastics; the old gymkids.co.nz domain has since lapsed to an unrelated gambling-affiliate site, and the new site names no current owner, so capped at B pending reconfirmation of current ownership. Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Xpressions Gymnastics (Hobsonville)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@xpressions.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'RAPT! (Rapt Limited)', 'Offices', 'https://www.rapt.co.nz', NULL, '5C Piermark Drive, Albany, Auckland 0632', NULL, NULL, 'sales@rapt.co.nz', '09 443 3051', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent commercial signage/design/large-format print business operating since 2004, single Albany premises, not a chain. Own site names no individual owner/director (a LinkedIn listing names Blair and Julie Wadman, but per campaign rules an email/name combo can never be sourced from LinkedIn and this wasn''t corroborated on the own site, so capped at B). Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('RAPT! (Rapt Limited)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@rapt.co.nz'));
