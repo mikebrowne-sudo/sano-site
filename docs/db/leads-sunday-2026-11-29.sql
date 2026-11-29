@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 48 | A: 41 | B: 7
+-- Total: 49 | A: 41 | B: 8
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 20 (42%) | Education: 11 (23%) | Hospitality: 11 (23%) | Clinic/Other: 6 (13%)
+--   Offices: 20 (41%) | Education: 12 (24%) | Hospitality: 11 (22%) | Clinic/Other: 6 (12%)
+-- Batch 23 (parallel research fan-out): 3 parallel standout/fresh-niche sweeps (Education language
+--   schools/PTEs, Hospitality standout-only, Clinic/Other standout-only). Clinic/Other sweep came back
+--   fully dry (NVISION Eyecare/Eyes of Howick optometry, kitchen/furniture showrooms, Studio Pilates,
+--   independent vet clinics - all failed on no own-site email or no confirmed current named contact;
+--   logged as thin/exhausted). Hospitality standout sweep found one candidate (Hallertau, Riverhead
+--   brewery) but it was ALREADY in the DB from the 2026-07-05 seed file (docs/db/2026-07-05-sales-leads-
+--   seed-5.sql) - correctly caught by the dedup check and not re-added; also dropped Markovina Vineyard
+--   Estate and The Boatshed Hotel/Waiheke (named owners via press, but no email findable on either
+--   business's own site). Education sweep found 0 A-grade (Auckland CBD language-school niche is
+--   mostly large chains - EF/Languages International/Kaplan - or no-named-contact small operators) but
+--   added 1 B-grade: Seafield School of English (Auckland CBD, independent NZQA-registered language
+--   school, own-site email + address confirmed, recently-updated site confirming current trading, but
+--   no named director/principal found on own site). A second candidate, North Shore Language School,
+--   was found but HELD BACK - its address was inconsistent across sources (conflicting street addresses
+--   plus a 2014 NZQA report placing it in a different suburb entirely), too stale/unreliable to trust as
+--   a current physical-premises lead. Mix remains close to ideal across all categories; B-grade is now
+--   at 8 of 49 (16%), still comfortably under the ~20% cap.
 -- Batch 22 (parallel research fan-out): 3 parallel sweeps (Offices-east, Offices-west, Education
 --   non-chain niches). Added 4 A-grade Offices: Macfie Architecture (Devonport, boutique heritage-
 --   renovation practice, named Architectural Director Michael Macfie), TD Structures (Eden Terrace,
@@ -288,6 +305,11 @@ where not exists (select 1 from public.sales_leads where lower(company) = lower(
   and not exists (select 1 from public.sales_leads where lower(email) = lower('kristy@stowaustinstudio.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Seafield School of English', 'Education', 'https://seafield.ac.nz', NULL, 'Level 4, 99 Albert Street, Auckland CBD, Auckland 1010', NULL, NULL, 'study@seafield.ac.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent NZQA-registered English-language school, single Auckland CBD site. Email and address confirmed on own site (seafield.ac.nz, mailto: link repeated on homepage and About page), site shows a recent dateModified confirming current trading. MX ok (Outlook/Microsoft 365). No named principal/director found on own site - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Seafield School of English'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('study@seafield.ac.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Bracu', 'Hospitality', 'https://bracu.co.nz', NULL, '49 Main Road, Bombay, Auckland', NULL, NULL, 'events@bracu.co.nz', '09 236 1030', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Fine-dining restaurant + wedding/corporate events venue at Simunovich Olive Estate, Bombay (south Auckland fringe) - Pavilion/Velarium function spaces, cap 100-190. Family-owned (Simunovich family), single site. events@bracu.co.nz confirmed via own site https://bracu.co.nz, MX ok (Google Workspace). No current named manager/director found - capped at B.'
