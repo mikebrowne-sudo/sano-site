@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 87 | A: 72 | B: 15
+-- Total: 88 | A: 73 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 35 (40%) | Education: 22 (25%) | Hospitality: 18 (21%) | Clinic/Other: 12 (14%)
+--   Offices: 36 (41%) | Education: 22 (25%) | Hospitality: 18 (20%) | Clinic/Other: 12 (14%)
+-- Batch 39 (parallel research fan-out, A-grade-only): added 1 A-grade Offices (AM Architects, Mt
+--   Albert - independent heritage/residential architecture practice, named co-Directors Mark Jolly and
+--   April Jolly, both confirmed NZIA members via the Institute's November 2025 practice directory and
+--   named on own site's contact page). Fire-engineering and acoustic-consultancy niches were both thin
+--   (dominated by multi-office/national firms, or no own-site email for the one promising independent
+--   candidate). An independent-tutoring-centre sweep across Pakuranga/Botany/Howick/Flat Bush/Highland
+--   Park came back fully dry - this niche is structurally dominated by NumberWorks'nWords/Kip McGrath
+--   franchises in these suburbs, not worth re-chasing. Mix remains very close to ideal across every
+--   category - every category is now within 1 percentage point of its target or cap.
 -- Batch 38 (parallel research fan-out, A-grade-preferred): added 2 A-grade Hospitality - Pie & Pinot
 --   (Remuera, independent pie/wine eatery, named Owner Andrew Bell via Cuisine press - his daytime
 --   business Cornwall Park Cafe/Bistro is a separate brand, not a branch) and Paris Butter (Herne Bay,
@@ -649,6 +658,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Paris Butter', 'Hospitality', 'https://parisbutter.co.nz', NULL, '166 Jervois Road, Herne Bay, Auckland 1011', 'Nick Honeyman and Zennon Wijlens', 'Co-Owners and Chefs', 'reservations@parisbutter.co.nz', '09 376 5597', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent fine-dining restaurant, single Herne Bay site, not a chain. Named co-Owners and Chefs Nick Honeyman and Zennon Wijlens confirmed on own site''s "Our People" page. Email confirmed via own site''s structured data, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Paris Butter'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('reservations@parisbutter.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'AM Architects', 'Offices', 'https://amarchitects.co.nz', NULL, '845 New North Road, Mt Albert 1025, Auckland', 'Mark Jolly and April Jolly', 'Directors', 'mark@amarchitects.co.nz', '022 413 9593', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent heritage/residential architecture practice, single Mt Albert office, not a chain. Named co-Directors Mark Jolly and April Jolly confirmed via the NZIA November 2025 practice directory and on own site''s Contact page. Email confirmed on same page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('AM Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('mark@amarchitects.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
