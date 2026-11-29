@@ -2,9 +2,14 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 132 | A: 110 | B: 22
+-- Total: 133 | A: 111 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 54 (41%) | Education: 31 (23%) | Hospitality: 29 (22%) | Clinic/Other: 18 (14%)
+--   Offices: 54 (41%) | Education: 31 (23%) | Hospitality: 30 (23%) | Clinic/Other: 18 (14%)
+-- Batch 72 (FINAL batch this firing - coordinator called a stop at 23:40 NZT ahead of the 00:55
+--   deadline): added 1 A-grade Hospitality (Bria, Grey Lynn - new 2026 independent cafe/bistro,
+--   rebrand of the long-running Honey Bones, named co-Founder/Chef Reginaldo Richard via NZ Herald
+--   press, email confirmed on own site, MX ok). All research stopped here per coordinator
+--   instruction. File stands at 133 leads (111 A, 22 B) for this run, fully committed and pushed.
 -- Batch 71: North Shore accountant and South Auckland design-studio sweep. Added 1 A-grade Offices
 --   (GVW Accountancy, Grafton - independent boutique chartered accounting practice, 2 Auckland
 --   offices under the chain threshold, named Director Nigel Wilde confirmed on own site). Singleton
