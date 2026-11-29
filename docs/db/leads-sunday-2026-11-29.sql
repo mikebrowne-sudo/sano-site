@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 20 | A: 16 | B: 4
+-- Total: 22 | A: 17 | B: 5
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (35%) | Education: 7 (35%) | Hospitality: 5 (25%) | Clinic/Other: 1 (5%)
+--   Offices: 8 (36%) | Education: 8 (36%) | Hospitality: 5 (23%) | Clinic/Other: 1 (5%)
+-- Batch 9: added 1 A-grade Offices (Baileys Insurance, Rosedale - independent marine/business
+--   insurance broker since 1986, named Managing Director via own-site team page - found by applying
+--   the East Tamaki business-park methodology to Rosedale/North Shore business parks) and 1 B-grade
+--   Education (Atea College, Panmure - formerly Carey College, named Principal sourced only via
+--   Wikipedia rather than the school's own site, so capped at B pending reconfirmation). B-grade is
+--   at 5 of 22 (23%), still a little over the ~20% cap - keep preferring A-grade. The dance/
+--   performing-arts-studio and alternative-independent-school niches both came back fully dry this
+--   round and should be deprioritised; the Christian-school niche is also thinning out but not
+--   fully dry. Business-park office sweep (Highbrook/Albany/Wairau Valley/Westgate/Rosedale/Smales
+--   Farm) mostly hit multi-branch firms or no named-contact dead ends beyond the 1 Baileys lead.
 -- Batch 8: added 1 A-grade Hospitality (1919 Distilling, East Tamaki - craft gin distillery, named
 --   Founder/Director Soren Crabb via NZ Herald feature). Specialty-food vein (distilleries/wineries/
 --   cheese/butchers/tea) proved mostly thin for the A-grade bar - most lack a standalone website or
@@ -137,6 +147,11 @@ where not exists (select 1 from public.sales_leads where lower(company) = lower(
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@jpassociates.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Atea College', 'Education', 'https://ateacollege.com', NULL, '21 Domain Road, Panmure, Auckland', 'Eunice Hall', 'Principal', 'admin@ateacollege.com', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent single-site Christian school in Panmure (formerly Carey College, renamed Atea College), not part of a multi-site trust. Email admin@ateacollege.com confirmed on own site (mailto: link), MX ok (Google Workspace). Principal Eunice Hall named only via a Wikipedia infobox (not the school''s own About/staff page, which lists no titles) - capped at B pending reconfirmation of the name directly with the school before contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Atea College'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@ateacollege.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Growing Younger / BodyFit Physiotherapy', 'Clinic/Other', 'https://growingyounger.co.nz', 'approx 5-10', '6/194 Moore Street, Howick, Auckland', 'Alex Blazhevskyiy', 'Co-Founder & Physiotherapist', 'alex@bodyfitphysio.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Standout: boutique over-40s fitness/physio studio, winner of the Innovation Award at the NZ Fitness Awards (Nov 2020, per East Auckland Times coverage). Own single-site premises, Howick. Co-founder Alex Blazhevskyiy (physiotherapist) named on own site''s About page; personal email published on own site''s Contact page, MX ok (Google Workspace). Not a chain.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Growing Younger / BodyFit Physiotherapy'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('alex@bodyfitphysio.co.nz'));
@@ -175,3 +190,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select '1919 Distilling', 'Hospitality', 'https://www.1919distilling.com', NULL, '17 East Tamaki Road, East Tamaki, Auckland 2025', 'Soren Crabb', 'Founder and Director', 'info@1919distilling.com', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent craft gin distillery with tasting-room plans, single East Tamaki site, not a chain. Founder/Director Soren Crabb named via an NZ Herald "Meet the distiller" feature. Email confirmed on own site (1919distilling.com), MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('1919 Distilling'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@1919distilling.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Baileys Insurance', 'Offices', 'https://www.baileysinsurance.co.nz', 'approx 11-50', '9/35 Apollo Drive, Rosedale, Auckland 0632', 'Pete McEvoy', 'Managing Director', 'enquiries@baileysinsurance.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent marine/boat/business insurance broker, single Rosedale office, trading since 1986 (confirmed independent, not part of a larger group, per Insurance Business NZ profile). Named Managing Director Pete McEvoy confirmed on own site''s Our Team page. Email published on same page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Baileys Insurance'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@baileysinsurance.co.nz'));
