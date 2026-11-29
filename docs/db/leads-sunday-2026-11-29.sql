@@ -2,9 +2,14 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 31 | A: 25 | B: 6
+-- Total: 32 | A: 26 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (32%) | Education: 8 (26%) | Hospitality: 8 (26%) | Clinic/Other: 5 (16%)
+--   Offices: 11 (34%) | Education: 8 (25%) | Hospitality: 8 (25%) | Clinic/Other: 5 (16%)
+-- Batch 15: added 1 A-grade Offices (Pukekohe Travel - independent brick-and-mortar travel agency
+--   since 1978, named Director Damian O'Connor, not a Flight Centre/House of Travel/Helloworld
+--   franchise). Boutique management-consulting/executive-coaching search came back dry - most
+--   Auckland coaches/consultants are solo marketplace-listed practitioners with no confirmed
+--   staffed office.
 -- Batch 14: added 1 A-grade Offices (Prestige Insurance, Mangere - boutique construction-industry
 --   insurance brokerage, named Office Manager Cloris He, found via an Insurance Business NZ Fast
 --   Brokerages profile) and 1 A-grade Clinic/Other (Jay's Medispa, Birkenhead - nurse-led aesthetic
@@ -255,6 +260,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Jay''s Medispa', 'Clinic/Other', 'https://jaysmedispa.co.nz', NULL, 'Level 1/9a Birkenhead Avenue, Birkenhead, Auckland 0626', 'Jay Ann Eberhart', 'Founder', 'info@jaysmedispa.co.nz', '09 418 0743', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Nurse-led aesthetic medispa, single Birkenhead site, not a chain. Founder Jay Ann Eberhart named as Founder on own site''s About page. Email confirmed via raw HTML of own site, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Jay''s Medispa'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@jaysmedispa.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pukekohe Travel', 'Offices', 'https://www.pukekohetravel.co.nz', 'approx 6-10', '89 King Street, Pukekohe 2120, Auckland', 'Damian O''Connor', 'Director', 'damian@pukekohetravel.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent, owner-operated brick-and-mortar travel agency since 1978 (not a franchise like Flight Centre/House of Travel/Helloworld), single Pukekohe retail/office premises. Named Director Damian O''Connor confirmed on own site''s staff page, personal email published on same page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pukekohe Travel'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('damian@pukekohetravel.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Orakei Bay Village', 'Hospitality', 'https://www.orakeibay.co.nz', NULL, '231 Orakei Road, Remuera, Auckland', 'Hannah Ness', 'Venue Manager', 'events@orakeibay.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterside wedding/function venue complex with 5 function spaces, Remuera - single site, not a chain. Named Venue Manager Hannah Ness confirmed on own site''s About page, email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
