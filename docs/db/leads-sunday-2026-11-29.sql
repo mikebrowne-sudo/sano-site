@@ -2,9 +2,23 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 92 | A: 77 | B: 15
+-- Total: 93 | A: 78 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 39 (42%) | Education: 22 (24%) | Hospitality: 19 (21%) | Clinic/Other: 12 (13%)
+--   Offices: 40 (43%) | Education: 22 (24%) | Hospitality: 19 (20%) | Clinic/Other: 12 (13%)
+-- Batch 44 (parallel research fan-out): added 1 A-grade Offices (Gail Cowan Management, Grey Lynn -
+--   independent actors' talent agency since 1983, named Actor's Manager & Co-Owner Gail Cowan with
+--   personal email, confirmed on own site's full team page). Six consecutive dry sweeps this round
+--   (recording studios, fashion-design ateliers, bartending/barista schools, instrument-specific music
+--   tuition, specialty grocers/delis, boutique immigration law/medical-billing) all came back empty -
+--   a strong signal that the easily-discoverable A-grade territory across most sub-sectors is now
+--   substantially mined out for tonight. Offices has edged a little over its 40% target (43%) - ease
+--   off Offices for subsequent batches unless something clearly standout turns up; favour Hospitality/
+--   Clinic-if-standout instead. Logged dry niches for future runs to avoid repeating: recording
+--   studios, fashion ateliers, bartending/barista/wine schools, instrument-specific music schools
+--   (all structurally poor fits - solo/home-based, no own-site email, or brand-owned), specialty
+--   grocers/delis (named owners found via press but no reachable own-site email), boutique immigration
+--   law (sole practitioners or large multi-practice firms), medical/dental billing companies (none
+--   found NZ-based and independently owned).
 -- Batch 43 (NOTE: this session's subagent-fork tool is now fully depth-limited, so research from here
 --   is direct/sequential rather than parallel fan-out - lower throughput, same verification standard):
 --   added 1 A-grade Offices (Proctor & Associates Chartered Accountants, St Heliers - boutique CA
@@ -717,6 +731,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Proctor & Associates Chartered Accountants', 'Offices', 'https://www.paca.co.nz', NULL, 'Unit 204, Level 1, 387 Tamaki Drive, St Heliers, Auckland 1071', 'John Proctor', 'Partner, CA', 'john@paca.co.nz', '09 575 7222', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique chartered accounting practice, single St Heliers office, not a chain (not an SBA franchise branch, which also operates in this suburb). Named Partner John Proctor, CA (20+ years in chartered accountancy) confirmed on own site''s Meet the Team page. Personal email confirmed via mailto link on same page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Proctor & Associates Chartered Accountants'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('john@paca.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Gail Cowan Management', 'Offices', 'https://gcm.co.nz', 'approx 7', '7a Scanlan Street, Grey Lynn, Auckland 1021', 'Gail Cowan', 'Actor''s Manager & Co-Owner', 'gail@gcm.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent actors'' talent agency since 1983, single Grey Lynn office, not a chain. Named Actor''s Manager and Co-Owner Gail Cowan confirmed with personal email on own site''s full team/contact page. MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Gail Cowan Management'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('gail@gcm.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
