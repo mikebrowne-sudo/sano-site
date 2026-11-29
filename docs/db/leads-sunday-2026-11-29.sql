@@ -2,9 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 13 | A: 9 | B: 4
+-- Total: 16 | A: 12 | B: 4
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (54%) | Education: 3 (23%) | Hospitality: 2 (15%) | Clinic/Other: 1 (8%)
+--   Offices: 7 (44%) | Education: 6 (38%) | Hospitality: 2 (13%) | Clinic/Other: 1 (6%)
+-- Batch 5: added 3 more A-grade Education (Westminster Christian School/Unsworth Heights, City
+--   Impact Church School/Oteha-Albany, Patricia Rowley Dance Studio/Glenfield - 1970s-era theatrical
+--   dance studio with named founder). B-grade is at 4 of 16 (25%), still over the ~20% cap - 2 more
+--   B-grade hospitality leads (Karaka Pavilion/99 Reasons events, Agnes cafe/Birkenhead) were found
+--   this round but HELD BACK (not inserted) to avoid pushing the B ratio further over cap; a
+--   dedicated A-grade-only hospitality search is in progress to bring the ratio back down before
+--   reconsidering them. Education is now comfortably past its 25% target (38%) - next batches should
+--   favour Hospitality (under target at 13%) and hold off on more Education/Offices unless standout.
 -- Batch 4 (parallel research fan-out, Clinic/Other standout-only search): added 1 standout A-grade -
 --   Growing Younger / BodyFit Physiotherapy (Howick, NZ Fitness Awards Innovation Award winner Nov
 --   2020, named co-founder/physio with own-site email). Search also covered Albany/Glenfield/East
@@ -111,3 +119,18 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Growing Younger / BodyFit Physiotherapy', 'Clinic/Other', 'https://growingyounger.co.nz', 'approx 5-10', '6/194 Moore Street, Howick, Auckland', 'Alex Blazhevskyiy', 'Co-Founder & Physiotherapist', 'alex@bodyfitphysio.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Standout: boutique over-40s fitness/physio studio, winner of the Innovation Award at the NZ Fitness Awards (Nov 2020, per East Auckland Times coverage). Own single-site premises, Howick. Co-founder Alex Blazhevskyiy (physiotherapist) named on own site''s About page; personal email published on own site''s Contact page, MX ok (Google Workspace). Not a chain.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Growing Younger / BodyFit Physiotherapy'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('alex@bodyfitphysio.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Westminster Christian School', 'Education', 'https://www.westminster.school.nz', NULL, '31 Westminster Gardens, Unsworth Heights, Auckland 0632', 'Sandra Jacobs', 'Principal', 'admin@westminster.school.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent single-site Christian school, Unsworth Heights (North Shore). Principal Mrs Sandra Jacobs named on own site (westminster.school.nz/from-the-principal), email published on same page, MX ok (Proofpoint).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Westminster Christian School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@westminster.school.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'City Impact Church School', 'Education', 'https://www.cityimpactchurch.school.nz', NULL, '794 East Coast Road, Oteha, Auckland 0630', 'Darrell Parratt', 'Principal', 'school@cityimpactchurch.school.nz', '09 477 0302', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent Christian school (Years 1-13), single site, North Shore (Oteha/Albany). Principal Darrell Parratt (since 2007) named on own site leadership page and Education Counts. Email published on own site''s contact page, MX ok (Outlook).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('City Impact Church School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('school@cityimpactchurch.school.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Patricia Rowley Dance Studio', 'Education', 'https://www.patriciarowleydancestudio.co.nz', NULL, '453b Glenfield Road, Glenfield, Auckland 0629', 'Patricia Rowley', 'Founder, Director and Principal Teacher', 'theatrical@xtra.co.nz', '09 444 9913', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent theatrical/performing-arts dance studio operating since the early 1970s, own Glenfield studio. Founder/Director/Principal Teacher Patricia Rowley explicitly named with that role on own site''s About page; email confirmed on own site, MX ok. Free-mail address (xtra.co.nz) but it is the address the business itself publishes.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Patricia Rowley Dance Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('theatrical@xtra.co.nz'));
