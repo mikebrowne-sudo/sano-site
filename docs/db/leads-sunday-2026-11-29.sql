@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 88 | A: 73 | B: 15
+-- Total: 89 | A: 74 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 36 (41%) | Education: 22 (25%) | Hospitality: 18 (20%) | Clinic/Other: 12 (14%)
+--   Offices: 36 (40%) | Education: 22 (25%) | Hospitality: 19 (21%) | Clinic/Other: 12 (13%)
+-- Batch 40 (parallel research fan-out): added 1 A-grade Hospitality (Ambler, Point Chevalier -
+--   independent all-day cafe/bistro, named co-Owners Matthieu Gosset and Julian Albe via a Concrete
+--   Playground review - one source spells the second name "Able," worth a quick recheck). Independent
+--   courier/delivery and boutique event-management niches both came back fully dry for the A-grade bar
+--   - couriers mostly have unreachable own sites or no named individual; event planners either lack a
+--   stated role for the named person or have no physical premises (PO Box only). Mix remains close to
+--   ideal across every category - every category within ~1 point of its target/cap.
 -- Batch 39 (parallel research fan-out, A-grade-only): added 1 A-grade Offices (AM Architects, Mt
 --   Albert - independent heritage/residential architecture practice, named co-Directors Mark Jolly and
 --   April Jolly, both confirmed NZIA members via the Institute's November 2025 practice directory and
@@ -663,6 +670,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'AM Architects', 'Offices', 'https://amarchitects.co.nz', NULL, '845 New North Road, Mt Albert 1025, Auckland', 'Mark Jolly and April Jolly', 'Directors', 'mark@amarchitects.co.nz', '022 413 9593', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent heritage/residential architecture practice, single Mt Albert office, not a chain. Named co-Directors Mark Jolly and April Jolly confirmed via the NZIA November 2025 practice directory and on own site''s Contact page. Email confirmed on same page, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('AM Architects'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('mark@amarchitects.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ambler', 'Hospitality', 'https://www.amblerptchev.co.nz', NULL, '181 Point Chevalier Road, Point Chevalier, Auckland 1022', 'Matthieu Gosset and Julian Albe', 'Co-Owners', 'hello@amblerptchev.co.nz', '09 849 3615', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent all-day cafe/bistro, single Point Chevalier site, not a chain. Named co-Owners Matthieu Gosset and Julian Albe confirmed via a Concrete Playground review (one source spells the second name "Able" - worth a quick recheck before contact). Email confirmed on own site, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ambler'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@amblerptchev.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
