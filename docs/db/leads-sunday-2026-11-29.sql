@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 146 | A: 122 | B: 24
+-- Total: 150 | A: 124 | B: 26
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 58 (40%) | Education: 31 (21%) | Hospitality: 35 (24%) | Clinic/Other: 22 (15%)
+--   Offices: 58 (39%) | Education: 35 (23%) | Hospitality: 35 (23%) | Clinic/Other: 22 (15%)
+-- Batch 82 (00:14 NZT Monday, coordinator, 00:05 NZT firing, from two more parallel report-only
+--   forks targeting Education specifically, the furthest-under-target category): added 2 A-grade
+--   Education (Auckland Drum School, Grey Lynn - named Director Ryan Carroll on own Contact page,
+--   own-site email, MX ok; Modern Music Learning, Takapuna - named Founder/Owner-Director Peter
+--   Hickman on own About page, own-site email, MX ok) and 2 B-grade Education (Glendowie Montessori
+--   Preschool and Luna Montessori Preschool - both independent single-site Montessori preschools,
+--   own-site emails, MX ok, but no named owner confirmed on either own site, so capped at B). A
+--   third A-grade candidate, Auckland Academy of Dance (New Lynn dance studio), was DELIBERATELY NOT
+--   added - it duplicates an existing B-grade entry at docs/db/leads-sunday-2026-10-11.sql line 339
+--   (same company name, same email office@aucklandacademyofdance.co.nz). Dropped as low-yield this
+--   batch: driving schools (mostly solo instructors with no real premises), NZQA business/IT PTEs
+--   (no named contact found in time), other dance studios, Bear Park ECE (an 11-site chain, excluded),
+--   and standard tutoring-franchise suburbs. Mix is now close to ideal across every category -
+--   Offices/Education/Hospitality all sit at 39/23/23%, Clinic/Other at its 15% cap. B-grade is 26 of
+--   150 (17%), still under the ~20% cap. This firing is now wrapping up ahead of the 00:55 NZT
+--   deadline; next firing should keep prioritising Education and watch Hospitality/Offices for any
+--   further drift from target.
 -- Batch 81 (00:11 NZT Monday, coordinator, 00:05 NZT firing, from three parallel report-only forks
 --   targeting Offices [under target at 38%] and Education [under target at 22%]): added 2 A-grade
 --   Offices and 1 B-grade Offices. Elan Insurance (R. & B. Pykett Ltd, Newmarket insurance broker,
@@ -1319,6 +1336,16 @@ select 'First Hand Property Management Ltd', 'Offices', 'https://www.firsthand.c
 where not exists (select 1 from public.sales_leads where lower(company) = lower('First Hand Property Management Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('office@firsthand.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Auckland Drum School', 'Education', 'https://aucklanddrumschool.co.nz', NULL, '1 Pollen Street, Grey Lynn, Auckland 1021', 'Ryan Carroll', 'Director', 'ryan@akds.co.nz', '021 425 226', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent music school with its own Grey Lynn teaching premises, single site, not a chain. Named Director Ryan Carroll confirmed on own site''s Contact page. Email on own site, MX ok (Google Workspace). No cleaning-contract hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland Drum School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('ryan@akds.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Modern Music Learning', 'Education', 'https://modernmusiclearning.co.nz', NULL, '2 Sanders Avenue, Takapuna, Auckland 0630', 'Peter Hickman', 'Founder / Owner-Director', 'contact@modernmusiclearning.co.nz', '09 281 2493', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent music school, Takapuna teaching premises, not a chain (site mentions serving Auckland City as well as Takapuna - worth a quick recheck it is one premises, not 2 separate sites, though that would still be under the chain threshold either way). Named Founder/Owner-Director Peter Hickman confirmed on own site''s About page. Email on own site, MX ok (Google Workspace). No cleaning-contract hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Modern Music Learning'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@modernmusiclearning.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -1560,3 +1587,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Veron Building Consultants Ltd', 'Offices', 'https://www.veron.co.nz', NULL, 'Unit 2G, 5 Ceres Court, Rosedale, Auckland 0632', NULL, NULL, 'enquiries@veron.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices (quantity surveying/building consultancy). Independent building consultancy trading 20+ years, single Rosedale premises, not a chain. Own site names no individual (a RICS directory lists directors A Nikpai and N J Whittaker but this isn''t confirmed on the own site, so capped at B). Email confirmed on own site''s Contact page, MX ok (outlook).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Veron Building Consultants Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@veron.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Glendowie Montessori Preschool', 'Education', 'https://www.glendowiemontessori.net.nz', NULL, '227 West Tamaki Road, Glendowie, Auckland', NULL, NULL, 'admin@glendowiemontessori.net.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent Montessori preschool, jointly owned by two qualified teachers per a third-party directory, single Glendowie site, not a chain. Email confirmed on own site, MX ok (Outlook). No named owner confirmed on own site (Our Team page unreachable) - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Glendowie Montessori Preschool'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@glendowiemontessori.net.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Luna Montessori Preschool', 'Education', 'https://www.lunamontessori.com', NULL, '10 Blenheim Street, Glenfield, Auckland', NULL, NULL, 'admin@lunamontessori.com', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent, family-owned-and-operated Montessori preschool (own site''s own description), single Glenfield site, not a chain. Email confirmed on own site, MX ok. No individual owner named on own site - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Luna Montessori Preschool'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@lunamontessori.com'));
