@@ -2,9 +2,14 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 12 | A: 8 | B: 4
+-- Total: 13 | A: 9 | B: 4
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (58%) | Education: 3 (25%) | Hospitality: 2 (17%) | Clinic/Other: 0 (0%)
+--   Offices: 7 (54%) | Education: 3 (23%) | Hospitality: 2 (15%) | Clinic/Other: 1 (8%)
+-- Batch 4 (parallel research fan-out, Clinic/Other standout-only search): added 1 standout A-grade -
+--   Growing Younger / BodyFit Physiotherapy (Howick, NZ Fitness Awards Innovation Award winner Nov
+--   2020, named co-founder/physio with own-site email). Search also covered Albany/Glenfield/East
+--   Coast Bays vets and several East Auckland physio/Pilates studios - all hit directory-only or
+--   no-named-contact dead ends, logged in research notes, not repeated here.
 -- Batch 3 (parallel research fan-out): Offices - East Auckland yielded 3 A-grade (Waipuna Law/East
 --   Tamaki, Monteck Carter chartered accountants/Botany, James Donovan Lawyers/Howick - 1970-era
 --   multi-generational firm) and 2 B-grade (Premium IT/East Tamaki, Business Buddy Chartered
@@ -101,3 +106,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Business Buddy Chartered Accountants (JP Associates Ltd)', 'Offices', 'https://businessbuddy.co.nz', 'approx 5-10', '2 Birmingham Road, East Tamaki, Auckland 2013', NULL, NULL, 'info@jpassociates.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. East Tamaki chartered accounting practice (trades as Business Buddy), own office premises. Email published on own site (businessbuddy.co.nz/contact and /team), MX ok (Outlook). No named director/partner confirmed as this entity''s current principal - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Business Buddy Chartered Accountants (JP Associates Ltd)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@jpassociates.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Growing Younger / BodyFit Physiotherapy', 'Clinic/Other', 'https://growingyounger.co.nz', 'approx 5-10', '6/194 Moore Street, Howick, Auckland', 'Alex Blazhevskyiy', 'Co-Founder & Physiotherapist', 'alex@bodyfitphysio.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Standout: boutique over-40s fitness/physio studio, winner of the Innovation Award at the NZ Fitness Awards (Nov 2020, per East Auckland Times coverage). Own single-site premises, Howick. Co-founder Alex Blazhevskyiy (physiotherapist) named on own site''s About page; personal email published on own site''s Contact page, MX ok (Google Workspace). Not a chain.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Growing Younger / BodyFit Physiotherapy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('alex@bodyfitphysio.co.nz'));
