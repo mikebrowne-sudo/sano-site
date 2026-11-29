@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 83 | A: 68 | B: 15
+-- Total: 84 | A: 69 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 34 (41%) | Education: 22 (27%) | Hospitality: 15 (18%) | Clinic/Other: 12 (14%)
+--   Offices: 34 (40%) | Education: 22 (26%) | Hospitality: 16 (19%) | Clinic/Other: 12 (14%)
+-- Batch 37 (NOTE: this session's subagent-fork tool hit its nesting-depth limit mid-run, so from this
+--   point research was done directly/sequentially rather than via parallel fan-out - lower throughput,
+--   same verification standard): added 1 A-grade Hospitality (Kauri Bay, Clevedon - wedding/function
+--   venue, "Experience Kauri Bay" rebrand of the former Kauri Bay Boomrock, which 301-redirects to the
+--   current site - named Managing Director Ollie Ormond, who per his own-site bio expanded a family
+--   business by launching this venue, confirmed on own site's Our Team page; events@ email also
+--   confirmed on own site). Two Kumeu-cluster winery candidates (Soljans Estate Winery, Kumeu River
+--   Wines) were found via a "Kumeu wine country" search but are ALREADY in the DB from the 2026-07-06
+--   seed file - correctly skipped. A Mr Barber Limited (CBD barbering PTE) and several architecture/
+--   hairdressing-academy/loss-adjusting candidates were checked and dropped (no official website, no
+--   named contact, or large multinational firm). Mix remains close to ideal across every category.
 -- Batch 36 (parallel research fan-out): added 1 A-grade Offices (Hot Butter Productions, Avondale -
 --   independent digital marketing/content production studio, named Founder Dave Munn confirmed on own
 --   site). A Hospitality sweep across Avondale/Mt Albert/New Lynn/Papatoetoe/Manukau/Otahuhu/Mangere
@@ -605,6 +616,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Hot Butter Productions', 'Offices', 'https://hotbutterproductions.co.nz', NULL, '17a Himikera Avenue, Avondale, Auckland 1026', 'Dave Munn', 'Founder', 'dave@hotbutterproductions.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent digital marketing/content production studio, single Avondale office, not a chain. Named Founder Dave Munn confirmed on own site''s About page. Email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Hot Butter Productions'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('dave@hotbutterproductions.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kauri Bay', 'Hospitality', 'https://kauribay.co.nz', NULL, '777 Clevedon-Kawakawa Road, Clevedon, Auckland 2585', 'Ollie Ormond', 'Managing Director', 'events@kauribay.co.nz', '+64 9 298 7779', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Wedding/function venue, Clevedon (rebranded from "Kauri Bay Boomrock," which 301-redirects to the current site), single site, not a chain. Named Managing Director Ollie Ormond, who per his own-site bio expanded a family business by launching this venue, confirmed on own site''s Our Team page. Email confirmed on own site''s homepage, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kauri Bay'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('events@kauribay.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
