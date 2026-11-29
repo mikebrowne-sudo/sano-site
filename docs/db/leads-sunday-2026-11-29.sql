@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 131 | A: 109 | B: 22
+-- Total: 132 | A: 110 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 53 (40%) | Education: 31 (24%) | Hospitality: 29 (22%) | Clinic/Other: 18 (14%)
+--   Offices: 54 (41%) | Education: 31 (23%) | Hospitality: 29 (22%) | Clinic/Other: 18 (14%)
+-- Batch 71: North Shore accountant and South Auckland design-studio sweep. Added 1 A-grade Offices
+--   (GVW Accountancy, Grafton - independent boutique chartered accounting practice, 2 Auckland
+--   offices under the chain threshold, named Director Nigel Wilde confirmed on own site). Singleton
+--   Mercer (Devonport) was found but is ALREADY in the DB from the 2026-08-02 seed file - correctly
+--   skipped. South Auckland graphic-design-studio sweep came back dry (candidates were either
+--   home-based or had no confirmed South Auckland address). This is a good stopping point for broad
+--   research tonight - mix is close to ideal across every category and 132 leads have been added to
+--   this file (up from 100 at the start of this 23:05 NZT firing). Moving toward final checks/PR for
+--   this firing.
 -- Batch 70: tennis-academy and gymnastics-academy sweep (own-facility angle for Education, distinct
 --   from club-based coaching). Added 1 B-grade Education (Xpressions Gymnastics/Hobsonville -
 --   independent purpose-built academy, 2 Auckland sites under the chain threshold, recently
@@ -1142,6 +1151,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Urban Physio Limited', 'Clinic/Other', 'https://www.theurbanphysio.co.nz', NULL, '76 Jervois Road, Ponsonby, Auckland 1011', 'Catherine Royce', 'Director / Owner', 'info@theurbanphysio.co.nz', '09 216 7799', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent boutique physiotherapy clinic est. 2017, single Ponsonby site, not a consolidator chain. Named Director/co-Owner Catherine Royce confirmed via the NZ Companies Office register (not stated on own site itself - worth a quick recheck). Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Urban Physio Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@theurbanphysio.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'GVW Accountancy', 'Offices', 'https://www.gvwaccountancy.nz', NULL, 'Level 3, 110 Symonds Street, Grafton, Auckland 1010', 'Nigel Wilde', 'Director', 'office@gvwaccountancy.nz', '09 520 1055', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique chartered accounting practice, 2 Auckland offices (Grafton + Newmarket) under the chain threshold, not a chain. Named Director Nigel Wilde (plus co-Director Luke van den Hurk) confirmed on own site with a direct-dial number. Office email confirmed on own site''s Contact Us page, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('GVW Accountancy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@gvwaccountancy.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
