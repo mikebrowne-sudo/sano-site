@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 100 | A: 84 | B: 16
+-- Total: 105 | A: 89 | B: 16
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 45 (45%) | Education: 22 (22%) | Hospitality: 20 (20%) | Clinic/Other: 13 (13%)
+--   Offices: 45 (43%) | Education: 25 (24%) | Hospitality: 22 (21%) | Clinic/Other: 13 (12%)
+-- Batch 51 (23:05 NZT firing, parallel research fan-out across 3 forks): added 2 A-grade Hospitality
+--   (Fantail & Turtle, Takapuna/Smales Farm - independent whanau-owned bar/eatery/functions venue,
+--   named Owner Travis Field via Big Buddy Foundation/Concrete Playground press, email on own site;
+--   Sumi, Auckland CBD/City Works Depot - new 2025 Japanese restaurant, named Chef/Owner Jason Lee
+--   via NZ Herald/Denizen press, email on own site) and 3 A-grade Education, all a brand-new niche for
+--   this run (aviation flight-training schools at Ardmore/Dairy Flat): Ardmore Helicopters Ltd (named
+--   Owner/Director Frank Parker), North Shore Aero Club Inc (named CEO John Punshon + CFI Daryl Gillett
+--   + President Brent Hempel), Auckland Aero Club (named Chief Flying Instructor Gavin Weir) - all
+--   single-site, named contact + email confirmed on own site, MX ok. A parallel ECE/independent-schools
+--   fresh-suburb sweep (Ellerslie/Remuera/Epsom/Mt Albert/Mt Roskill/Sandringham/Balmoral/Blockhouse
+--   Bay/Hillsborough plus single-campus independent schools beyond Rudolf Steiner/Mt Hobson) came back
+--   fully dry - confirms the ECE/PTE vein is genuinely exhausted for this run; Mt Hobson Academy
+--   disqualified as fully online since 2022, several named-owner ECE centres had no own website at all.
+--   Offices now a touch under its 40% target relatively speaking (43%, was 45%) after Education/
+--   Hospitality growth - fine either way, no more big Offices push needed tonight. Massage-therapy/
+--   PT-certification niches also logged dry (institution-dominated or stale ownership). This firing
+--   is working toward the 00:55 NZT wrap-up deadline.
 -- Batch 50 (parallel research fan-out): added 1 A-grade Offices (Torque Digital, Henderson -
 --   independent large-format/retail-execution commercial print company founded 2008, named co-
 --   Directors Kris Hassett and Liam Talbot confirmed on own site's full team page, 10 staff named).
@@ -831,6 +848,31 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Torque Digital', 'Offices', 'https://torquedigital.com', 'approx 10', '8 Collard Place, Henderson, Auckland 0610', 'Kris Hassett and Liam Talbot', 'Directors', 'sales@torquedigital.com', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent large-format/retail-execution commercial print company founded 2008, single Henderson site, not a chain. Named co-Directors Kris Hassett and Liam Talbot confirmed on own site''s full team page (10 named staff). Email confirmed on own site''s Contact Us page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Torque Digital'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@torquedigital.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Fantail & Turtle Limited', 'Hospitality', 'https://www.fantailandturtle.co.nz', 'approx 20-30', 'Smales Farm, 72 Taharoto Road, Takapuna, Auckland', 'Travis Field', 'Owner', 'hello@fantailandturtle.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent whanau-owned bar/eatery/functions venue at Smales Farm, not a chain. Named Owner Travis Field (and GM James Wakefield) sourced via Big Buddy Foundation charity-partner page and Concrete Playground press - not stated on own site itself, worth a quick recheck. Email confirmed on own site''s Contact page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Fantail & Turtle Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@fantailandturtle.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Sumi', 'Hospitality', 'https://www.sumi.nz', NULL, 'Shed 2, City Works Depot, 90 Wellesley Street West, Auckland Central, Auckland', 'Jason Lee', 'Chef/Owner', 'hello@sumi.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. New (2025) independent Japanese restaurant at City Works Depot, named one of NZ Herald''s best new Auckland openings of 2025. Chef-owner Jason Lee named via NZ Herald/Denizen press - not explicit on own site, worth a quick recheck. Email confirmed on own site''s Contact page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Sumi'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@sumi.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ardmore Helicopters Ltd', 'Education', 'https://ardmore-helicopters.pages.dev', 'approx 5', 'Ardmore Aerodrome, Ardmore, Auckland 2582', 'Frank Parker', 'Owner / Director', 'info@chopper.co.nz', '09 298 1899', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent CAA Part 141 helicopter flight-training school est. 1996, single site at Ardmore, not a chain. Owner/Director Frank Parker named on own site''s About page, which also publishes the email directly. MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ardmore Helicopters Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@chopper.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'North Shore Aero Club (Inc)', 'Education', 'https://nsac.co.nz', 'approx 10-15', '300 Postman Road, Dairy Flat, Auckland 0794', 'John Punshon', 'CEO', 'info@nsac.co.nz', '09 426 4273', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent flight-training club/school, single site at Dairy Flat, not a chain. Named CEO John Punshon (plus CFI Daryl Gillett, President Brent Hempel) on own site''s Staff page. Email decoded from own site''s Cloudflare-obfuscated mailto data (not guessed - same address repeats across Management/Instructors/Admin sections). MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('North Shore Aero Club (Inc)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@nsac.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Auckland Aero Club', 'Education', 'https://www.aac.org.nz', 'approx 10-15', '500 Harvard Lane, Ardmore, Papakura 2582, Auckland', 'Gavin Weir', 'Chief Flying Instructor', 'flightdesk@aac.org.nz', '+64 9 299 8590', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent flight-training club/school, single site at Ardmore, not a chain. CFI Gavin Weir named with role on own site''s Instructors page; email confirmed published on own homepage. MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland Aero Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('flightdesk@aac.org.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
