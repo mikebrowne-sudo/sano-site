@@ -2,9 +2,14 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 132 | A: 110 | B: 22
+-- Total: 133 | A: 111 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 54 (41%) | Education: 31 (23%) | Hospitality: 29 (22%) | Clinic/Other: 18 (14%)
+--   Offices: 54 (41%) | Education: 31 (23%) | Hospitality: 30 (23%) | Clinic/Other: 18 (14%)
+-- Batch 73 (23:50 NZT, coordinator, verified from a parallel fork's earlier research): added 1
+--   A-grade Hospitality (Truth or Dare, Auckland CBD/Snickel Lane - independent cocktail bar opened
+--   2025 by named Founder Theo Tjandra, 2025 Lewisham Awards Best Bartender winner; email confirmed
+--   on own site though it's a free Gmail address the business itself publishes, per campaign rules).
+--   MX ok, dedup-checked clean against this file and docs/db/*sales-leads*.sql.
 -- CORRECTION (23:50 NZT, coordinator): the prior "Batch 72" note below claimed an added A-grade
 --   Hospitality lead called "Bria" (Grey Lynn) - but no matching insert statement for "Bria" was
 --   actually present in this file when checked (likely a dangling comment written without its
@@ -1164,6 +1169,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'GVW Accountancy', 'Offices', 'https://www.gvwaccountancy.nz', NULL, 'Level 3, 110 Symonds Street, Grafton, Auckland 1010', 'Nigel Wilde', 'Director', 'office@gvwaccountancy.nz', '09 520 1055', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique chartered accounting practice, 2 Auckland offices (Grafton + Newmarket) under the chain threshold, not a chain. Named Director Nigel Wilde (plus co-Director Luke van den Hurk) confirmed on own site with a direct-dial number. Office email confirmed on own site''s Contact Us page, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('GVW Accountancy'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('office@gvwaccountancy.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Truth or Dare', 'Hospitality', 'https://truthordarebar.com', NULL, 'Snickel Lane, 9/23 Customs Street East, Auckland CBD, Auckland 1010', 'Theo Tjandra', 'Founder', 'truthordarebar@gmail.com', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent cocktail bar opened 2025 by award-winning bartender Theo Tjandra (2025 Lewisham Awards Best Bartender), named Founder confirmed on own site. Free-mail (Gmail) address but it is the one the business itself publishes on its own site for press/general enquiries. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Truth or Dare'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('truthordarebar@gmail.com'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
