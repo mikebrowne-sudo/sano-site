@@ -2,9 +2,23 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 49 | A: 41 | B: 8
+-- Total: 52 | A: 43 | B: 9
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 20 (41%) | Education: 12 (24%) | Hospitality: 11 (22%) | Clinic/Other: 6 (12%)
+--   Offices: 22 (42%) | Education: 13 (25%) | Hospitality: 11 (21%) | Clinic/Other: 6 (12%)
+-- Batch 24 (parallel research fan-out): added 1 A-grade Offices (Woulfe Customs and Freight, Huia/West
+--   Auckland - independent customs clearance/freight-forwarding consultancy, owner-operator John Woulfe
+--   named via client testimonials on own site rather than an explicit title - worth a quick human
+--   recheck of exact title before contact) and 1 B-grade Offices (Global Lead Logistics International,
+--   Rosedale - freight forwarder, own-site email but no named contact). Added 1 A-grade Education (New
+--   Zealand School of Food and Wine, Viaduct/Auckland CBD - independent hospitality/culinary PTE since
+--   1995, named Founder Celia Hay). Wealth-management and interior-design sweeps across Albany/Browns
+--   Bay/Milford/Northcote/Henderson/Mt Wellington/Penrose came back dry. NZQA trade-PTE register sweep
+--   (hairdressing/beauty/trades) mostly hit chains (Servilles - 5 Auckland salons, Premier Hairdressing
+--   College - bought by Skills Organisation), a liquidated college (Business College NZ), or no named
+--   contact (Professional Business & Restaurant School). Mix is now right at every target: Offices
+--   slightly over (42%), Education right on target (25%), Hospitality a little under (21% vs its 20%
+--   ceiling - fine), Clinic/Other well under its 15% cap with room if a standout turns up. B-grade at 9
+--   of 52 (17%), still under the ~20% cap.
 -- Batch 23 (parallel research fan-out): 3 parallel standout/fresh-niche sweeps (Education language
 --   schools/PTEs, Hospitality standout-only, Clinic/Other standout-only). Clinic/Other sweep came back
 --   fully dry (NVISION Eyecare/Eyes of Howick optometry, kitchen/furniture showrooms, Studio Pilates,
@@ -304,6 +318,16 @@ select 'Stow Austin Studio', 'Education', 'https://www.stowaustinstudio.co.nz', 
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Stow Austin Studio'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('kristy@stowaustinstudio.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Woulfe Customs and Freight Ltd', 'Offices', 'https://wcfl.co.nz', NULL, 'Huia, Auckland', 'John Woulfe', 'Owner', 'john@wcfl.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent customs clearance/freight forwarding consultancy, single West Auckland office, not a chain. Named owner-operator John Woulfe confirmed via client testimonials on own site (wcfl.co.nz, "his present business"/"his Team") rather than an explicit stated title - worth a quick recheck of exact title before contact. Email confirmed via mailto link on own site, MX ok (Outlook/Microsoft 365). Copyright year 2026 on own site confirms current trading.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Woulfe Customs and Freight Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('john@wcfl.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'New Zealand School of Food and Wine Limited', 'Education', 'https://foodandwine.co.nz', NULL, 'Level 3, 104 Customs Street West, Viaduct, Auckland 1010', 'Celia Hay', 'Founder', 'admin@foodandwine.co.nz', '09 377 7961', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent NZQA-registered hospitality/culinary private training establishment, single Auckland CBD campus, trading since 1995, not a chain. Named Founder Celia Hay confirmed on own site''s About Us page and on her NZQA provider record. Email confirmed on own site''s Contact Us page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('New Zealand School of Food and Wine Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@foodandwine.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -465,3 +489,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Van Roon Martial Arts', 'Clinic/Other', 'https://vanroonmartialarts.com', NULL, '44 Mount Eden Road, Mount Eden, Auckland', 'Carl van Roon', 'Founder & Head Coach', 'members@vanroonmartialarts.com', '+64 20 4078 4773', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent martial arts academy, single Mount Eden site, not a chain. Founder Carl van Roon (11x World Champion, sport scientist) named on own site''s About page. Email confirmed via mailto: link in raw HTML of own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Van Roon Martial Arts'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('members@vanroonmartialarts.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Global Lead Logistics International', 'Offices', 'https://gliltd.com', NULL, '2F, 41 William Pickering Drive, Rosedale, Auckland 0623', NULL, NULL, 'operator@gliltd.com', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent freight forwarding/logistics firm, single Rosedale office, not a chain. Address and email confirmed on own site (gliltd.com), MX ok (Google Workspace). No named decision-maker confirmed on own site (a search snippet suggested a director name, not used per the no-LinkedIn/unconfirmed-name rule) - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Global Lead Logistics International'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('operator@gliltd.com'));
