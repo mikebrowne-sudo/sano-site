@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 139 | A: 116 | B: 23
+-- Total: 141 | A: 118 | B: 23
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 55 (40%) | Education: 31 (22%) | Hospitality: 33 (24%) | Clinic/Other: 20 (14%)
+--   Offices: 55 (39%) | Education: 31 (22%) | Hospitality: 35 (25%) | Clinic/Other: 20 (14%)
+-- Batch 79 (23:59 NZT, coordinator, from a report-only fork): added 2 A-grade Hospitality - Agnes
+--   (Birkenhead wine bar/bistro in a former butchery, named Owners/Operators Fran and Aaron
+--   Mazza-Carson via Denizen press; note this name appeared only in an earlier batch's notes as a
+--   bare "cafe" held back at B with no named contact - no actual insert existed, so this is new,
+--   stronger information superseding that note, not a duplicate) and Water Boy (St Heliers coastal
+--   pub, named Owners Paddy Kean and Victoria Blake, who also run a second venue - The Corner,
+--   Remuera - under the 3-site chain threshold and not already in docs/db). Both email-confirmed on
+--   own site, MX ok. Hospitality has now run a little over its 20% target (25%) on several strong
+--   quality finds this firing - accepted per this file's established precedent of letting
+--   Hospitality run over when leads are genuinely good. Mix otherwise close to ideal.
 -- Batch 78 (23:57 NZT, coordinator, from a report-only fork): added 1 A-grade Hospitality (Ouzo,
 --   Takapuna - brand-new independent Greek-inspired restaurant that opened 26 Nov 2026, named Owner
 --   Leisha Jones via press, email on own site, MX ok. Executive chef also cooks at a separate
@@ -1243,6 +1253,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Ouzo', 'Hospitality', 'https://www.ouzoresto.co', NULL, '40 Hurstmere Road, Takapuna, Auckland 0622', 'Leisha Jones', 'Owner', 'hello@ouzoresto.co', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Brand-new (opened 26 Nov 2026) independent Greek-inspired restaurant in Takapuna, single site, not a chain. Owner Leisha Jones named via I Love Takapuna press feature (not stated on own site itself, worth a quick recheck). Executive chef also helms a separate sister-brand restaurant (Mama, Newmarket) under the same team - a different brand name, not treated as a second Ouzo site. Email confirmed on own site''s Contact page, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Ouzo'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@ouzoresto.co'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Agnes', 'Hospitality', 'https://agnes.co.nz', NULL, '98 Hinemoa Street, Birkenhead, Auckland', 'Fran and Aaron Mazza-Carson', 'Owners/Operators', 'info@agnes.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent wine bar/bistro in a former Hellaby''s butchery, single Birkenhead site, not a chain, reviewed Feb 2026. Owners Fran and Aaron Mazza-Carson named via The Denizen press (not stated on own site itself, worth a quick recheck). Email confirmed on own site, MX ok (Google Workspace). Note: this name was considered earlier in this run''s batch notes as a bare "cafe" with no named contact and held back as B-grade - this is new, stronger information (named owners + own-site email) superseding that earlier note; no actual insert for it existed before now.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Agnes'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@agnes.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Water Boy', 'Hospitality', 'https://www.waterboystheliers.co.nz', NULL, '413 Tamaki Drive, St Heliers, Auckland', 'Paddy (Patrick) Kean and Victoria Blake', 'Owners', 'thirsty@waterboystheliers.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. New (2026) independent coastal pub/restaurant on the St Heliers waterfront, not a chain. Named owners confirmed via Stuff/The Denizen/Urban List press (the couple also owns a second venue, The Corner in Remuera, since 2016 - 2 Auckland sites total, under the chain threshold; The Corner is not already in docs/db under any name checked). Email confirmed on own site''s mailto link, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Water Boy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('thirsty@waterboystheliers.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
