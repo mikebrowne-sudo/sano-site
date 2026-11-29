@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 93 | A: 78 | B: 15
+-- Total: 95 | A: 80 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 40 (43%) | Education: 22 (24%) | Hospitality: 19 (20%) | Clinic/Other: 12 (13%)
+--   Offices: 42 (44%) | Education: 22 (23%) | Hospitality: 19 (20%) | Clinic/Other: 12 (13%)
+-- Batch 45 (parallel research fan-out): pushed back into proven niches (law/accounting) in genuinely
+--   fresh far-North-Shore suburbs after several dry speculative sweeps. Added 2 A-grade Offices: Lewis
+--   Mortimer Law Limited (Browns Bay, boutique law firm, named co-Directors Rowena Lewis and Katie
+--   Mortimer) and Allan Chartered Accounting Ltd (Torbay, boutique CA practice, named Director David
+--   Allan - a different entity from the previously-dropped "Chapmans and Allan Chartered Accounting"
+--   candidate). A parallel sweep of Clevedon/Beachlands/Maraetai (any category) came back fully dry -
+--   the same pattern as other rural-fringe suburbs this run (no own-site email, no named current
+--   owner, or permanently closed). Offices is now running intentionally over its 40% target (44%) -
+--   this is accepted for now given Hospitality/Education/Clinic are each near their own targets/caps
+--   and total A-grade volume still matters; future batches should still favour non-Offices categories
+--   when a genuinely good lead turns up there.
 -- Batch 44 (parallel research fan-out): added 1 A-grade Offices (Gail Cowan Management, Grey Lynn -
 --   independent actors' talent agency since 1983, named Actor's Manager & Co-Owner Gail Cowan with
 --   personal email, confirmed on own site's full team page). Six consecutive dry sweeps this round
@@ -736,6 +747,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Gail Cowan Management', 'Offices', 'https://gcm.co.nz', 'approx 7', '7a Scanlan Street, Grey Lynn, Auckland 1021', 'Gail Cowan', 'Actor''s Manager & Co-Owner', 'gail@gcm.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent actors'' talent agency since 1983, single Grey Lynn office, not a chain. Named Actor''s Manager and Co-Owner Gail Cowan confirmed with personal email on own site''s full team/contact page. MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Gail Cowan Management'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('gail@gcm.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Lewis Mortimer Law Limited', 'Offices', 'https://www.lewismortimer.co.nz', NULL, '39 Anzac Road, Browns Bay, Auckland 0630', 'Rowena Lewis and Katie Mortimer', 'Directors', 'office@lewismortimer.co.nz', '09 479 5344', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique law firm, single Browns Bay office, not a chain. Named co-Directors Rowena Lewis and Katie Mortimer confirmed on own site''s About Us page. Email confirmed on own site''s homepage, MX ok (Spark Business Mail).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Lewis Mortimer Law Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@lewismortimer.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Allan Chartered Accounting Ltd', 'Offices', 'https://www.allanca.co.nz', 'approx 5', '51 Fitzwilliam Drive, Torbay, Auckland 0630', 'David Allan', 'Director, CA', 'david@allanca.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique chartered accounting practice, single Torbay office, not a chain (a different entity from a previously-dropped "Chapmans and Allan Chartered Accounting" candidate). Named Director David Allan, CA, confirmed on own site''s About/Team page. Email confirmed via raw HTML of own site, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Allan Chartered Accounting Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('david@allanca.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
