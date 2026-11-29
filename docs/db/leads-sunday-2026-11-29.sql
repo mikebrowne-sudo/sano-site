@@ -2,9 +2,23 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 105 | A: 89 | B: 16
+-- Total: 109 | A: 93 | B: 16
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 45 (43%) | Education: 25 (24%) | Hospitality: 22 (21%) | Clinic/Other: 13 (12%)
+--   Offices: 45 (41%) | Education: 29 (27%) | Hospitality: 22 (20%) | Clinic/Other: 13 (12%)
+-- Batch 52: fresh Education niche (yoga/pilates teacher-training studios and a floristry school,
+--   distinct from the pilates/yoga STUDIO niche already logged, plus a performing-arts school). Added
+--   4 A-grade Education: Auckland Yoga Academy (CBD, est. 1991, named Founder/Director Peter Nilsson),
+--   Sala Studio (Ponsonby, named Founder Sarah Lindsay who personally runs its teacher-training
+--   programme), Vida Flores (Newmarket, floral-design studio + Flower School, named Founder Davina
+--   Prankerd), and EXCEL School of Performing Arts (Avondale, single campus since 1994 - verified
+--   CURRENT Principal is Deborah Knight, not the 1994 founding Principal who is now Academic Manager,
+--   avoiding a stale-leadership trap). A forklift/scaffolding-training sweep in East Tamaki found a
+--   named director via the Companies Register (National Forklift Training Ltd) but no reachable
+--   own-site email (JS-rendered site, curl fallback returned nothing usable) - correctly skipped per
+--   the no-guessing rule. Music-school and drama/art-studio general sweeps mostly hit large
+--   institutions or schools with no current named contact. Education now comfortably past its 25%
+--   target (27%) - ease off Education, favour Hospitality/Clinic-if-standout for remaining time before
+--   the 00:55 NZT wrap-up.
 -- Batch 51 (23:05 NZT firing, parallel research fan-out across 3 forks): added 2 A-grade Hospitality
 --   (Fantail & Turtle, Takapuna/Smales Farm - independent whanau-owned bar/eatery/functions venue,
 --   named Owner Travis Field via Big Buddy Foundation/Concrete Playground press, email on own site;
@@ -873,6 +887,26 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Auckland Aero Club', 'Education', 'https://www.aac.org.nz', 'approx 10-15', '500 Harvard Lane, Ardmore, Papakura 2582, Auckland', 'Gavin Weir', 'Chief Flying Instructor', 'flightdesk@aac.org.nz', '+64 9 299 8590', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent flight-training club/school, single site at Ardmore, not a chain. CFI Gavin Weir named with role on own site''s Instructors page; email confirmed published on own homepage. MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland Aero Club'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('flightdesk@aac.org.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Auckland Yoga Academy', 'Education', 'https://yoga.co.nz', NULL, '190 Federal Street, Auckland CBD, Auckland 1010', 'Peter Nilsson', 'Founder / Director', 'yoga@yoga.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent yoga studio and 200/800-hour teacher-training provider, est. 1991, single CBD site, not a chain. Founder/Director Peter Nilsson named on own site''s teachers page. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland Yoga Academy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('yoga@yoga.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Sala Studio', 'Education', 'https://sala.studio', NULL, '48 Brown Street, Ponsonby, Auckland 1021', 'Sarah Lindsay', 'Founder', 'hello@sala.studio', '09 888 0667', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent yoga/pilates/barre studio running its own 200-hour yoga teacher-training programme, single Ponsonby site, not a chain. Founder Sarah Lindsay named on own site as the trainer who facilitates the teacher training; email confirmed on own site''s Contact page, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Sala Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@sala.studio'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Vida Flores', 'Education', 'https://vidaflores.co.nz', NULL, '12 McColl Street, Newmarket, Auckland 1023', 'Davina Prankerd', 'Founder', 'flowers@vidaflores.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent floral design studio running its own Flower School training classes from its own Newmarket premises, est. 2000, single site, not a chain. Founder Davina Prankerd named on own site. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Vida Flores'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('flowers@vidaflores.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'EXCEL School of Performing Arts', 'Education', 'https://www.excel.ac.nz', NULL, '20 Portage Road, Avondale, Auckland 0600', 'Deborah Knight', 'Principal', 'deborah@excel.ac.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent performing-arts school (music/dance/drama), est. 1994, single Avondale campus, not a chain. Current Principal Deborah Knight named on own site''s Our Team page with personal email (succeeded founding Principal John Knight, now Academic Manager - checked to confirm current, not stale, leadership). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('EXCEL School of Performing Arts'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('deborah@excel.ac.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
