@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 120 | A: 101 | B: 19
+-- Total: 121 | A: 102 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 49 (41%) | Education: 29 (24%) | Hospitality: 26 (22%) | Clinic/Other: 16 (13%)
+--   Offices: 49 (40%) | Education: 30 (25%) | Hospitality: 26 (21%) | Clinic/Other: 16 (13%)
+-- Batch 61: sailing-school and dive-school sweep (extending the aviation/marine-training vein). Added
+--   1 A-grade Education (Yacht Training, Westhaven Marina - independent IYT-certified learn-to-sail
+--   school since 1998, not a yacht club, named Owner/Principal Laura Lowther confirmed on own site).
+--   Dive schools (Auckland Scuba, Dive HQ Auckland) had no named owner findable on their own sites -
+--   dropped. Mix is now essentially right on every target (Offices 40%, Education 25%, Hospitality
+--   21%, Clinic/Other 13%) - a good point to keep sweeping broadly rather than favour any one
+--   category.
 -- Batch 60: indoor climbing gym (fresh fitness niche) and South Auckland function-venue sweep. Added
 --   1 A-grade Clinic/Other (Vertical Adventures, Glen Eden - independent indoor rock-climbing/
 --   bouldering gym, named Owner/Founder Darrin Worsfold confirmed on own site) and 1 B-grade
@@ -1021,6 +1028,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Vertical Adventures', 'Clinic/Other', 'https://verticaladventures.co.nz', NULL, '5A Waikaukau Road, Glen Eden, Auckland', 'Darrin Worsfold', 'Owner / Founder', 'info@verticaladventures.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent indoor rock-climbing/bouldering gym, single Glen Eden site, not a chain - fresh fitness-niche angle for this run. Owner/Founder Darrin Worsfold (NZOIA-registered instructor, sole owner after buying out a former partner) confirmed on own site. Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Vertical Adventures'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@verticaladventures.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Yacht Training', 'Education', 'https://yachttraining.co.nz', NULL, 'Westhaven Marina, Auckland 1011', 'Laura Lowther', 'Owner, Principal & Lead Instructor', 'contact@yachttraining.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent IYT-certified sailing/learn-to-sail school since 1998, single Westhaven Marina site, not a yacht club or chain - part of the same aviation/marine training vein as the Ardmore flight schools added earlier this run. Named Owner/Principal Laura Lowther confirmed on own site. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Yacht Training'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@yachttraining.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
