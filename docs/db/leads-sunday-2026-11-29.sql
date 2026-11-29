@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 117 | A: 99 | B: 18
+-- Total: 118 | A: 100 | B: 18
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 48 (41%) | Education: 29 (25%) | Hospitality: 25 (21%) | Clinic/Other: 15 (13%)
+--   Offices: 49 (42%) | Education: 29 (25%) | Hospitality: 25 (21%) | Clinic/Other: 15 (13%)
+-- Batch 59: mortgage-broker and branding-agency sweep in fresh South/West suburbs. Added 1 A-grade
+--   Offices (Finch Mortgages, Te Atatu South - independent mortgage brokerage with a fixed physical
+--   office, not Loan Market/NZHL/Mortgage Lab, named Founder/Director Mukhtar Kiyani with personal
+--   email confirmed on own site). Branding/design-studio sweep in Manukau/Papakura/Drury came back dry
+--   (candidates found were all central/north Auckland, not south). Several East Auckland mortgage
+--   brokers (OneStop Financial, Loans & Mortgages, Nick Coyle) had no named director or were Loan
+--   Market-affiliated - correctly excluded. Offices has edged a touch over its 40% target (42%) - ease
+--   off Offices for remaining batches, favour Hospitality/Education/Clinic-if-standout. 100 A-grade
+--   leads reached this run.
 -- Batch 58: fresh-suburb IT-managed-services and insurance-broker sweep (Manukau/Henderson/Papakura/
 --   East Tamaki/Botany/Flat Bush). Added 1 A-grade Offices (Computer Services Ltd, Albany -
 --   independent three-generation family IT support business, 100% locally owned, named Founder/
@@ -992,6 +1001,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Computer Services Ltd', 'Offices', 'https://computerservices.co.nz', NULL, '118 Bush Road, Albany, Auckland 0630', 'Alex Locatelli', 'Founder / Director / CTO', 'helpdesk@computerservices.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent IT managed-services/support firm, three-generation family business, 100% locally owned, single Albany office, not a chain. Named Founder/Director/CTO Alex Locatelli confirmed on own site. Email confirmed on own site (protected mailto link, not guessed), MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Computer Services Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('helpdesk@computerservices.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Finch Mortgages', 'Offices', 'https://www.finchmortgages.co.nz', NULL, '17a Marlene Avenue, Te Atatu South, Auckland 0610', 'Mukhtar Kiyani', 'Founder / Director / Principal Adviser', 'Mukhtar@finchmortgages.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent mortgage brokerage with a fixed physical office (not a Loan Market/NZHL/Mortgage Lab franchise), single Te Atatu South site. Named Founder/Director Mukhtar Kiyani confirmed on own site with personal email. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Finch Mortgages'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('Mukhtar@finchmortgages.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
