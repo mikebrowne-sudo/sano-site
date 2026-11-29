@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 82 | A: 67 | B: 15
+-- Total: 83 | A: 68 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 33 (40%) | Education: 22 (27%) | Hospitality: 15 (18%) | Clinic/Other: 12 (15%)
+--   Offices: 34 (41%) | Education: 22 (27%) | Hospitality: 15 (18%) | Clinic/Other: 12 (14%)
+-- Batch 36 (parallel research fan-out): added 1 A-grade Offices (Hot Butter Productions, Avondale -
+--   independent digital marketing/content production studio, named Founder Dave Munn confirmed on own
+--   site). A Hospitality sweep across Avondale/Mt Albert/New Lynn/Papatoetoe/Manukau/Otahuhu/Mangere
+--   Bridge came back fully dry - every promising independent operator either lacked a verifiable
+--   own-site email (Tokos Tacos, Ruby Red - named owners via press but social-media-only presence) or
+--   had grown past the 3-site chain threshold (Broke Boy Taco, Brothers Beer) - logging this suburb
+--   set as thin for Hospitality going forward. Video/photography/event-production niche was also thin
+--   beyond the one find (most are solo freelancers without a confirmed physical office). Mix remains
+--   close to ideal across every category.
 -- Batch 35 (parallel research fan-out, A-grade-only): added 1 A-grade Education (South Pacific
 --   College of Natural Medicine, Ellerslie - independent NZQA-registered naturopathy/natural-medicine
 --   college, single campus, named Chief Executive Robyn Carruthers) and 1 A-grade Clinic/Other
@@ -591,6 +600,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Spacebar Design', 'Clinic/Other', 'https://spacebardesign.co.nz', NULL, '2/28 Porana Road, Wairau Valley, Auckland 0627', 'Anson Kong', 'Founder', 'info@spacebardesign.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent furniture/cabinetry design studio with a take-back sustainability programme, single Wairau Valley workshop, not a chain - 2025 David Awards Supreme Winner and Most Innovative Business. Named co-Founder Anson Kong (with co-founder Tim Lee) confirmed via NZBusiness.co.nz press coverage, corroborated by a customer review naming him on own site. Email confirmed on own site, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Spacebar Design'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@spacebardesign.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hot Butter Productions', 'Offices', 'https://hotbutterproductions.co.nz', NULL, '17a Himikera Avenue, Avondale, Auckland 1026', 'Dave Munn', 'Founder', 'dave@hotbutterproductions.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent digital marketing/content production studio, single Avondale office, not a chain. Named Founder Dave Munn confirmed on own site''s About page. Email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hot Butter Productions'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('dave@hotbutterproductions.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
