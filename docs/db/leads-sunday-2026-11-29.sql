@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 22 | A: 17 | B: 5
+-- Total: 24 | A: 19 | B: 5
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 8 (36%) | Education: 8 (36%) | Hospitality: 5 (23%) | Clinic/Other: 1 (5%)
+--   Offices: 8 (33%) | Education: 8 (33%) | Hospitality: 6 (25%) | Clinic/Other: 2 (8%)
+-- Batch 10: added 1 A-grade Hospitality (Orakei Bay Village, Remuera - waterside wedding/function
+--   venue, named Venue Manager Hannah Ness via own site, found via wedding-directory sourcing) and
+--   1 A-grade Clinic/Other (Redroom, CBD/City Works Depot - boutique fitness studio, named Founder
+--   Dominique Francis via press). Both found via NEW sourcing methods (wedding blogs, press/awards)
+--   rather than suburb-by-suburb search, which had been showing diminishing returns. Clinic/Other
+--   still has headroom (8% vs ~15% cap). Education and Offices niches (NZQA trade PTEs, language
+--   schools, architects/engineers, dance/performing-arts studios, alternative schools, boutique
+--   accommodation) are showing strong diminishing returns - most promising remaining veins are
+--   Christian schools (thinning but not dry) and business-park office sweeps (thinning but not dry).
 -- Batch 9: added 1 A-grade Offices (Baileys Insurance, Rosedale - independent marine/business
 --   insurance broker since 1986, named Managing Director via own-site team page - found by applying
 --   the East Tamaki business-park methodology to Rosedale/North Shore business parks) and 1 B-grade
@@ -195,3 +204,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Baileys Insurance', 'Offices', 'https://www.baileysinsurance.co.nz', 'approx 11-50', '9/35 Apollo Drive, Rosedale, Auckland 0632', 'Pete McEvoy', 'Managing Director', 'enquiries@baileysinsurance.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent marine/boat/business insurance broker, single Rosedale office, trading since 1986 (confirmed independent, not part of a larger group, per Insurance Business NZ profile). Named Managing Director Pete McEvoy confirmed on own site''s Our Team page. Email published on same page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Baileys Insurance'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@baileysinsurance.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Orakei Bay Village', 'Hospitality', 'https://www.orakeibay.co.nz', NULL, '231 Orakei Road, Remuera, Auckland', 'Hannah Ness', 'Venue Manager', 'events@orakeibay.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterside wedding/function venue complex with 5 function spaces, Remuera - single site, not a chain. Named Venue Manager Hannah Ness confirmed on own site''s About page, email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Orakei Bay Village'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('events@orakeibay.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Redroom', 'Clinic/Other', 'https://redroom.nz', NULL, '90 Wellesley Street, City Works Depot, Auckland CBD', 'Dominique Francis', 'Founder', 'dominique@redroom.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Boutique fitness/training studio (2 sites - City Works Depot CBD and Takapuna - under the 3-site chain threshold). Founder Dominique Francis named via a Denizen press feature; personal email confirmed on own site''s contact page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Redroom'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('dominique@redroom.nz'));
