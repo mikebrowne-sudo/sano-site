@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 134 | A: 112 | B: 22
+-- Total: 135 | A: 113 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 54 (40%) | Education: 31 (23%) | Hospitality: 31 (23%) | Clinic/Other: 18 (13%)
+--   Offices: 54 (40%) | Education: 31 (23%) | Hospitality: 32 (24%) | Clinic/Other: 18 (13%)
+-- Batch 75 (23:50 NZT, coordinator, final research batch this firing ahead of the 00:55 NZT wrap-up
+--   deadline - from a report-only fork, no file/git access given): added 1 A-grade Hospitality
+--   (Passage Rock Wines, Waiheke Island - independent boutique winery/restaurant run by named owners
+--   David and Veronika Evans-Gander since 1993, no explicit "Owner" title string on own site but a
+--   clear ownership description, worth a quick recheck; email confirmed on own site, MX ok). Stopping
+--   all further research fan-out now to leave time for final integrity checks and the draft PR before
+--   00:55 NZT. File stands at 135 leads (113 A, 22 B) for this run (started this 23:05 NZT firing at
+--   100 inherited leads, added 35). Mix remains close to ideal across every category: Offices right
+--   on its 40% target, Education right on its 23-25% band, Hospitality a little over its 20% target
+--   on strong recent quality (24%, acceptable per prior batches' precedent), Clinic/Other comfortably
+--   under its 15% cap (13%). B-grade at 22 of 135 (16%), under the ~20% cap.
 -- Batch 74 (23:50 NZT, coordinator, from a report-only fork - no file/git access given to the fork
 --   this round to avoid repeating the earlier race condition): added 1 A-grade Hospitality
 --   (Est.1901, Ponsonby Road - independent cocktail/wine bar, new part-owner Evelin Stjepanek named
@@ -1187,6 +1198,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Est.1901', 'Hospitality', 'https://www.est1901.com', NULL, '224 Ponsonby Road, Auckland', 'Evelin Stjepanek', 'Owner', 'bar@est1901.com', '09 360 1901', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent cocktail and wine bar on Ponsonby Road, single site, not a chain. New part-owner Evelin Stjepanek named via a Denizen press profile (became business partner with existing owners March 2026; exact title/ownership split not explicit on own site, worth a quick recheck). Email confirmed directly on own site''s Contact section, MX ok (Spark Business Mail).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Est.1901'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('bar@est1901.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Passage Rock Wines', 'Hospitality', 'https://passagerock.co.nz', NULL, '438 Gordons Road, Waiheke Island, Auckland', 'David and Veronika Evans-Gander', 'Owners', 'info@passagerock.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent boutique winery + restaurant on Waiheke Island (within Auckland region), single site, multi-generational family-run since 1993, not a chain. Named on own site''s Our Story page, which describes the couple as having bought the property and run the estate - no explicit "Owner" title string used, worth a quick recheck of exact role before contact. Own site also shows a separate bistro-bookings Gmail address; the footer''s general-contact address was used instead. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Passage Rock Wines'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@passagerock.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
