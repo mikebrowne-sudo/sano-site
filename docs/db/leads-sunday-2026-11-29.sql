@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 130 | A: 109 | B: 21
+-- Total: 131 | A: 109 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 53 (41%) | Education: 30 (23%) | Hospitality: 29 (22%) | Clinic/Other: 18 (14%)
+--   Offices: 53 (40%) | Education: 31 (24%) | Hospitality: 29 (22%) | Clinic/Other: 18 (14%)
+-- Batch 70: tennis-academy and gymnastics-academy sweep (own-facility angle for Education, distinct
+--   from club-based coaching). Added 1 B-grade Education (Xpressions Gymnastics/Hobsonville -
+--   independent purpose-built academy, 2 Auckland sites under the chain threshold, recently
+--   rebranded from Gym Kids/Gym Zone; founders Tania and Pablo Donnianni not reconfirmed as current
+--   owners on the new site, and the old gymkids.co.nz domain has lapsed to an unrelated gambling
+--   site, so capped at B). Tennis academies were all club-based (Blockhouse Bay, St Heliers, Albany
+--   Sports Park), not independently-owned facilities - dry. A locksmith sweep (Ace Locksmith,
+--   Remuera) had a named director but no verified own-site email and a residential-looking address -
+--   dropped. B-grade now at 17% of total, still under the ~20% cap.
 -- Batch 69: event-AV/production company sweep (dry - no named director with a confirmed address) and
 --   a standout-only boutique-physio recheck. Added 1 A-grade Clinic/Other (The Urban Physio Limited,
 --   Ponsonby - independent boutique physiotherapy clinic est. 2017, named Director/co-Owner Catherine
@@ -1360,3 +1369,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Urban Gourmet', 'Hospitality', 'https://www.urbangourmet.co.nz', NULL, '8 Mountain Road, Epsom, Auckland 1023', NULL, NULL, 'info@urbangourmet.co.nz', '09 366 3086', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent corporate/event catering company since 1999, single Epsom kitchen/office premises, not a chain. Founders Anne and David Doughty named only via older press, not confirmed as current on own site - capped at B pending reconfirmation. Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Urban Gourmet'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@urbangourmet.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Xpressions Gymnastics (Hobsonville)', 'Education', 'https://xpressions.co.nz', NULL, 'Unit 1, 4 Workspace Drive, Hobsonville, Auckland 0618', NULL, NULL, 'hello@xpressions.co.nz', '09 416 0003', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent purpose-built gymnastics academy, 2 Auckland sites (Hobsonville + Kumeu) under the chain threshold - recently rebranded from "Gym Kids/Gym Zone" (founders Tania and Pablo Donnianni) to Xpressions Gymnastics; the old gymkids.co.nz domain has since lapsed to an unrelated gambling-affiliate site, and the new site names no current owner, so capped at B pending reconfirmation of current ownership. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Xpressions Gymnastics (Hobsonville)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@xpressions.co.nz'));
