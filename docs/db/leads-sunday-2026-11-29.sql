@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 95 | A: 80 | B: 15
+-- Total: 96 | A: 81 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 42 (44%) | Education: 22 (23%) | Hospitality: 19 (20%) | Clinic/Other: 12 (13%)
+--   Offices: 42 (44%) | Education: 22 (23%) | Hospitality: 19 (20%) | Clinic/Other: 13 (14%)
+-- Batch 46: added 1 A-grade Clinic/Other (The Face Place, Takapuna + Auckland CBD - independent
+--   medispa/cosmetic-medicine clinic founded 2001, 2 Auckland sites under the chain threshold, named
+--   current Owner & Medical Director Dr Jenni Irvine confirmed on own site - original founder Dr
+--   Catherine Stone is no longer named on the current site, business has since changed ownership).
+--   Specialist veterinary referral hospitals (ARC Vets, VSA) and most other medispas in Takapuna/
+--   Albany/Remuera/Epsom came back dry - either no individual director named, or an unreachable domain
+--   (MC Cosmetic Clinic). Mix remains close to ideal across every category.
 -- Batch 45 (parallel research fan-out): pushed back into proven niches (law/accounting) in genuinely
 --   fresh far-North-Shore suburbs after several dry speculative sweeps. Added 2 A-grade Offices: Lewis
 --   Mortimer Law Limited (Browns Bay, boutique law firm, named co-Directors Rowena Lewis and Katie
@@ -757,6 +764,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Allan Chartered Accounting Ltd', 'Offices', 'https://www.allanca.co.nz', 'approx 5', '51 Fitzwilliam Drive, Torbay, Auckland 0630', 'David Allan', 'Director, CA', 'david@allanca.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique chartered accounting practice, single Torbay office, not a chain (a different entity from a previously-dropped "Chapmans and Allan Chartered Accounting" candidate). Named Director David Allan, CA, confirmed on own site''s About/Team page. Email confirmed via raw HTML of own site, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Allan Chartered Accounting Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('david@allanca.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Face Place', 'Clinic/Other', 'https://thefaceplace.co.nz', NULL, 'Level 1, 10 Northcroft Street, Takapuna 0622', 'Dr Jenni Irvine', 'Owner & Medical Director', 'info@thefaceplace.co.nz', '0800 267 633', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent medispa/cosmetic-medicine clinic founded 2001, 2 Auckland sites (Takapuna and Auckland CBD/Quay Street) - under the 3-site chain threshold, not a chain brand. Named current Owner & Medical Director Dr Jenni Irvine confirmed on own site''s About Us/team page (original founder Dr Catherine Stone is no longer named - business has since changed ownership). Email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Face Place'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@thefaceplace.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
