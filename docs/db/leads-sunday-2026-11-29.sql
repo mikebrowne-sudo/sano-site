@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 38 | A: 31 | B: 7
+-- Total: 39 | A: 32 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 13 (34%) | Education: 9 (24%) | Hospitality: 11 (29%) | Clinic/Other: 5 (13%)
+--   Offices: 13 (33%) | Education: 9 (23%) | Hospitality: 11 (28%) | Clinic/Other: 6 (15%)
+-- Batch 20: the "new 2025/2026 openings" angle tried for Offices/Education came back dry (new firm
+--   launches get press coverage before they have a working website with a published email) - this
+--   angle only really works for Hospitality. Added 1 A-grade Clinic/Other (Simon James Design, Eden
+--   Terrace - furniture design showroom, named Founder Simon James via NZ Herald feature). A B-grade
+--   furniture-showroom candidate (Kayu Studio, Takapuna) was found but HELD BACK - Clinic/Other is
+--   now right at its ~15% cap and the B-grade share is close to its ~20% cap, so no more B-grade
+--   Clinic/Other for now unless a standout A turns up. Good point to slow research cadence given
+--   broad diminishing returns - most sub-sectors across all four categories have now had 1-3 search
+--   passes each.
 -- Batch 19: new sourcing angle - searched specifically for businesses that opened in 2025/2026
 --   (fresher press coverage, less likely to already be in this campaign's list). Added 2 A-grade
 --   Hospitality: Florets (Grey Lynn - independent bakery/cafe, first bricks-and-mortar store, named
@@ -330,6 +339,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Aarth', 'Hospitality', 'https://aarth.co.nz', NULL, '1/333 Parnell Road, Parnell, Auckland 1052', 'Vicky Shah', 'Owner and Head Chef', 'hello@aarth.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. New fine-dining Indian restaurant, chef Vicky Shah''s debut solo venture (ex-Cassia, Sidart, The French Café), single Parnell site opened 2026. Named and role confirmed via a Denizen "Yes Chef" feature and Verve Magazine. Email confirmed on own site, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Aarth'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@aarth.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Simon James Design', 'Clinic/Other', 'https://simonjames.co.nz', NULL, '61 Upper Queen Street, Eden Terrace, Auckland 1010', 'Simon James', 'Founder', 'hello@simonjames.co.nz', '+64 9 377 5556', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Furniture design showroom, single Eden Terrace site, not a chain. Founder Simon James named via an NZ Herald small-business feature. Email confirmed via mailto: link in raw HTML of own site, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Simon James Design'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@simonjames.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Orakei Bay Village', 'Hospitality', 'https://www.orakeibay.co.nz', NULL, '231 Orakei Road, Remuera, Auckland', 'Hannah Ness', 'Venue Manager', 'events@orakeibay.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterside wedding/function venue complex with 5 function spaces, Remuera - single site, not a chain. Named Venue Manager Hannah Ness confirmed on own site''s About page, email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
