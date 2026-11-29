@@ -2,9 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 35 | A: 29 | B: 6
+-- Total: 36 | A: 29 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 13 (37%) | Education: 8 (23%) | Hospitality: 9 (26%) | Clinic/Other: 5 (14%)
+--   Offices: 13 (36%) | Education: 9 (25%) | Hospitality: 9 (25%) | Clinic/Other: 5 (14%)
+-- Batch 18: added 1 B-grade Education (Early Explorers Childcare Centre, Avondale - ERO-confirmed
+--   family-owned single-site ECE centre, no named owner found on own site so capped at B). A broad
+--   "wildcard" sweep across all four categories (optometrists, golf academies, immigration law,
+--   funeral homes, chess/hairdressing academies, manufacturer HQs) came back fully dry - every
+--   candidate failed on the named-contact+own-site-email combo, scale (too large/institutional), or
+--   chain status. This is a strong signal the easily-discoverable vein for tonight is substantially
+--   mined out across the board; B-grade is at 7 of 36 (19%), just under the ~20% cap. Mix overall is
+--   very close to ideal across every category.
 -- Batch 17: added 1 A-grade Offices (Net Branding Limited, Remuera - independent digital marketing
 --   agency founded 2008, named Founder/Director Cathy Mellett via her own bio page). Executive-
 --   search and commercial-property-valuation sweeps came back dry (both niches have consolidated
@@ -212,6 +220,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Atea College', 'Education', 'https://ateacollege.com', NULL, '21 Domain Road, Panmure, Auckland', 'Eunice Hall', 'Principal', 'admin@ateacollege.com', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent single-site Christian school in Panmure (formerly Carey College, renamed Atea College), not part of a multi-site trust. Email admin@ateacollege.com confirmed on own site (mailto: link), MX ok (Google Workspace). Principal Eunice Hall named only via a Wikipedia infobox (not the school''s own About/staff page, which lists no titles) - capped at B pending reconfirmation of the name directly with the school before contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Atea College'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@ateacollege.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Early Explorers Childcare Centre', 'Education', 'https://earlyexplorers.co.nz', NULL, '1836-1848 Great North Road, Avondale, Auckland', NULL, NULL, 'office@earlyexplorers.co.nz', '09 820 8980', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. ERO-confirmed privately owned and operated ECE centre, single Avondale site ("family owned and operated centre"). Email confirmed on own site, MX ok (Outlook/Microsoft 365). No named owner/director found on own site - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Early Explorers Childcare Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@earlyexplorers.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'SO Fitness', 'Clinic/Other', 'https://sofitness.co.nz', NULL, 'Lower Lobby, 2 Princes Street, Auckland CBD', NULL, NULL, 'admin@sofitness.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent Pilates studio, single CBD site. Co-founders named only as first names on own site (no confirmed full surname+role combo) - capped at B. Email confirmed via mailto: link in raw HTML of own site, MX ok (Google/Zoho).'
