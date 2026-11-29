@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 89 | A: 74 | B: 15
+-- Total: 90 | A: 75 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 36 (40%) | Education: 22 (25%) | Hospitality: 19 (21%) | Clinic/Other: 12 (13%)
+--   Offices: 37 (41%) | Education: 22 (24%) | Hospitality: 19 (21%) | Clinic/Other: 12 (13%)
+-- Batch 41 (parallel research fan-out): added 1 A-grade Offices (Crang Civil, Penrose - independent
+--   civil/structural/geotechnical engineering consultancy founded 2010, 2 Auckland offices (Penrose +
+--   Albany/North Shore per ACENZ) under the chain threshold, named Managing Director Vaughan Crang
+--   confirmed on own site). East Auckland engineering sweep and an independent-software/game-studio
+--   sweep were both thin beyond this one find (unreachable/parked domains, or named people without a
+--   surname/role). An independent-swim-school sweep across Albany/Takapuna/Browns Bay/Henderson/New
+--   Lynn/Pakuranga/Botany/Manukau/Papakura came back fully dry for the A-grade bar - every candidate
+--   either had an unreachable own site, named no owner, or appeared to span 3+ branches. Mix remains
+--   close to ideal across every category.
 -- Batch 40 (parallel research fan-out): added 1 A-grade Hospitality (Ambler, Point Chevalier -
 --   independent all-day cafe/bistro, named co-Owners Matthieu Gosset and Julian Albe via a Concrete
 --   Playground review - one source spells the second name "Able," worth a quick recheck). Independent
@@ -675,6 +684,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Ambler', 'Hospitality', 'https://www.amblerptchev.co.nz', NULL, '181 Point Chevalier Road, Point Chevalier, Auckland 1022', 'Matthieu Gosset and Julian Albe', 'Co-Owners', 'hello@amblerptchev.co.nz', '09 849 3615', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent all-day cafe/bistro, single Point Chevalier site, not a chain. Named co-Owners Matthieu Gosset and Julian Albe confirmed via a Concrete Playground review (one source spells the second name "Able" - worth a quick recheck before contact). Email confirmed on own site, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Ambler'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@amblerptchev.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Crang Civil', 'Offices', 'https://crangcivil.co.nz', NULL, '1016A Great South Road, Penrose, Auckland', 'Vaughan Crang', 'Managing Director', 'info@crangcivil.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent civil/structural/geotechnical engineering consultancy, founded 2010, 2 Auckland offices (Penrose and Albany/North Shore per ACENZ) - under the 3-site chain threshold, not a chain brand. Named Managing Director Vaughan Crang confirmed on own site''s Meet the Team page. Email confirmed on own site''s homepage, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Crang Civil'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crangcivil.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
