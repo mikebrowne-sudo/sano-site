@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 19 | A: 15 | B: 4
+-- Total: 20 | A: 16 | B: 4
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (37%) | Education: 7 (37%) | Hospitality: 4 (21%) | Clinic/Other: 1 (5%)
+--   Offices: 7 (35%) | Education: 7 (35%) | Hospitality: 5 (25%) | Clinic/Other: 1 (5%)
+-- Batch 8: added 1 A-grade Hospitality (1919 Distilling, East Tamaki - craft gin distillery, named
+--   Founder/Director Soren Crabb via NZ Herald feature). Specialty-food vein (distilleries/wineries/
+--   cheese/butchers/tea) proved mostly thin for the A-grade bar - most lack a standalone website or
+--   have ownership info too outdated to treat as current (Tea Total, Gladstone Butchery, Cranky Goat
+--   in liquidation). NZQA trade-PTE education sweep and a further architects/engineers sweep (South/
+--   West Auckland, North Shore, East Auckland beyond Howick/Botany) both came back with 0 qualifying
+--   leads this round - logged as thin veins going forward.
 -- Batch 7: added 1 A-grade Education (SwimTastic, St Johns - purpose-built swim school, named
 --   Founder/CEO Mark Bone via own press release). Education niche sweep (music/martial-arts/beauty
 --   academies, gymnastics) mostly hit chains or no-email dead ends. Office niche sweep (QS/valuers,
@@ -163,3 +170,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'SwimTastic', 'Education', 'https://www.swimtastic.co.nz', NULL, '69a Merton Road, St Johns, Auckland', 'Mark Bone', 'Founder and CEO', 'info@swimtastic.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Purpose-built swim school facility (opened April 2019), single St Johns site, not a chain. Founder and CEO Mark Bone named and quoted in SwimTastic''s own 2021 press release. Email confirmed via mailto: link on own site (swimtastic.co.nz/contact and /about), MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('SwimTastic'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@swimtastic.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select '1919 Distilling', 'Hospitality', 'https://www.1919distilling.com', NULL, '17 East Tamaki Road, East Tamaki, Auckland 2025', 'Soren Crabb', 'Founder and Director', 'info@1919distilling.com', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent craft gin distillery with tasting-room plans, single East Tamaki site, not a chain. Founder/Director Soren Crabb named via an NZ Herald "Meet the distiller" feature. Email confirmed on own site (1919distilling.com), MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('1919 Distilling'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@1919distilling.com'));
