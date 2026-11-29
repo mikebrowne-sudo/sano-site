@@ -2,9 +2,22 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 84 | A: 69 | B: 15
+-- Total: 87 | A: 72 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 34 (40%) | Education: 22 (26%) | Hospitality: 16 (19%) | Clinic/Other: 12 (14%)
+--   Offices: 35 (40%) | Education: 22 (25%) | Hospitality: 18 (21%) | Clinic/Other: 12 (14%)
+-- Batch 38 (parallel research fan-out, A-grade-preferred): added 2 A-grade Hospitality - Pie & Pinot
+--   (Remuera, independent pie/wine eatery, named Owner Andrew Bell via Cuisine press - his daytime
+--   business Cornwall Park Cafe/Bistro is a separate brand, not a branch) and Paris Butter (Herne Bay,
+--   independent fine-dining restaurant, named co-Owners/Chefs Nick Honeyman and Zennon Wijlens via own
+--   site). Added 1 A-grade Offices (Peter Diprose Architects/Whitford Architects Limited, Manukau -
+--   independent South Auckland architecture practice, named Director Dr Peter Diprose - own site
+--   brands as "Peter Diprose Architects" but the copyright footer credits a different legal entity,
+--   "Whitford Architects Limited," worth a quick recheck of the correct trading name before contact).
+--   An independent-ECE sweep across Otara/Mangere East/Favona/Papatoetoe/Clendon/Weymouth/Wiri came
+--   back fully dry - the same pattern as the earlier rural-fringe sweep (privately-owned per ERO but no
+--   name+email combo discoverable online); one candidate (Nga Tamariki Puawai) also failed the MX
+--   check entirely. Corporate-training/leadership-development niche was thin (mostly solo consultants
+--   without a staffed office). Mix remains close to ideal across every category.
 -- Batch 37 (NOTE: this session's subagent-fork tool hit its nesting-depth limit mid-run, so from this
 --   point research was done directly/sequentially rather than via parallel fan-out - lower throughput,
 --   same verification standard): added 1 A-grade Hospitality (Kauri Bay, Clevedon - wedding/function
@@ -621,6 +634,21 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Kauri Bay', 'Hospitality', 'https://kauribay.co.nz', NULL, '777 Clevedon-Kawakawa Road, Clevedon, Auckland 2585', 'Ollie Ormond', 'Managing Director', 'events@kauribay.co.nz', '+64 9 298 7779', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Wedding/function venue, Clevedon (rebranded from "Kauri Bay Boomrock," which 301-redirects to the current site), single site, not a chain. Named Managing Director Ollie Ormond, who per his own-site bio expanded a family business by launching this venue, confirmed on own site''s Our Team page. Email confirmed on own site''s homepage, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Kauri Bay'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('events@kauribay.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Peter Diprose Architects', 'Offices', 'https://diprose.co.nz', NULL, '2 Mepal Place, Manukau, Auckland 2104', 'Dr Peter Diprose', 'Director', 'info@diprose.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent architecture practice, Manukau (South Auckland), not a chain. Named Director Dr Peter Diprose confirmed on own site''s Profile page. Email confirmed on own site''s Contact page, MX ok (Google Workspace). Site brands as "Peter Diprose Architects" but the copyright footer credits a different legal entity, "Whitford Architects Limited" - worth a quick recheck of the correct trading name before contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Peter Diprose Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@diprose.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pie & Pinot', 'Hospitality', 'https://pieandpinot.co.nz', NULL, '405B Remuera Road, Remuera, Auckland 1050', 'Andrew Bell', 'Owner', 'info@pieandpinot.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent pie/wine eatery, single Remuera site, not a chain (owner''s daytime business, Cornwall Park Cafe/Bistro, is a separate brand, not a branch of this one). Named Owner Andrew Bell confirmed via a Cuisine.co.nz press feature. Email confirmed on own site, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pie & Pinot'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@pieandpinot.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Paris Butter', 'Hospitality', 'https://parisbutter.co.nz', NULL, '166 Jervois Road, Herne Bay, Auckland 1011', 'Nick Honeyman and Zennon Wijlens', 'Co-Owners and Chefs', 'reservations@parisbutter.co.nz', '09 376 5597', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent fine-dining restaurant, single Herne Bay site, not a chain. Named co-Owners and Chefs Nick Honeyman and Zennon Wijlens confirmed on own site''s "Our People" page. Email confirmed via own site''s structured data, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Paris Butter'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reservations@parisbutter.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
