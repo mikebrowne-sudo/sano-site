@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 136 | A: 113 | B: 23
+-- Total: 138 | A: 115 | B: 23
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 55 (40%) | Education: 31 (23%) | Hospitality: 32 (24%) | Clinic/Other: 18 (13%)
+--   Offices: 55 (40%) | Education: 31 (22%) | Hospitality: 32 (23%) | Clinic/Other: 20 (14%)
+-- Batch 77 (23:56 NZT, coordinator, from a report-only fork - a genuinely fresh niche that worked
+--   well): added 2 A-grade Clinic/Other, both independent CrossFit affiliate boxes (a niche not
+--   tried earlier this run - CrossFit affiliates are almost always independently owned with named
+--   owners/coaches published prominently on their own site, unlike most other fitness niches already
+--   mined this run): Carbon Method CrossFit (Mt Eden, named co-Owners Mark Holyoake and Mellissa
+--   Teh) and CrossFit Affinity (Beachlands/Pine Harbour Marina, named co-Owners Troy Newton and
+--   Claire Newton). Both single-site, not chains, named roles + emails confirmed directly on own
+--   sites, MX ok. Clinic/Other now at 14%, nearing but still under its 15% cap - this is likely the
+--   last Clinic/Other addition for this firing. Mix remains close to ideal across every category.
 -- Batch 76 (23:55 NZT, coordinator, FINAL batch this firing - stopping all further research now to
 --   finish final integrity checks and update the PR before the 00:55 NZT wrap-up deadline): added 1
 --   B-grade Offices (RAPT! / Rapt Limited, Albany - independent commercial signage/large-format
@@ -1213,6 +1222,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Passage Rock Wines', 'Hospitality', 'https://passagerock.co.nz', NULL, '438 Gordons Road, Waiheke Island, Auckland', 'David and Veronika Evans-Gander', 'Owners', 'info@passagerock.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent boutique winery + restaurant on Waiheke Island (within Auckland region), single site, multi-generational family-run since 1993, not a chain. Named on own site''s Our Story page, which describes the couple as having bought the property and run the estate - no explicit "Owner" title string used, worth a quick recheck of exact role before contact. Own site also shows a separate bistro-bookings Gmail address; the footer''s general-contact address was used instead. MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Passage Rock Wines'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@passagerock.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Carbon Method CrossFit', 'Clinic/Other', 'https://carbonmethodcrossfit.co.nz', NULL, '3 George Street, Mount Eden, Auckland', 'Mark Holyoake and Mellissa Teh', 'Owner/Head Coach & Owner/General Manager', 'hello@carbonmethodcrossfit.co.nz', '021 157 1136', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent CrossFit affiliate box, single Mt Eden site, not a chain. Both owners named with explicit roles on own site''s Coaches page. Email confirmed on own site''s Contact page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Carbon Method CrossFit'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@carbonmethodcrossfit.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CrossFit Affinity', 'Clinic/Other', 'https://www.crossfitaffinity.co.nz', NULL, '190 Jack Lachlan Drive, Beachlands, Auckland 2018', 'Troy Newton and Claire Newton', 'Owner & Head Coach / Owner', 'info@crossfitaffinity.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent CrossFit affiliate box in Pine Harbour Marina business park, Beachlands, single site, not a chain. Both owners named with role on own site homepage, email confirmed same page. MX ok (Outlook/Microsoft 365). Shares a street address with JKF International (already in this file) - same business park, different unit, not a duplicate.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CrossFit Affinity'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crossfitaffinity.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
