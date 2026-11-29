@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 97 | A: 82 | B: 15
+-- Total: 98 | A: 82 | B: 16
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 43 (44%) | Education: 22 (23%) | Hospitality: 19 (20%) | Clinic/Other: 13 (13%)
+--   Offices: 43 (44%) | Education: 22 (22%) | Hospitality: 20 (20%) | Clinic/Other: 13 (13%)
+-- Batch 48 (direct/sequential research): added 1 B-grade Hospitality (Normanby Fine Wine & Spirits,
+--   Mt Eden - wine retailer/bar/tasting room, "led by" wine expert Liz Wheadon, who per press is also
+--   Webb's Director of Wine - described as an independent venture with a "synergy" to Webb's rather
+--   than Webb's-owned, but no explicit title for her at Normanby itself is stated on the own site, so
+--   capped at B pending clearer confirmation; also has a newer Wellington site, still under the
+--   3-Auckland-site chain threshold). Email confirmed on own site''s Contact page, MX ok. A kitchen-
+--   design-studio candidate (Kitchen Inspirations, Pukekohe - named owners Justin and Becs Berry via
+--   ArchiPro, not confirmed on own site) was dropped: its own site shows a displayed contact email
+--   that differs from the actual mailto link behind it, too risky to use given this campaign's bounce-
+--   rate concerns. A furniture-showroom candidate (Cocohills) in a prior search this batch turned out
+--   to already be in the DB. Mix remains close to ideal across every category.
 -- Batch 47 (NOTE: this session's subagent-fork tool is now fully depth-limited for the rest of this
 --   run, so all research from here is direct/sequential, not parallel fan-out): added 1 A-grade
 --   Offices (Designers' Collection, Newmarket - independent custom-furniture design/manufacturing
@@ -982,3 +993,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Pitter Patter (Te Atatu South)', 'Education', 'https://pitterpatter.nz/te-atatu-south', NULL, '163 McLeod Road, Te Atatu South, Auckland 0610', NULL, NULL, 'mcleod@pitterpatter.nz', '09-838 1433', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent ECE operator with 2 Auckland sites (Te Atatu South and Mt Roskill) - under the 3-site chain threshold, not a chain brand. Email decoded from a Cloudflare-protected mailto link on own site, MX ok (Google Workspace). No named owner/director found - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Pitter Patter (Te Atatu South)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('mcleod@pitterpatter.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Normanby Fine Wine & Spirits', 'Hospitality', 'https://normanbyfinewines.co.nz', NULL, '31a Normanby Road, Mount Eden, Auckland 1024', 'Liz Wheadon', NULL, 'hello@normanbyfinewines.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent wine retail store, bar and tasting room ("La Cave"), Mt Eden - press describes it as "led by" wine expert Liz Wheadon (also Webb''s Director of Wine; described as an independent venture with a "synergy" to Webb''s, not Webb''s-owned) but no explicit title at Normanby itself is stated on the own site, so capped at B. Has a newer Wellington site - still under the 3-Auckland-site chain threshold. Email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Normanby Fine Wine & Spirits'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@normanbyfinewines.co.nz'));
