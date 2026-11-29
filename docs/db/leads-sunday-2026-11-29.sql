@@ -2,9 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 24 | A: 19 | B: 5
+-- Total: 26 | A: 21 | B: 5
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 8 (33%) | Education: 8 (33%) | Hospitality: 6 (25%) | Clinic/Other: 2 (8%)
+--   Offices: 8 (31%) | Education: 8 (31%) | Hospitality: 8 (31%) | Clinic/Other: 2 (8%)
+-- Batch 11: added 2 A-grade Hospitality (Schapiro's Sports Bar/Eden Terrace, Bar Magda/K Road area -
+--   both found via press features naming a current owner, then confirming an own-site mailto email).
+--   Business-award-list sourcing for Offices (Deloitte Fast 50, Beacon Awards, Auckland Business
+--   Awards) and a second independent-schools sweep (Seventh-day Adventist, community/ethnic schools,
+--   special-needs independents) both came back fully dry - logged as exhausted veins. Hospitality has
+--   overshot its ~20% target a little (31%) on strong recent yield - next batches should prioritise
+--   Clinic/Other (still well under its 15% cap at 8%) and hold off on more Hospitality/Offices/
+--   Education unless something standout turns up.
 -- Batch 10: added 1 A-grade Hospitality (Orakei Bay Village, Remuera - waterside wedding/function
 --   venue, named Venue Manager Hannah Ness via own site, found via wedding-directory sourcing) and
 --   1 A-grade Clinic/Other (Redroom, CBD/City Works Depot - boutique fitness studio, named Founder
@@ -214,3 +222,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Redroom', 'Clinic/Other', 'https://redroom.nz', NULL, '90 Wellesley Street, City Works Depot, Auckland CBD', 'Dominique Francis', 'Founder', 'dominique@redroom.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Boutique fitness/training studio (2 sites - City Works Depot CBD and Takapuna - under the 3-site chain threshold). Founder Dominique Francis named via a Denizen press feature; personal email confirmed on own site''s contact page, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Redroom'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('dominique@redroom.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Schapiro''s Sports Bar', 'Hospitality', 'https://schapirossportsbar.co.nz', NULL, '224 Symonds Street, Eden Terrace, Auckland 1010', 'Otis Schapiro', 'Owner', 'hello@schapiros.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. American-style sports bar, single Eden Terrace site, opened April 2022, not a chain. Owner Otis Schapiro named via NZ Herald and The Denizen features. Email confirmed via mailto: link in raw HTML of own site, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Schapiro''s Sports Bar'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@schapiros.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Bar Magda', 'Hospitality', 'https://barmagda.co.nz', NULL, '25b Cross Street, Auckland Central', 'Carlo Buenaventura', 'Co-Owner', 'hi@barmagda.co.nz', '+64 21 127 9377', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Filipino-flavours bar/restaurant, single K Road-area site. Co-owner chef Carlo Buenaventura named (alongside co-owners Matt Venables and Craig Thompson) via a Spinoff feature. Email confirmed via mailto: link in raw HTML of own site, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Bar Magda'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hi@barmagda.co.nz'));
