@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 96 | A: 81 | B: 15
+-- Total: 97 | A: 82 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 42 (44%) | Education: 22 (23%) | Hospitality: 19 (20%) | Clinic/Other: 13 (14%)
+--   Offices: 43 (44%) | Education: 22 (23%) | Hospitality: 19 (20%) | Clinic/Other: 13 (13%)
+-- Batch 47 (NOTE: this session's subagent-fork tool is now fully depth-limited for the rest of this
+--   run, so all research from here is direct/sequential, not parallel fan-out): added 1 A-grade
+--   Offices (Designers' Collection, Newmarket - independent custom-furniture design/manufacturing
+--   business since 1986, named Owner Rod Hanna - role sourced from an ArchiPro press profile rather
+--   than the own site itself, which lists him only as "Rod" under Contact Information - personal email
+--   confirmed on own site). A second furniture-showroom candidate, Cocohills (Parnell, owner Heather
+--   Walker), was found but is ALREADY in the DB from the 2026-10-11 run - correctly skipped. Industrial/
+--   product design studios (Goldsworthy Studio - no stated role, no confirmed street address) and
+--   independent dyslexia/learning-support centres (Summit Point School - recently folded into Crimson
+--   Global Academy, too ambiguous a fit now) both came back empty for the A-grade bar. Mix remains
+--   close to ideal across every category.
 -- Batch 46: added 1 A-grade Clinic/Other (The Face Place, Takapuna + Auckland CBD - independent
 --   medispa/cosmetic-medicine clinic founded 2001, 2 Auckland sites under the chain threshold, named
 --   current Owner & Medical Director Dr Jenni Irvine confirmed on own site - original founder Dr
@@ -769,6 +780,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Face Place', 'Clinic/Other', 'https://thefaceplace.co.nz', NULL, 'Level 1, 10 Northcroft Street, Takapuna 0622', 'Dr Jenni Irvine', 'Owner & Medical Director', 'info@thefaceplace.co.nz', '0800 267 633', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent medispa/cosmetic-medicine clinic founded 2001, 2 Auckland sites (Takapuna and Auckland CBD/Quay Street) - under the 3-site chain threshold, not a chain brand. Named current Owner & Medical Director Dr Jenni Irvine confirmed on own site''s About Us/team page (original founder Dr Catherine Stone is no longer named - business has since changed ownership). Email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Face Place'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@thefaceplace.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Designers'' Collection', 'Offices', 'https://designerscollection.co.nz', NULL, 'The Foundation, 8 George Street, Newmarket, Auckland 1023', 'Rod Hanna', 'Owner', 'rod@designerscollection.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent custom-furniture design/manufacturing business since 1986, single Newmarket showroom/design studio, not a chain. Named Owner Rod Hanna confirmed via an ArchiPro press profile; the firm''s own site lists him only as "Rod" under Contact Information without a stated title, so the role is press-sourced - personal email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Designers'' Collection'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('rod@designerscollection.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
