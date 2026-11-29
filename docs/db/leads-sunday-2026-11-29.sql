@@ -2,9 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 67 | A: 55 | B: 12
+-- Total: 69 | A: 57 | B: 12
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 28 (42%) | Education: 17 (25%) | Hospitality: 13 (19%) | Clinic/Other: 9 (13%)
+--   Offices: 29 (42%) | Education: 18 (26%) | Hospitality: 13 (19%) | Clinic/Other: 9 (13%)
+-- Batch 30 (parallel research fan-out): 3 sweeps (Offices advertising/importers, Clinic/Other
+--   psychology/optometry, Education beauty/business/IT PTEs). Added 1 A-grade Offices (Orangebox,
+--   Rosedale - independent marketing/communications/mailhouse-creative agency, named co-Founders
+--   Stephen Bennett and Thomas Subritzky, confirmed on own site - also has a Lower Hutt office outside
+--   Auckland, still under the 3-Auckland-site chain threshold). Added 1 A-grade Education (Techtorium
+--   NZIIT, Newmarket - independent NZQA-registered IT/computing PTE, confirmed single-campus (checked
+--   NZQA register/StudySpy/Study With New Zealand, no other NZ locations found), named Managing
+--   Director Patrick Dowling via own site). Psychology/counselling and optometry niches both came back
+--   dry for A-grade (most psychologists are solo telehealth-capable practitioners on third-party
+--   directories only; most independent-looking optometrists turned out to be recently acquired by the
+--   Ocula Group consolidator). A fallback B-grade optometry candidate, John O'Connor Optometrists, was
+--   found but DELIBERATELY SKIPPED - its Henderson-branch email is already in the DB from the 2026-10-11
+--   run under a slightly different company-name spelling, and adding a second branch of the same
+--   already-represented business runs against the spirit of the no-duplicates rule even though the
+--   literal company-name+email guard wouldn't have blocked a different branch email. Mix remains close
+--   to ideal; B-grade at 12 of 69 (17%).
 -- Batch 29 (parallel research fan-out): 3 sweeps (Offices real-estate/accounting, Offices law in fresh
 --   suburbs, Education music/driving schools). Added 1 A-grade Offices: Duggan Murphy (Ellerslie) -
 --   boutique family/property law firm, named Owner Virginia Mills (38 years leading the firm) via own
@@ -465,6 +481,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Duggan Murphy', 'Offices', 'https://duggan-murphy.co.nz', NULL, '8A Robert Street, Ellerslie, Auckland 1051', 'Virginia Mills', 'Owner', 'virginia@duggan-murphy.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique family/property law firm, single Ellerslie office, not a chain. Named Owner Virginia Mills (has led the firm for 38 years) confirmed on own site''s About page with personal email. MX ok (sparkbusinessmail.co.nz).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Duggan Murphy'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('virginia@duggan-murphy.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Orangebox', 'Offices', 'https://orangebox.co.nz', NULL, '50 Tarndale Grove, Rosedale, Auckland 0632', 'Stephen Bennett and Thomas Subritzky', 'Co-Founders', 'info@orangebox.co.nz', '(09) 415-3699', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent marketing/communications/mailhouse-creative agency, single Rosedale office (also a Lower Hutt office, outside Auckland - still under the 3-Auckland-site chain threshold), not a chain. Named co-Founders Stephen Bennett and Thomas Subritzky confirmed on own site''s About page. Email confirmed on own site''s Contact Us page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Orangebox'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@orangebox.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Techtorium NZIIT', 'Education', 'https://www.techtorium.ac.nz', NULL, 'Level 3, 182 Broadway, Newmarket, Auckland 1023', 'Patrick Dowling', 'Managing Director', 'learn@techtorium.ac.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent NZQA-registered IT/computing private training establishment, confirmed single Newmarket campus (checked NZQA register, StudySpy, Study With New Zealand - no other NZ locations found), not a chain. Named Managing Director Patrick Dowling confirmed via a signed message on own site''s About page. Email confirmed on same page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Techtorium NZIIT'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('learn@techtorium.ac.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
