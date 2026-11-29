@@ -2,15 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 30 | A: 24 | B: 6
+-- Total: 31 | A: 25 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (33%) | Education: 8 (27%) | Hospitality: 8 (27%) | Clinic/Other: 4 (13%)
+--   Offices: 10 (32%) | Education: 8 (26%) | Hospitality: 8 (26%) | Clinic/Other: 5 (16%)
 -- Batch 14: added 1 A-grade Offices (Prestige Insurance, Mangere - boutique construction-industry
 --   insurance brokerage, named Office Manager Cloris He, found via an Insurance Business NZ Fast
---   Brokerages profile - not the same entity as a different, previously-excluded "Prestige Insurance
---   Brokers"). Accounting-excellence-award sourcing came back dry - independent Auckland accounting
---   firms overwhelmingly rely on third-party directories (Xero advisor listings) rather than their
---   own site with a named partner, so that niche now looks exhausted too.
+--   Brokerages profile) and 1 A-grade Clinic/Other (Jay's Medispa, Birkenhead - nurse-led aesthetic
+--   medispa, named Founder Jay Ann Eberhart). Clinic/Other is now just over its ~15% cap (16%) -
+--   stop pushing this category further. Accounting-excellence-award, law/PR/HR-award, and art/
+--   cooking-school sourcing all came back dry this round - most of these niches now look exhausted
+--   for this campaign's A-grade bar (independent professional firms overwhelmingly rely on third-
+--   party directories rather than a named-contact own-site combo).
 -- Batch 13: pushed Offices again now that dilution from other categories put it back under its 40%
 --   target. Added 1 A-grade (Twine Financial Advisers, Rosedale - independent mortgage/financial
 --   advisory, named Director Eugene Bartsaikin). Digital-agency, freight-broker, and property-
@@ -248,6 +250,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Prestige Insurance', 'Offices', 'https://www.prestigeinsurance.co.nz', 'approx 9', '31 Aintree Avenue, Mangere, Auckland 2022', 'Cloris He', 'Office Manager', 'cloris@prestigeinsurance.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique construction-industry insurance brokerage, founded 2018, 2 Auckland offices (Mangere and Rosedale - under the 3-site chain threshold), not part of a consolidator group (AJG/Howden/Marsh/Aon). Named Office Manager Cloris He confirmed via staff bio on own site, personal email found via raw HTML, MX ok (Outlook/Microsoft 365). Profiled by Insurance Business NZ in its Fast Brokerages coverage. Not the same entity as a different, previously-excluded "Prestige Insurance Brokers" with no verifiable address.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Prestige Insurance'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('cloris@prestigeinsurance.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Jay''s Medispa', 'Clinic/Other', 'https://jaysmedispa.co.nz', NULL, 'Level 1/9a Birkenhead Avenue, Birkenhead, Auckland 0626', 'Jay Ann Eberhart', 'Founder', 'info@jaysmedispa.co.nz', '09 418 0743', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Nurse-led aesthetic medispa, single Birkenhead site, not a chain. Founder Jay Ann Eberhart named as Founder on own site''s About page. Email confirmed via raw HTML of own site, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Jay''s Medispa'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@jaysmedispa.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Orakei Bay Village', 'Hospitality', 'https://www.orakeibay.co.nz', NULL, '231 Orakei Road, Remuera, Auckland', 'Hannah Ness', 'Venue Manager', 'events@orakeibay.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterside wedding/function venue complex with 5 function spaces, Remuera - single site, not a chain. Named Venue Manager Hannah Ness confirmed on own site''s About page, email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
