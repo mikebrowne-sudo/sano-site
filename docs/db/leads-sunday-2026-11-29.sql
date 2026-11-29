@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 113 | A: 96 | B: 17
+-- Total: 115 | A: 97 | B: 18
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 46 (41%) | Education: 29 (26%) | Hospitality: 24 (21%) | Clinic/Other: 14 (12%)
+--   Offices: 47 (41%) | Education: 29 (25%) | Hospitality: 25 (22%) | Clinic/Other: 14 (12%)
+-- Batch 56: pushed into genuinely fresh South Auckland growth-suburb accounting (Karaka) and a
+--   Hobsonville Point cafe recheck. Added 1 A-grade Offices (Martin Davidson & Associates, Karaka -
+--   independent accounting/tax/trust firm, named Managing Director Martin Thomas confirmed on own
+--   site) and 1 B-grade Hospitality (Fabric Cafe Bistro, Hobsonville Point - independent cafe-bistro,
+--   owners Melissa Shore/Luke named only via a stale 2018 article so capped at B; email confirmed
+--   current on own site). Drury/Pukekohe accounting and law-firm sweeps otherwise came back thin
+--   (mostly directory-listed firms with no named decision-maker findable). Mix remains close to ideal
+--   across every category - this firing is approaching a natural stopping point given the time left
+--   before the 00:55 NZT wrap-up; next batch(es) will continue standout-only sweeps and then move to
+--   final wrap-up (push + draft PR).
 -- Batch 55: two fresh niches never tried this run - specialty coffee roasteries-with-cafe (Hospitality)
 --   and marine/boatbuilding yards (Offices). Added 1 A-grade Hospitality (Altura Coffee Company,
 --   Rosedale/North Shore - independent specialty roastery+cafe since 1991, named Founder/Master
@@ -952,6 +962,11 @@ select 'Lloyd Stevenson Boatbuilders Ltd', 'Offices', 'http://lloydstevensonyach
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Lloyd Stevenson Boatbuilders Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@lsb.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Martin Davidson & Associates', 'Offices', 'https://www.martindavidson.co.nz', NULL, '38 Leamy Way, Karaka, Auckland 2578', 'Martin Thomas', 'Managing Director', 'office@martindavidson.co.nz', '09 294 6262', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent accounting/tax/trust advisory firm, single Karaka office, not a chain - fresh South Auckland growth-area suburb for this campaign. Named Managing Director Martin Thomas confirmed on own site''s About Us page. Office email confirmed on own site''s Contact Us page, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Martin Davidson & Associates'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@martindavidson.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -1158,3 +1173,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Normanby Fine Wine & Spirits', 'Hospitality', 'https://normanbyfinewines.co.nz', NULL, '31a Normanby Road, Mount Eden, Auckland 1024', 'Liz Wheadon', NULL, 'hello@normanbyfinewines.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent wine retail store, bar and tasting room ("La Cave"), Mt Eden - press describes it as "led by" wine expert Liz Wheadon (also Webb''s Director of Wine; described as an independent venture with a "synergy" to Webb''s, not Webb''s-owned) but no explicit title at Normanby itself is stated on the own site, so capped at B. Has a newer Wellington site - still under the 3-Auckland-site chain threshold. Email confirmed on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Normanby Fine Wine & Spirits'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@normanbyfinewines.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Fabric Cafe Bistro', 'Hospitality', 'https://www.fabriccafebistro.co.nz', NULL, 'Hobsonville Point, Auckland 0618', NULL, NULL, 'hello@fabriccafebistro.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent cafe-bistro at Hobsonville Point, single site, not a chain. Owners named as Melissa Shore and husband Luke via a 2018 Hobsonville Point community news article - too stale to treat as a current named contact, so capped at B. Email confirmed on own site''s Contact page, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Fabric Cafe Bistro'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@fabriccafebistro.co.nz'));
