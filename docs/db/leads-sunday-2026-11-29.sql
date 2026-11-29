@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 18 | A: 14 | B: 4
+-- Total: 19 | A: 15 | B: 4
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (39%) | Education: 6 (33%) | Hospitality: 4 (22%) | Clinic/Other: 1 (6%)
+--   Offices: 7 (37%) | Education: 7 (37%) | Hospitality: 4 (21%) | Clinic/Other: 1 (5%)
+-- Batch 7: added 1 A-grade Education (SwimTastic, St Johns - purpose-built swim school, named
+--   Founder/CEO Mark Bone via own press release). Education niche sweep (music/martial-arts/beauty
+--   academies, gymnastics) mostly hit chains or no-email dead ends. Office niche sweep (QS/valuers,
+--   immigration, bookkeeping, wealth managers, customs brokers, patent attorneys, signage, surveyors)
+--   in fresh suburbs (Mt Wellington/Ellerslie/Panmure/Otahuhu/Penrose/Papatoetoe) found 0 qualifying
+--   A-grade leads - directory-only or unresolvable-site dead ends throughout. B-grade is now at 4 of
+--   19 (21%), right at the ~20% cap. Mix overall is close to ideal: Offices/Education both near
+--   target, Hospitality close to target, Clinic/Other with headroom to its 15% cap if a standout
+--   turns up.
 -- Batch 6: broadened Hospitality beyond restaurants/bars - added 2 A-grade: Epic Beer (Onehunga
 --   craft brewery/taproom, named founder Luke Nicholas) and Mor Bakery (Remuera patisserie, named
 --   co-owner Kelsie Culpan via press). B-grade is now at 4 of 18 (22%), close to the ~20% cap again.
@@ -149,3 +158,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Mor Bakery', 'Hospitality', 'https://morbakery.co.nz', NULL, '158 Remuera Road, Remuera, Auckland 1050', 'Kelsie Culpan', 'Co-Owner', 'hello@morbakery.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent patisserie/bakery with its own retail + production premises, single site (pivoted from delivery-only to one bricks-and-mortar store per press coverage). Co-owner Kelsie Culpan named via press (nzbusiness.co.nz); email confirmed on own site''s Contact page, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Mor Bakery'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@morbakery.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'SwimTastic', 'Education', 'https://www.swimtastic.co.nz', NULL, '69a Merton Road, St Johns, Auckland', 'Mark Bone', 'Founder and CEO', 'info@swimtastic.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Purpose-built swim school facility (opened April 2019), single St Johns site, not a chain. Founder and CEO Mark Bone named and quoted in SwimTastic''s own 2021 press release. Email confirmed via mailto: link on own site (swimtastic.co.nz/contact and /about), MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('SwimTastic'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@swimtastic.co.nz'));
