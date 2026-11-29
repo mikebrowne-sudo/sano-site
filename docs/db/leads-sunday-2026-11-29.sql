@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 34 | A: 28 | B: 6
+-- Total: 35 | A: 29 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 12 (35%) | Education: 8 (24%) | Hospitality: 9 (26%) | Clinic/Other: 5 (15%)
+--   Offices: 13 (37%) | Education: 8 (23%) | Hospitality: 9 (26%) | Clinic/Other: 5 (14%)
+-- Batch 17: added 1 A-grade Offices (Net Branding Limited, Remuera - independent digital marketing
+--   agency founded 2008, named Founder/Director Cathy Mellett via her own bio page). Executive-
+--   search and commercial-property-valuation sweeps came back dry (both niches have consolidated
+--   into large national/international players, leaving little room for independent boutiques).
+--   Translation/interpreting agency sweep also dry - all candidates directory-listed only, no
+--   named director findable. Mix remains close to ideal; most easily-discoverable "named contact +
+--   own-site email" leads in well-trodden sub-sectors now look substantially mined out for this
+--   campaign. Remaining effort should keep rotating into genuinely fresh niches/suburbs rather than
+--   repeating sub-sectors already swept more than once.
 -- Batch 16: added 1 A-grade Offices (The Back Office Company, Newmarket - independent outsourced
 --   bookkeeping firm, Xero Gold Champion Partner with 23 advisors, named Managing Director Arran
 --   Finlayson) and 1 A-grade Hospitality (Little 'Lato, Ponsonby - award-winning independent gelato
@@ -283,6 +292,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Little ''Lato', 'Hospitality', 'https://littlelato.nz', NULL, '119 Ponsonby Road, Ponsonby, Auckland', 'Hannah Wood', 'Founder', 'hannah@littlelato.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent gelato bar, single Ponsonby storefront, award-winning (press-named NZ''s favourite scoop shop). Founder Hannah Wood named via The Denizen press feature. Personal-style email confirmed via mailto: link in raw HTML of own site, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Little ''Lato'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hannah@littlelato.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Net Branding Limited', 'Offices', 'https://netbranding.co.nz', 'approx 5-10', '165 Orakei Road, Remuera, Auckland 1050', 'Cathy Mellett', 'Founder and Director', 'sales@netbranding.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent digital marketing agency, single Remuera office, founded 2008. Founder and Director Cathy Mellett named via her own bio page on the firm''s own site. Email confirmed on own site''s About/Contact pages, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Net Branding Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@netbranding.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Orakei Bay Village', 'Hospitality', 'https://www.orakeibay.co.nz', NULL, '231 Orakei Road, Remuera, Auckland', 'Hannah Ness', 'Venue Manager', 'events@orakeibay.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterside wedding/function venue complex with 5 function spaces, Remuera - single site, not a chain. Named Venue Manager Hannah Ness confirmed on own site''s About page, email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
