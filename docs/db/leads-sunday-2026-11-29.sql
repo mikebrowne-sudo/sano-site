@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 122 | A: 103 | B: 19
+-- Total: 123 | A: 104 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 50 (41%) | Education: 30 (25%) | Hospitality: 26 (21%) | Clinic/Other: 16 (13%)
+--   Offices: 50 (41%) | Education: 30 (24%) | Hospitality: 26 (21%) | Clinic/Other: 17 (14%)
+-- Batch 63: independent funeral-home recheck (prior batches - 8, 43 - found this niche dry, but tried
+--   fresh names this time). Added 1 A-grade Clinic/Other (Marshall Funeral Directors, Manukau City -
+--   independent family-owned funeral home, not a Propel Funeral Partners-style consolidator, named
+--   Managing Director Colin G. Marshall confirmed on own site; free-mail xtra.co.nz address but
+--   genuinely published in the site's own footer). Waters Funerals (Papatoetoe/Pukekohe) had a named
+--   MD (Richie Waters) but a Cloudflare-obfuscated email that couldn't be decoded via curl fallback -
+--   dropped per the no-guessing rule. Bread & Butter Bakery (Grey Lynn) was dropped - a LinkedIn
+--   snippet described founder Isabel Pasch as a "former Bakery Owner," signalling a likely ownership
+--   change too uncertain to use. Hairdressing/beauty PTEs remain chain-dominated (Servilles - 5
+--   Auckland salons, already excluded). Clinic/Other now at 14%, right under its 15% cap.
 -- Batch 62: boutique-architecture sweep in West Auckland (fresh suburb for this niche - prior
 --   architect finds were Devonport/Mt Albert/Grey Lynn/Manukau). Added 1 A-grade Offices (Alliance
 --   Architecture Ltd, Henderson - independent boutique residential practice formed 2013, named
@@ -1045,6 +1055,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Alliance Architecture Ltd', 'Offices', 'https://www.alliancearchitecture.co.nz', NULL, 'Suite 4, Level 2, WINPAC House, 2 Waipareira Avenue, Henderson, Auckland', 'Julie Evans', 'Director / Architectural Designer', 'office@allarch.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique residential architecture practice formed 2013, single Henderson office, not a chain. Named Director Julie Evans (plus co-Director/Operations Manager Susi Thomson) confirmed on own site''s About Us page. Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Alliance Architecture Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('office@allarch.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Marshall Funeral Directors', 'Clinic/Other', 'https://marshallfunerals.co.nz', NULL, 'Unit C3, The Park, 710 Great South Road, Manukau City, Auckland', 'Colin G. Marshall', 'Managing Director / Funeral Director', 'marshall.funerals@xtra.co.nz', '09 266 9912', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent family-owned funeral home, single Manukau site, not a Propel Funeral Partners-style consolidator (prior batches dropped several funeral homes on that ownership issue). Named Managing Director Colin G. Marshall confirmed on own site. Free-mail email (xtra.co.nz) but genuinely the address published in the site''s own footer, not guessed - MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Marshall Funeral Directors'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('marshall.funerals@xtra.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
