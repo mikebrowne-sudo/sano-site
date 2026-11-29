@@ -2,9 +2,30 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 52 | A: 43 | B: 9
+-- Total: 56 | A: 46 | B: 10
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 22 (42%) | Education: 13 (25%) | Hospitality: 11 (21%) | Clinic/Other: 6 (12%)
+--   Offices: 23 (41%) | Education: 14 (25%) | Hospitality: 11 (20%) | Clinic/Other: 8 (14%)
+-- Batch 25 (parallel research fan-out): pushed Clinic/Other (had headroom to its cap), ECE, and South
+--   Auckland Offices. Added 2 A-grade Clinic/Other (The Strand Veterinarian, Parnell - independent vet
+--   clinic, named Founder Dr Megan Alderson via own site's "Founder's Journey" page; Ranfurly Dental
+--   Care, Epsom - independent dental practice since 1991, not Lumino/Abano/Bupa-owned, named dentist/
+--   owner Sophia Ling, whose bio describes her as having "acquired" the practice rather than stating an
+--   explicit owner title - worth a quick recheck before contact). A third Clinic/Other candidate, The
+--   Exercise Room (Parnell), was found but is ALREADY in the DB from the 2026-10-11 run (same email,
+--   slightly different company-name spelling) - correctly skipped, not re-added. Added 1 A-grade
+--   Offices (Draft NZ, Manukau City - independent recruitment/staffing agency, named Founder/Managing
+--   Director Peter Penisio, role confirmed via an HCAMag trade-press company profile rather than the
+--   firm's own site, which only shows his first name in a testimonial - worth a quick recheck). Added 1
+--   B-grade Education (Mt Wellies Childcare, Mt Wellington - ERO-confirmed family-owned single-brand
+--   centre, own-site email but no named contact found). Broader ECE sweep across Pakuranga/Botany/Flat
+--   Bush/New Lynn/Papakura/Drury/Manurewa/Otahuhu/Papatoetoe was very thin - most independent centres
+--   are confirmed privately-owned via ERO but never name an owner on their own site, and several
+--   near-misses (Our Kids ELC, The Learning Corner Ellerslie, Scribbles Mt Wellington, Treetops Botany)
+--   turned out to be 3+-site chains. South Auckland Offices sweep (ad agencies, engineering, QS/
+--   valuers) also came back very thin beyond Draft NZ. Mix is now very close to ideal across every
+--   category - Clinic/Other sits right at 14% (just under its 15% cap), Hospitality exactly on its 20%
+--   target, Offices a touch over (41%), Education right on target (25%). B-grade at 10 of 56 (18%),
+--   approaching but still under the ~20% cap - prefer A-grade from here unless a lead is clearly strong.
 -- Batch 24 (parallel research fan-out): added 1 A-grade Offices (Woulfe Customs and Freight, Huia/West
 --   Auckland - independent customs clearance/freight-forwarding consultancy, owner-operator John Woulfe
 --   named via client testimonials on own site rather than an explicit title - worth a quick human
@@ -328,6 +349,21 @@ select 'New Zealand School of Food and Wine Limited', 'Education', 'https://food
 where not exists (select 1 from public.sales_leads where lower(company) = lower('New Zealand School of Food and Wine Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@foodandwine.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Strand Veterinarian', 'Clinic/Other', 'https://www.thestrandvet.co.nz', NULL, '1 Kenwyn Street, Parnell, Auckland (Textile Centre)', 'Dr Megan Alderson', 'Founder', 'timetocare@thestrandvet.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent single-site veterinary clinic, Parnell, not a corporate/consolidator chain. Named Founder Dr Megan Alderson confirmed on own site''s "Founder''s Journey" page (became a business owner in 2009). Email confirmed on own site''s homepage, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Strand Veterinarian'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('timetocare@thestrandvet.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ranfurly Dental Care', 'Clinic/Other', 'https://www.ranfurlydental.co.nz', NULL, '235 Manukau Road, Epsom, Auckland 1023', 'Sophia Ling', 'Dentist/Owner', 'info@ranfurlydental.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent single-site dental practice, Epsom, trading since 1991, not part of Lumino/Abano/Bupa Dental. Named dentist Sophia Ling confirmed on own site''s About Us page, which describes her as having "acquired" the practice (implying current owner, though not an explicit "owner" title - worth a quick recheck before contact). Email confirmed on own site''s homepage, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ranfurly Dental Care'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@ranfurlydental.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Draft NZ', 'Offices', 'https://www.draftnz.co.nz', NULL, '11/9 Freeman Way, Manukau City, Auckland', 'Peter Penisio', 'Founder and Managing Director', 'info@draftnz.co.nz', '+64 09 261 2694', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent recruitment/staffing agency, single Manukau City office, not a chain. Named Founder and Managing Director Peter Penisio confirmed via an HCAMag trade-press company profile; the firm''s own site shows only his first name in a client testimonial - role sourced from trade press, worth a quick recheck. Email and address confirmed on own site, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Draft NZ'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@draftnz.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -494,3 +530,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Global Lead Logistics International', 'Offices', 'https://gliltd.com', NULL, '2F, 41 William Pickering Drive, Rosedale, Auckland 0623', NULL, NULL, 'operator@gliltd.com', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent freight forwarding/logistics firm, single Rosedale office, not a chain. Address and email confirmed on own site (gliltd.com), MX ok (Google Workspace). No named decision-maker confirmed on own site (a search snippet suggested a director name, not used per the no-LinkedIn/unconfirmed-name rule) - capped at B.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Global Lead Logistics International'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('operator@gliltd.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mt Wellies Childcare', 'Education', 'https://mtwellies.co.nz', NULL, '31-35 Carbine Road, Mt Wellington, Auckland', NULL, NULL, 'info@mtwellies.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Education. ERO-confirmed family-owned and operated ECE centre, single-brand (one sister service, under the 3-site chain threshold), Mt Wellington. Email confirmed on own site (mtwellies.co.nz), MX ok (Outlook/Microsoft 365). No named owner/director found on own site - capped at B.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mt Wellies Childcare'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@mtwellies.co.nz'));
