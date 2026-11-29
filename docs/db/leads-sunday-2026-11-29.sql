@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 110 | A: 93 | B: 17
+-- Total: 111 | A: 94 | B: 17
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 45 (41%) | Education: 29 (26%) | Hospitality: 23 (21%) | Clinic/Other: 13 (12%)
+--   Offices: 45 (41%) | Education: 29 (26%) | Hospitality: 23 (21%) | Clinic/Other: 14 (13%)
+-- Batch 54: standout-only Clinic/Other sweep (pottery/ceramics studios, reformer-pilates studios East/
+--   South Auckland, distinct from the yoga-teacher-training Education niche just added). Added 1
+--   A-grade (MoveArt Pilates Studio, Mt Wellington - independent owner-operated reformer Pilates
+--   studio, named Founder Liz Brookes confirmed on own site). Pottery studios proved thin for emails
+--   (The Clay Centre, Ellerslie - named co-Owners Nadine & David Spalter confirmed on own site, but no
+--   email published, only a contact form - dropped per no-guessing rule; Half Pint Pottery, South
+--   Auckland - no named owner found). A bakery/patisserie-with-staff sweep and a wedding/event-planner
+--   sweep both came back dry (bakeries too small at the A-grade size bar; wedding planners are
+--   overwhelmingly solo/home-based with no staffed physical office, consistent with the dry-vein
+--   pattern already logged for this niche). Clinic/Other now at 13%, still under its 15% cap.
 -- Batch 53: golf-club function-centre sweep (East Auckland) came back dry for a named contact at
 --   every club tried (Pakuranga, Akarana, Remuera, Pupuke - all generic admin@/bar@/golf@ emails, no
 --   named Functions/Clubhouse Manager on any own site) - added 1 B-grade (Pakuranga Golf Club,
@@ -915,6 +925,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'EXCEL School of Performing Arts', 'Education', 'https://www.excel.ac.nz', NULL, '20 Portage Road, Avondale, Auckland 0600', 'Deborah Knight', 'Principal', 'deborah@excel.ac.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent performing-arts school (music/dance/drama), est. 1994, single Avondale campus, not a chain. Current Principal Deborah Knight named on own site''s Our Team page with personal email (succeeded founding Principal John Knight, now Academic Manager - checked to confirm current, not stale, leadership). MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('EXCEL School of Performing Arts'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('deborah@excel.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'MoveArt Pilates Studio', 'Clinic/Other', 'https://www.moveart.me', NULL, '149 Marua Road, Mount Wellington, Auckland', 'Liz Brookes', 'Founder', 'studio@moveart.me', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent owner-operated reformer Pilates studio, single Mt Wellington site, not a chain. Founder Liz Brookes (certified BASI Pilates instructor/somatic educator) named on own site. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('MoveArt Pilates Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('studio@moveart.me'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
