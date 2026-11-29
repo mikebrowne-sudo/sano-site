@@ -2,9 +2,34 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 143 | A: 120 | B: 23
+-- Total: 146 | A: 122 | B: 24
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 55 (38%) | Education: 31 (22%) | Hospitality: 35 (24%) | Clinic/Other: 22 (15%)
+--   Offices: 58 (40%) | Education: 31 (21%) | Hospitality: 35 (24%) | Clinic/Other: 22 (15%)
+-- Batch 81 (00:11 NZT Monday, coordinator, 00:05 NZT firing, from three parallel report-only forks
+--   targeting Offices [under target at 38%] and Education [under target at 22%]): added 2 A-grade
+--   Offices and 1 B-grade Offices. Elan Insurance (R. & B. Pykett Ltd, Newmarket insurance broker,
+--   family-run since 1992, named Founder & Adviser Richard Pykett on own site's team page, own-site
+--   email, MX ok) and First Hand Property Management Ltd (Mt Eden, independent residential property
+--   manager, not a Ray White/Harcourts/Bayleys/Barfoot & Thompson franchise arm, named Co-founder
+--   Valeria Burrows on own About page cross-referenced against a OneRoof listing, own-site email, MX
+--   ok) were added as A-grade. Veron Building Consultants Ltd (Rosedale quantity surveyor/building
+--   consultancy, own-site email but no named contact confirmed on own site - a RICS directory names
+--   directors but that's third-party, so capped at B) was added. A third candidate, Viranda (Takapuna
+--   commercial property investor/manager), was DELIBERATELY NOT added - it duplicates "Viranda
+--   Holdings Ltd" already seeded at docs/db/2026-08-02-sales-leads-seed-7.sql line 454 (same
+--   website/address/phone, previously captured as C-grade with no contact); adding it under a
+--   different company-name string would have created a duplicate row the not-exists guard couldn't
+--   catch. A fourth candidate, Servilles Academy of Hairdressing (NZQA hairdressing PTE, named
+--   contact Lauren Clark, own-site email, MX ok), was also DELIBERATELY NOT added - this file's own
+--   batch history (see "Hairdressing/beauty PTEs remain chain-dominated" and "Servilles - 5 Auckland
+--   salons" notes earlier in this file) already flags the Servilles brand as a 5-site Auckland chain,
+--   so emailing the Academy risks the same head-office-spam problem the chain rule exists to prevent,
+--   even though the Academy itself is a single teaching site. Other Education candidates surfaced
+--   this batch (English Teaching College, Aspiring Language Institute, Happy Hearts Riverhead ELC,
+--   Coast Kindy) were all unverified/no named contact and skipped per quality-over-volume rather than
+--   padding the B section. Offices is now essentially at its 40% target; Education remains the most
+--   under-target category (21%) and is the priority for any further research this firing, time
+--   permitting ahead of the 00:55 NZT wrap-up deadline.
 -- Batch 80 (00:00 NZT Monday, coordinator, from a report-only fork mining the productive CrossFit
 --   niche further): added 2 more A-grade Clinic/Other CrossFit affiliate boxes - CrossFit
 --   Birkenhead (named Owner + Head Coach Paul Davies, opened 2009) and CrossFit Daedalus (named
@@ -1284,6 +1309,16 @@ select 'CrossFit Daedalus', 'Clinic/Other', 'https://crossfitdaedalus.co.nz', NU
 where not exists (select 1 from public.sales_leads where lower(company) = lower('CrossFit Daedalus'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crossfitdaedalus.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Elan Insurance (R. & B. Pykett Ltd)', 'Offices', 'https://elan-insurance.squarespace.com', 'approx 5-15', '1 George Street, Newmarket, Auckland 1023', 'Richard Pykett', 'Founder & Adviser', 'richard.pykett@elan.co.nz', '09 268 4140', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices (insurance broker). Independent family-owned insurance brokerage, trading as Elan Brokers since 1992, single Newmarket site, not a chain. Named Founder & Adviser Richard Pykett confirmed on own site''s Our Team page (elan-insurance.squarespace.com/our-team). Email on own site, MX ok (outlook). No cleaning-contract hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Elan Insurance (R. & B. Pykett Ltd)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('richard.pykett@elan.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'First Hand Property Management Ltd', 'Offices', 'https://www.firsthand.co.nz', 'approx 5-15', 'St Leonards Road, Mt Eden, Auckland', 'Valeria Burrows', 'Co-founder', 'office@firsthand.co.nz', '09 631 7196', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices (property management). Independent, founder-run residential property management firm, single Mt Eden site, not a chain/franchise (distinct from Ray White/Harcourts/Bayleys/Barfoot & Thompson property management arms). Named Co-founder Valeria Burrows confirmed on own site''s About page (firsthand.co.nz/about); role cross-referenced against a OneRoof.co.nz listing describing her as Owner/Property Manager. Email on own site''s Contact page, MX ok (Google Workspace). No cleaning-contract hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('First Hand Property Management Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@firsthand.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -1520,3 +1555,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'RAPT! (Rapt Limited)', 'Offices', 'https://www.rapt.co.nz', NULL, '5C Piermark Drive, Albany, Auckland 0632', NULL, NULL, 'sales@rapt.co.nz', '09 443 3051', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent commercial signage/design/large-format print business operating since 2004, single Albany premises, not a chain. Own site names no individual owner/director (a LinkedIn listing names Blair and Julie Wadman, but per campaign rules an email/name combo can never be sourced from LinkedIn and this wasn''t corroborated on the own site, so capped at B). Email confirmed on own site, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('RAPT! (Rapt Limited)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@rapt.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Veron Building Consultants Ltd', 'Offices', 'https://www.veron.co.nz', NULL, 'Unit 2G, 5 Ceres Court, Rosedale, Auckland 0632', NULL, NULL, 'enquiries@veron.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Offices (quantity surveying/building consultancy). Independent building consultancy trading 20+ years, single Rosedale premises, not a chain. Own site names no individual (a RICS directory lists directors A Nikpai and N J Whittaker but this isn''t confirmed on the own site, so capped at B). Email confirmed on own site''s Contact page, MX ok (outlook).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Veron Building Consultants Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@veron.co.nz'));
