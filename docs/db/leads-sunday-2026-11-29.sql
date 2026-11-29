@@ -2,9 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 126 | A: 106 | B: 20
+-- Total: 127 | A: 107 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 51 (40%) | Education: 30 (24%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+--   Offices: 52 (41%) | Education: 30 (24%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+-- Batch 66: Flat Bush law/accounting, travel agency, and employment-law sweeps. Added 1 A-grade
+--   Offices (Garry Pollak & Co, Auckland CBD - independent boutique employment-law specialist firm
+--   since 1989, named Founder Garry Pollak confirmed on own site with personal email). Shortall
+--   Lawyers (Flat Bush) turned out to have 3+ Auckland offices (Ormiston, Botany Junction, New Lynn)
+--   - correctly excluded as a chain, and no email was findable anyway. Beyond Holidays (independent
+--   travel agency) had a named owner only via a third-party agent-network page, no street address on
+--   its own site - likely home/mobile-based, dropped. MadisonQualitex Commercial Laundry had a named
+--   Owner (Alistair Robertson) but no reachable email. Mix remains close to ideal across every
+--   category.
 -- Batch 65: West Auckland wine-country and dessert-restaurant sweep. Added 1 A-grade Hospitality
 --   (Miann, Auckland CBD/Britomart - independent dessert restaurant/patisserie + chocolate factory, 2
 --   Auckland sites under the chain threshold, named Founder Brian Campbell with personal email
@@ -1086,6 +1095,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Miann', 'Hospitality', 'https://miannchocolatefactory.com', NULL, '57 Fort Street, Auckland CBD, Auckland', 'Brian Campbell', 'Founder / Pastry Chef', 'brian@miann.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent dessert restaurant/patisserie and chocolate factory, 2 Auckland sites (Britomart + Ponsonby, after the former Morningside site closed) under the chain threshold. Named Founder Brian Campbell (with wife/co-founder Roselle Campbell) confirmed on own site, personal email. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Miann'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('brian@miann.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Garry Pollak & Co', 'Offices', 'https://www.garrypollak.com', NULL, 'Level 14, 57 Fort Street, Auckland CBD, Auckland', 'Garry Pollak', 'Founder / Barrister & Solicitor', 'gpollak@garrypollak.co.nz', '09 302 2117', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent boutique employment-law specialist firm since 1989, single Fort Street office, not a chain. Named Founder Garry Pollak confirmed on own site''s Contact page with personal email. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Garry Pollak & Co'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('gpollak@garrypollak.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
