@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 91 | A: 76 | B: 15
+-- Total: 92 | A: 77 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 38 (42%) | Education: 22 (24%) | Hospitality: 19 (21%) | Clinic/Other: 12 (13%)
+--   Offices: 39 (42%) | Education: 22 (24%) | Hospitality: 19 (21%) | Clinic/Other: 12 (13%)
+-- Batch 43 (NOTE: this session's subagent-fork tool is now fully depth-limited, so research from here
+--   is direct/sequential rather than parallel fan-out - lower throughput, same verification standard):
+--   added 1 A-grade Offices (Proctor & Associates Chartered Accountants, St Heliers - boutique CA
+--   practice, named Partner John Proctor CA, 20+ years in chartered accountancy, confirmed on own
+--   site). An independent-funeral-home sweep came back dry for the A-grade bar - Dil's Funeral
+--   Services turned out to be part of the ASX-listed Propel Funeral Partners consolidator network
+--   (not independent despite family-shareholder framing), Epsom Funeral Home and Lagoon View Funerals
+--   had no discoverable own website for email verification. A Murray Sharma & Associates (New Lynn
+--   accounting) candidate was found but is ALREADY in the DB from the 2026-08-02 seed file - correctly
+--   skipped. Croft Accountants (Point Chevalier) had no named contact findable. Mix remains close to
+--   ideal across every category.
 -- Batch 42: added 1 A-grade Offices (JKF International Ltd, Beachlands - independent international
 --   freight forwarder founded 2014, named Owner and Managing Director Jason Keane - role sourced from
 --   a CBAFF trade directory rather than the firm's own site, which names him without a title, worth a
@@ -701,6 +712,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'JKF International Ltd', 'Offices', 'https://www.jkf.kiwi', NULL, 'Ranger House, 190 Jack Lachlan Drive, Beachlands, Auckland 2018', 'Jason Keane', 'Owner and Managing Director', 'jason@jkf.kiwi', '09 536 5361', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent international freight forwarder, single Beachlands office, founded 2014 (10th anniversary in 2024 per trade press), not a chain. Named contact Jason Keane confirmed on own site''s Contact page with personal email; "Owner and Managing Director" title sourced from a CBAFF trade directory listing rather than the own site itself, worth a quick recheck before contact. MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('JKF International Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('jason@jkf.kiwi'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Proctor & Associates Chartered Accountants', 'Offices', 'https://www.paca.co.nz', NULL, 'Unit 204, Level 1, 387 Tamaki Drive, St Heliers, Auckland 1071', 'John Proctor', 'Partner, CA', 'john@paca.co.nz', '09 575 7222', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique chartered accounting practice, single St Heliers office, not a chain (not an SBA franchise branch, which also operates in this suburb). Named Partner John Proctor, CA (20+ years in chartered accountancy) confirmed on own site''s Meet the Team page. Personal email confirmed via mailto link on same page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Proctor & Associates Chartered Accountants'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('john@paca.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
