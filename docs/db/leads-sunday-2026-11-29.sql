@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 118 | A: 100 | B: 18
+-- Total: 120 | A: 101 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 49 (42%) | Education: 29 (25%) | Hospitality: 25 (21%) | Clinic/Other: 15 (13%)
+--   Offices: 49 (41%) | Education: 29 (24%) | Hospitality: 26 (22%) | Clinic/Other: 16 (13%)
+-- Batch 60: indoor climbing gym (fresh fitness niche) and South Auckland function-venue sweep. Added
+--   1 A-grade Clinic/Other (Vertical Adventures, Glen Eden - independent indoor rock-climbing/
+--   bouldering gym, named Owner/Founder Darrin Worsfold confirmed on own site) and 1 B-grade
+--   Hospitality (Red Shed Palazzo, Karaka - garden cafe/wedding venue, operators named only via a
+--   third-party listing with no ownership title confirmed on own site, capped at B; email confirmed
+--   current on own site). Other South Auckland function venues (Karaka Pavilion - managed by a third
+--   party, 99 Reasons, not the venue's own staff; St Margaret's, Alcova - no owner/manager named)
+--   came back dry. Mix remains close to ideal across every category - this run is well past the 100-
+--   lead mark reached earlier tonight (now 120) with time still available before the 00:55 NZT
+--   wrap-up; continuing standout-only sweeps.
 -- Batch 59: mortgage-broker and branding-agency sweep in fresh South/West suburbs. Added 1 A-grade
 --   Offices (Finch Mortgages, Te Atatu South - independent mortgage brokerage with a fixed physical
 --   office, not Loan Market/NZHL/Mortgage Lab, named Founder/Director Mukhtar Kiyani with personal
@@ -1007,6 +1017,11 @@ select 'Finch Mortgages', 'Offices', 'https://www.finchmortgages.co.nz', NULL, '
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Finch Mortgages'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('Mukhtar@finchmortgages.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Vertical Adventures', 'Clinic/Other', 'https://verticaladventures.co.nz', NULL, '5A Waikaukau Road, Glen Eden, Auckland', 'Darrin Worsfold', 'Owner / Founder', 'info@verticaladventures.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent indoor rock-climbing/bouldering gym, single Glen Eden site, not a chain - fresh fitness-niche angle for this run. Owner/Founder Darrin Worsfold (NZOIA-registered instructor, sole owner after buying out a former partner) confirmed on own site. Email confirmed on own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Vertical Adventures'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@verticaladventures.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -1218,3 +1233,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Fabric Cafe Bistro', 'Hospitality', 'https://www.fabriccafebistro.co.nz', NULL, 'Hobsonville Point, Auckland 0618', NULL, NULL, 'hello@fabriccafebistro.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent cafe-bistro at Hobsonville Point, single site, not a chain. Owners named as Melissa Shore and husband Luke via a 2018 Hobsonville Point community news article - too stale to treat as a current named contact, so capped at B. Email confirmed on own site''s Contact page, MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Fabric Cafe Bistro'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@fabriccafebistro.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Red Shed Palazzo', 'Hospitality', 'https://www.redshedpalazzo.co.nz', NULL, '16 Jesmond Road, Karaka, Auckland 2578', NULL, NULL, 'eat@redshedpalazzo.co.nz', '09 294 6687', 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Independent garden cafe/restaurant and wedding/function venue, single Karaka site, not a chain. Operators named only via a third-party listing (Paul and Kristina Smith) with no explicit ownership title confirmed on own site, so capped at B. Email confirmed on own site''s Contact page, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Red Shed Palazzo'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('eat@redshedpalazzo.co.nz'));
