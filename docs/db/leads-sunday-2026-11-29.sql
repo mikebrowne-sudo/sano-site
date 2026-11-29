@@ -2,9 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 28 | A: 22 | B: 6
+-- Total: 29 | A: 23 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 8 (29%) | Education: 8 (29%) | Hospitality: 8 (29%) | Clinic/Other: 4 (14%)
+--   Offices: 9 (31%) | Education: 8 (28%) | Hospitality: 8 (28%) | Clinic/Other: 4 (14%)
+-- Batch 13: pushed Offices again now that dilution from other categories put it back under its 40%
+--   target. Added 1 A-grade (Twine Financial Advisers, Rosedale - independent mortgage/financial
+--   advisory, named Director Eugene Bartsaikin). Digital-agency, freight-broker, and property-
+--   management sweeps all came back dry - independent Auckland property managers mostly operate
+--   without a fixed office (visiting properties rather than running a leased office), and freight
+--   brokers either lack a named own-site contact or scale into multi-country operations outside this
+--   campaign's target profile. Most remaining Offices niches are now thin; worth trying a genuinely
+--   new angle or easing off Offices for a while.
 -- Batch 12: pushed Clinic/Other specifically (dental/medical, vets, fitness/showrooms) given it was
 --   furthest under target. Added 1 A-grade (Van Roon Martial Arts, Mount Eden - named founder, an
 --   11x World Champion/sport scientist) and 1 B-grade (SO Fitness, CBD Pilates studio - co-founders
@@ -224,6 +232,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Baileys Insurance', 'Offices', 'https://www.baileysinsurance.co.nz', 'approx 11-50', '9/35 Apollo Drive, Rosedale, Auckland 0632', 'Pete McEvoy', 'Managing Director', 'enquiries@baileysinsurance.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent marine/boat/business insurance broker, single Rosedale office, trading since 1986 (confirmed independent, not part of a larger group, per Insurance Business NZ profile). Named Managing Director Pete McEvoy confirmed on own site''s Our Team page. Email published on same page, MX ok (Outlook/Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Baileys Insurance'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@baileysinsurance.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Twine Financial Advisers', 'Offices', 'https://twineadvisers.co.nz', 'approx 5', '33 Apollo Drive, Rosedale, Auckland', 'Eugene Bartsaikin', 'Director & Mortgage Adviser', 'eugene@twineadvisers.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent mortgage/financial advisory firm, single Rosedale office, founded 2017 - not a bank-tied agent or franchise network. Director Eugene Bartsaikin named with personal email confirmed on own site''s About page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Twine Financial Advisers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('eugene@twineadvisers.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Orakei Bay Village', 'Hospitality', 'https://www.orakeibay.co.nz', NULL, '231 Orakei Road, Remuera, Auckland', 'Hannah Ness', 'Venue Manager', 'events@orakeibay.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Waterside wedding/function venue complex with 5 function spaces, Remuera - single site, not a chain. Named Venue Manager Hannah Ness confirmed on own site''s About page, email published on own site''s Contact page, MX ok (Outlook/Microsoft 365).'
