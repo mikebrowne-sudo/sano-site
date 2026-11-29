@@ -2,9 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 26 | A: 21 | B: 5
+-- Total: 28 | A: 22 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 8 (31%) | Education: 8 (31%) | Hospitality: 8 (31%) | Clinic/Other: 2 (8%)
+--   Offices: 8 (29%) | Education: 8 (29%) | Hospitality: 8 (29%) | Clinic/Other: 4 (14%)
+-- Batch 12: pushed Clinic/Other specifically (dental/medical, vets, fitness/showrooms) given it was
+--   furthest under target. Added 1 A-grade (Van Roon Martial Arts, Mount Eden - named founder, an
+--   11x World Champion/sport scientist) and 1 B-grade (SO Fitness, CBD Pilates studio - co-founders
+--   named only by first name). Vets and dental/medical sweeps both came back fully dry - most
+--   independent-looking vet/dental practices are consolidator-owned (VetPartners etc) or have no
+--   own-site email. Clinic/Other is now right at its ~15% cap (14%) - good place to stop pushing
+--   this category hard. B-grade is at 6 of 28 (21%), right at the ~20% cap.
 -- Batch 11: added 2 A-grade Hospitality (Schapiro's Sports Bar/Eden Terrace, Bar Magda/K Road area -
 --   both found via press features naming a current owner, then confirming an own-site mailto email).
 --   Business-award-list sourcing for Offices (Deloitte Fast 50, Beacon Awards, Auckland Business
@@ -169,6 +176,11 @@ where not exists (select 1 from public.sales_leads where lower(company) = lower(
   and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@ateacollege.com'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'SO Fitness', 'Clinic/Other', 'https://sofitness.co.nz', NULL, 'Lower Lobby, 2 Princes Street, Auckland CBD', NULL, NULL, 'admin@sofitness.co.nz', NULL, 'sunday-burst-2026-11-29', 'B', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent Pilates studio, single CBD site. Co-founders named only as first names on own site (no confirmed full surname+role combo) - capped at B. Email confirmed via mailto: link in raw HTML of own site, MX ok (Google/Zoho).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('SO Fitness'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@sofitness.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Growing Younger / BodyFit Physiotherapy', 'Clinic/Other', 'https://growingyounger.co.nz', 'approx 5-10', '6/194 Moore Street, Howick, Auckland', 'Alex Blazhevskyiy', 'Co-Founder & Physiotherapist', 'alex@bodyfitphysio.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Standout: boutique over-40s fitness/physio studio, winner of the Innovation Award at the NZ Fitness Awards (Nov 2020, per East Auckland Times coverage). Own single-site premises, Howick. Co-founder Alex Blazhevskyiy (physiotherapist) named on own site''s About page; personal email published on own site''s Contact page, MX ok (Google Workspace). Not a chain.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Growing Younger / BodyFit Physiotherapy'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('alex@bodyfitphysio.co.nz'));
@@ -232,3 +244,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Bar Magda', 'Hospitality', 'https://barmagda.co.nz', NULL, '25b Cross Street, Auckland Central', 'Carlo Buenaventura', 'Co-Owner', 'hi@barmagda.co.nz', '+64 21 127 9377', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Filipino-flavours bar/restaurant, single K Road-area site. Co-owner chef Carlo Buenaventura named (alongside co-owners Matt Venables and Craig Thompson) via a Spinoff feature. Email confirmed via mailto: link in raw HTML of own site, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Bar Magda'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hi@barmagda.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Van Roon Martial Arts', 'Clinic/Other', 'https://vanroonmartialarts.com', NULL, '44 Mount Eden Road, Mount Eden, Auckland', 'Carl van Roon', 'Founder & Head Coach', 'members@vanroonmartialarts.com', '+64 20 4078 4773', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Clinic/Other. Independent martial arts academy, single Mount Eden site, not a chain. Founder Carl van Roon (11x World Champion, sport scientist) named on own site''s About page. Email confirmed via mailto: link in raw HTML of own site, MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Van Roon Martial Arts'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('members@vanroonmartialarts.com'));
