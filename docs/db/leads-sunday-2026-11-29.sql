@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 39 | A: 32 | B: 7
+-- Total: 43 | A: 36 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 13 (33%) | Education: 9 (23%) | Hospitality: 11 (28%) | Clinic/Other: 6 (15%)
+--   Offices: 16 (37%) | Education: 10 (23%) | Hospitality: 11 (26%) | Clinic/Other: 6 (14%)
+-- Batch 21 (parallel research fan-out, 9:05pm resume): pushed Offices (under target) and Education via
+--   two parallel fresh-suburb sweeps. Added 3 A-grade Offices (VGA Chartered Accountants/Mt Eden, named
+--   Founder/Director Virginia Gomes; KRISP Design/Kingsland, named Director/Founder Paul Jeffcoat;
+--   Hustle & Bustle/Auckland CBD, independent creative/PR consultancy, named GM Freya Munro-Goodey -
+--   has a 2nd office in Queenstown, still under the 3-site chain threshold) and 1 A-grade Education
+--   (Three Kings Early Learning Centre, named Centre Manager Tracy Jensen, verified distinct from the
+--   nearby Kindercare/Brilliant Minds in the same suburb). Education sweep mostly hit chains
+--   (Eliette's Music Academy, Aspiring Language Institute, NumberWorks'nWords, Kip McGrath) or no-email
+--   dead ends (The Point ECE, Brilliant Minds, NZ Training Assessments PTE) - logged as thinning.
+--   Offices sweep in Mt Eden/Kingsland/CBD worked well; some candidates (Spacelink Surveyors, Charlton
+--   Property Management, Think IT) dropped on no named contact or unreachable site.
 -- Batch 20: the "new 2025/2026 openings" angle tried for Offices/Education came back dry (new firm
 --   launches get press coverage before they have a working website with a published email) - this
 --   angle only really works for Hospitality. Added 1 A-grade Clinic/Other (Simon James Design, Eden
@@ -212,6 +223,26 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'James Donovan Lawyers', 'Offices', 'https://jamesdonovan.co.nz', 'approx 6-10', '22 Picton St, Howick, Auckland 2014', 'Lizelle Smit', 'Office Manager', 'lizelle@jamesdonovan.co.nz', '09 534 7169', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Multi-generational Howick law firm trading since 1970, own premises (renovated 2023 per own site). Named Office Manager Lizelle Smit with personal email confirmed on own About/team page, MX ok (Outlook). Single-site practice, not a chain.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('James Donovan Lawyers'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('lizelle@jamesdonovan.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'VGA Chartered Accountants', 'Offices', 'https://vgaca.co.nz', 'approx 5-10', 'The Zone, Unit G12, 23 Edwin Street, Mount Eden, Auckland', 'Virginia Gomes', 'Founder and Director', 'reception@vgaca.co.nz', '09 638 8736', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique chartered accounting practice, single Mt Eden office, founded over 25 years ago. Named Founder/Director Virginia Gomes confirmed on own site (vgaca.co.nz/who-we-are). Email published on own site''s Contact Us page (mailto: link), MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('VGA Chartered Accountants'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@vgaca.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'KRISP Design', 'Offices', 'https://krispdesign.co.nz', 'approx 3-6', 'Unit 8, 2 Kingsland Terrace, Kingsland, Auckland 1021', 'Paul Jeffcoat', 'Director and Founder', 'hello@krispdesign.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Boutique branding/graphic design studio, single Kingsland office, not a chain. Named Director and Founder Paul Jeffcoat confirmed on own site''s About page. Email published on same page footer, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('KRISP Design'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@krispdesign.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hustle & Bustle', 'Offices', 'https://hustleandbustle.co.nz', 'approx 10-15', '1 Albert Street, Auckland CBD, Auckland 1010', 'Freya Munro-Goodey', 'General Manager', 'hello@hustleandbustle.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent creative/PR consultancy, Auckland CBD office (plus a second office in Queenstown - under the 3-site chain threshold, not a franchise/holding-company chain). Named General Manager Freya Munro-Goodey confirmed on own site''s team grid (hustleandbustle.co.nz/about). Email published on same page footer, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hustle & Bustle'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@hustleandbustle.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Three Kings Early Learning Centre', 'Education', 'https://threekingselc.co.nz', NULL, '926 Mount Eden Road, Three Kings, Auckland 1024', 'Tracy Jensen', 'Centre Manager', 'admin@threekingselc.co.nz', '09 948 2162', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent, privately-owned single-site ECE centre in Three Kings - confirmed distinct from the nearby Kindercare and Brilliant Minds centres in the same suburb, not a chain. Named Centre Manager Tracy Jensen confirmed on own site''s Team page (threekingselc.co.nz/team). Email and address confirmed on own site''s Contact Us page, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Three Kings Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@threekingselc.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
