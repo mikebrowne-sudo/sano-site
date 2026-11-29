@@ -2,9 +2,22 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 60 | A: 49 | B: 11
+-- Total: 63 | A: 52 | B: 11
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 25 (42%) | Education: 15 (25%) | Hospitality: 11 (18%) | Clinic/Other: 9 (15%)
+--   Offices: 26 (41%) | Education: 16 (25%) | Hospitality: 12 (19%) | Clinic/Other: 9 (14%)
+-- Batch 27 (parallel research fan-out): 3 sweeps (Hospitality standout-only, Offices fresh niches,
+--   Education trade-PTE register). Added 1 standout A-grade Hospitality: Return (Ponsonby) - brand-new
+--   (2026) restaurant from Michelin-recognised chef Matt Lambert and wife/co-owner Barbara Lambert
+--   (ex-The Musket Room, New York), named Cuisine's New Restaurant of the Year 2026, personal own-site
+--   emails for both owners. Added 1 A-grade Offices: One Plus One Communications (Auckland CBD) -
+--   independent PR/communications firm, named Founder and Managing Director Kelly Bennett, personal
+--   email on own site (also has Wellington/Sydney/Brisbane offices, all outside Auckland, still under
+--   the 3-Auckland-site threshold). Added 1 A-grade Education: CC Training Academy Limited (Henderson/
+--   Grafton) - independent NZQA-registered workplace trades/health-and-safety PTE, named Chief
+--   Executive Teena Hireme via own site's team page. Dropped several promising-looking candidates on
+--   verification failures (Hotel DeBrett - ownership now ambiguous after a 2022 sale; NZ Welding School
+--   - multi-region spread, unclear chain status; Hoffmann Law - 3 conflicting addresses across
+--   sources). Mix remains very close to ideal across all categories; B-grade at 11 of 63 (17%).
 -- Batch 26 (parallel research fan-out): 3 sweeps via official registers/fresh niches. Added 1 A-grade
 --   Clinic/Other (Bay Skin Studio, Mairangi Bay - independent owner-operated skin/appearance-medicine
 --   clinic, named Owner Shantel Taylor, RN; also a small 2nd clinic in Waipu, Northland - outside
@@ -395,6 +408,21 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Titirangi Rudolf Steiner School', 'Education', 'https://titirangi.steiner.school.nz', NULL, '5 Helios Place, Titirangi, Auckland', 'Melanie Ryder', 'Operations Manager', 'admin@titirangi.steiner.school.nz', '+64 9 817 4386', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. New Zealand''s only independent Steiner/Waldorf school, playgroup through high school, single Titirangi campus - distinct from the state-integrated Michael Park School (Ellerslie), not a chain. Named Operations Manager Melanie Ryder confirmed on own site''s Our Team page. Email confirmed on own site''s Contact Us page, MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Titirangi Rudolf Steiner School'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@titirangi.steiner.school.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Return', 'Hospitality', 'https://returnrestaurant.com', NULL, '165 Ponsonby Road, Ponsonby, Auckland', 'Matt Lambert', 'Chef and Co-Owner', 'matt@return.nz', '09 883 7165', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Hospitality. Standout: brand-new (2026) restaurant from chef Matt Lambert and wife/co-owner Barbara Lambert (ex-The Musket Room, New York), named Cuisine''s New Restaurant of the Year 2026, single Ponsonby site. Named Chef/Co-Owner Matt Lambert confirmed on own site and via NZ Herald/Spinoff/Cuisine press coverage. Personal email confirmed on own site''s contact list, MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Return'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('matt@return.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'One Plus One Communications', 'Offices', 'https://www.oneplusone.co.nz', 'approx 20+', 'Suite 4, Level 5/10 Madden Street, Auckland Central 1010', 'Kelly Bennett', 'Founder and Managing Director', 'kelly.bennett@oneplusone.co.nz', NULL, 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Offices. Independent PR/communications firm, single Auckland office (also Wellington/Sydney/Brisbane offices, all outside Auckland - still under the 3-Auckland-site chain threshold). Named Founder and Managing Director Kelly Bennett confirmed on own site with personal email. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('One Plus One Communications'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kelly.bennett@oneplusone.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CC Training Academy Limited', 'Education', 'https://ccta.co.nz', NULL, '83 Henderson Valley Road, Henderson, Auckland 0612', 'Teena Hireme', 'Chief Executive', 'info@ccta.co.nz', '0800 800 273', 'sunday-burst-2026-11-29', 'A', 'new', '[Sunday burst 2026-11-29] Category: Education. Independent NZQA-registered private training establishment for workplace trades/health-and-safety training (working-at-heights, confined space, asbestos), Henderson training centre plus a Grafton head office (both Auckland, under the 3-site chain threshold), not a chain brand. Named Chief Executive Teena Hireme confirmed on own site''s Team page. Email confirmed on own site''s Contact Us page, MX ok (Outlook/Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CC Training Academy Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@ccta.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
