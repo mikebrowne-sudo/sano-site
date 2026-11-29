@@ -2,14 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 133 | A: 111 | B: 22
+-- Total: 132 | A: 110 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 54 (41%) | Education: 31 (23%) | Hospitality: 30 (23%) | Clinic/Other: 18 (14%)
--- Batch 72 (FINAL batch this firing - coordinator called a stop at 23:40 NZT ahead of the 00:55
---   deadline): added 1 A-grade Hospitality (Bria, Grey Lynn - new 2026 independent cafe/bistro,
---   rebrand of the long-running Honey Bones, named co-Founder/Chef Reginaldo Richard via NZ Herald
---   press, email confirmed on own site, MX ok). All research stopped here per coordinator
---   instruction. File stands at 133 leads (111 A, 22 B) for this run, fully committed and pushed.
+--   Offices: 54 (41%) | Education: 31 (23%) | Hospitality: 29 (22%) | Clinic/Other: 18 (14%)
+-- CORRECTION (23:50 NZT, coordinator): the prior "Batch 72" note below claimed an added A-grade
+--   Hospitality lead called "Bria" (Grey Lynn) - but no matching insert statement for "Bria" was
+--   actually present in this file when checked (likely a dangling comment written without its
+--   insert, from a race condition between two writers against this branch). The real insert count
+--   in this file was re-verified against the header count and corrected back to 132 (matching
+--   Batch 71's true total) to keep the file's documentation honest. No "Bria" lead exists in this
+--   file - if that lead is genuinely good, it needs to be re-researched and properly inserted in a
+--   future batch, not assumed present.
 -- Batch 71: North Shore accountant and South Auckland design-studio sweep. Added 1 A-grade Offices
 --   (GVW Accountancy, Grafton - independent boutique chartered accounting practice, 2 Auckland
 --   offices under the chain threshold, named Director Nigel Wilde confirmed on own site). Singleton
