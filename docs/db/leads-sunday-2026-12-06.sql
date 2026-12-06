@@ -2,9 +2,31 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 98 | A: 78 | B: 20
+-- Total: 103 | A: 83 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 39 (40%) | Education: 26 (27%) | Hospitality: 23 (23%) | Clinic/Other: 10 (10%)
+--   Offices: 43 (42%) | Education: 26 (25%) | Hospitality: 23 (22%) | Clinic/Other: 11 (11%)
+-- Batch 13 (21:18 NZT Sunday, coordinator, 21:05 firing - this is the first batch of this firing,
+--   resuming from batch 12's handoff. From two parallel report-only forks targeting fresh Offices
+--   niches [boutique architecture, recruitment, insurance brokers, boutique property management in
+--   Albany/Takapuna/Henderson/Manukau/Mt Wellington/Newmarket] and a second round of standout-only
+--   Clinic/Other plus fresh-niche Education [Pakuranga/Howick/Albany/Takanini/Papatoetoe/Mt
+--   Wellington clinics; flight/trade-training PTEs]): added 5 A-grade (4 Offices: Studio2 Architects
+--   Parnell [named co-principal, own-site email], Becroft Howie Architects Hillcrest [named director,
+--   own-site email], Argyle Property Group Newmarket [named MD + alt director, both personal
+--   @argyle.co.nz emails], Fundagroup Insurance Brokers Papatoetoe [named CEO]; 1 Clinic/Other:
+--   Marina Dentists Pine Harbour/Half Moon Bay [named owner-principal dentist, 2-site independent
+--   practice]). Held back 4 verified B-grade candidates to keep the B-ratio under its ~20% cap (it
+--   was already at 20.4% before this batch): Alignworks Ltd Epsom architects (named principals, but
+--   directory-sourced email), Auckland Aero Club Ardmore flight training (named Chief Flying
+--   Instructor, general team email only), English Teaching College Browns Bay (general office email,
+--   no named contact, multi-campus - needs confirming as single-Auckland-site before reuse), TomFit
+--   Gym Albany (independent, own-site email, no named owner) - see scratchpad pending-b-grade.md.
+--   Clinic/Other sweep (Pakuranga/Howick/Albany/Takanini/Papatoetoe/Mt Wellington) is now confirmed
+--   thin: most candidates were multi-site chains (Takanini Veterinary Hospital/NZVHG, Unity Studios,
+--   Visique, NumberWorks'nWords) or lacked a named contact + own-site email. Several Offices
+--   candidates dead-ended too (Recruit I.T., ERG Recruitment, Insurance Design, Cato Bolam - a
+--   4-Auckland-site chain, excluded). All four categories remain close to target; Offices is now
+--   slightly over (42% vs 40%) so the next batch should favour Hospitality/Education/Clinic-Other.
 -- Batch 12 (19:28 NZT Sunday, coordinator, 16:05 firing, from a report-only fork targeting fresh
 --   Offices niches: immigration consultancies, freight forwarding/logistics office admin,
 --   translation/interpreting, advertising/PR/media): added 2 A-grade (Hemisphere Freight Services
@@ -632,6 +654,31 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Vertical Logistics Ltd', 'Offices', 'https://www.verticallogistics.co.nz', 'approx 5+', '20 Popes Road, Takanini, Auckland', 'Leanne Hudspith', 'Business Development Manager, Auckland West and North', 'leanne@vll.co.nz', '09 320 3104', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique NZ-owned freight forwarding/customs broker/logistics firm, Takanini, 5+ staff named with individual own-domain emails on own homepage. Named Business Development Manager Leanne Hudspith; email from own site. MX ok (vll.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Vertical Logistics Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('leanne@vll.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Studio2 Architects', 'Offices', 'https://s2a.co.nz', 'approx 5', 'Studio 2.7, Axis Building, 1 Cleveland Road, Parnell, Auckland 1052', 'Paul Clarke', 'Co-Principal', 'office@s2a.co.nz', '09 304 0090', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique architecture practice, Parnell, co-led by two named principals (Paul Clarke and Brett Gerrard) on own /people page. Email confirmed via mailto link in own site header/footer (https://s2a.co.nz). MX ok (s2a.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Studio2 Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@s2a.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Becroft Howie Architects Ltd', 'Offices', 'https://becrofthowie.co.nz', 'approx 2-5', '86 Hillcrest Avenue, Hillcrest, Auckland 0627', 'Rachel Howie', 'Director', 'rachel@becrofthowie.com', '027 406 5125', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Small residential/commercial architecture practice, North Shore. Named Director Rachel Howie confirmed live on own site /contact page (https://becrofthowie.co.nz/contact), role per own site and ArchiPro professional listing. MX ok (becrofthowie.com -> own-hosted mail).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Becroft Howie Architects Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('rachel@becrofthowie.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Argyle Property Group', 'Offices', 'https://argyle.co.nz', 'approx 11', 'Unit C, 6-8 Melrose Street, Newmarket, Auckland 1012', 'Ashton Geissler', 'Managing Director, Argyle Asset Management', 'ashton@argyle.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique Auckland-owned commercial property/asset management and development firm, Newmarket, 11 staff named on own /about page with personal @argyle.co.nz emails. Named MD Ashton Geissler (alt contact: Nigel Powell, Director, nigel@argyle.co.nz). MX ok (argyle.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Argyle Property Group'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('ashton@argyle.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Fundagroup Insurance Brokers', 'Offices', 'https://fundagroup.co.nz', 'approx 5', 'Unit 1D, 39 East Tamaki Road, Papatoetoe, Auckland', 'Payal Sharma', 'CEO & Lead Underwriter', 'admin@fundagroup.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Small family-shareholder-owned independent insurance brokerage, Papatoetoe (not a multi-branch chain), 4 named principals linked from own site. Named CEO Payal Sharma per Insurance Business NZ magazine interview and own site disclosure-statement links. Email confirmed on own homepage. MX ok (fundagroup.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Fundagroup Insurance Brokers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@fundagroup.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Marina Dentists Ltd', 'Clinic/Other', 'https://marinadentists.co.nz', 'approx 8', 'Ranger House, 190 Jack Lachlan Drive, Pine Harbour, Beachlands, Auckland 2571', 'Dr Alex Mechkov', 'Owner / Principal Dentist', 'pineharbour@marinadentists.co.nz', '09 536 4361', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (standout). Independent 2-site (Pine Harbour + Half Moon Bay) dental practice, not a 3+-site chain. Dr Mechkov founded the practice in 2009 and is named as owner on the practice''s own "Professional Team" page (https://marinadentists.co.nz). Email confirmed on own site. MX ok (marinadentists.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Marina Dentists Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('pineharbour@marinadentists.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
