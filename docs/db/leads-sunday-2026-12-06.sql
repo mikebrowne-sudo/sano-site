@@ -2,9 +2,21 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 121 | A: 99 | B: 22
+-- Total: 123 | A: 101 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 51 (42%) | Education: 29 (24%) | Hospitality: 28 (23%) | Clinic/Other: 13 (11%)
+--   Offices: 51 (41%) | Education: 29 (24%) | Hospitality: 28 (23%) | Clinic/Other: 15 (12%)
+-- Batch 29 (23:35 NZT Sunday, coordinator, 23:05 firing, from a synchronous fork directive: revisit
+--   Forge Creative and Authentic Digital via direct site fetch, and try furniture/kitchen/bathroom
+--   showrooms): Forge Creative (forge.co.nz) and Authentic Digital (authenticdigital.nz) both
+--   confirmed dead on direct inspection - neither names a founder/director anywhere on its own site
+--   (Authentic Digital has a published email, info@authenticdigital.nz, but no name attached, so it
+--   would only reach B, not worth pursuing with Offices already over target). Found 2 new A-grade
+--   showroom leads instead: Kitchen Mania (Mt Wellington kitchen showroom/factory/HQ, 2-site with
+--   an Avondale showroom, named MD Carl Arnold + GM Greg Arnold with personal own-domain emails) and
+--   Cavit+Co (Parnell furniture/home-furnishings showroom, named Founder Debbie Cavit, founded 1991).
+--   Both verified for dedup (clean) and MX (both pass). Clinic/Other now at 12%, still comfortably
+--   under its 15% cap - showrooms proved a productive fresh angle for this category. A parallel
+--   async fork is still checking boutique gyms/martial arts academies.
 -- Batch 28 (23:50 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [standout-only dental in Pukekohe/Papakura/Titirangi/Birkenhead/Ellerslie/Mt Wellington/
 --   Henderson/Glen Eden; Education via a fresh angle - independent/private school Business/
@@ -988,6 +1000,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Carmel College', 'Education', 'https://carmel.school.nz', NULL, 'Milford, Auckland', 'Claudia Officer', 'Business Manager', 'cofficer@carmel.school.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Catholic girls'' secondary school, Milford - single site, proprietor (Catholic Diocese) owns/maintains the building and procures its own cleaning contract independently of the Ministry of Education, same as a private school. Note: state-integrated (receives government operational funding), not a fully private school - flagging for reviewer judgment, but it is not one of the brief''s excluded big-FM-tender institutions (not a university/DHB/council). Named Business Manager Claudia Officer with personal email confirmed on own Contact page. MX ok (pphosted.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Carmel College'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('cofficer@carmel.school.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kitchen Mania', 'Clinic/Other', 'https://kitchenmania.co.nz', NULL, '525 Mount Wellington Highway, Mount Wellington, Auckland (also an Avondale showroom - both Auckland, within the 1-2 site allowance)', 'Carl Arnold, Greg Arnold', 'Managing Director; General Manager', 'carl@kitchenmania.co.nz', '09 588 4045', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (showroom). Kitchen design/manufacturing showroom which doubles as the company''s factory and head office, Mt Wellington. Named Managing Director Carl Arnold ("director Carl Arnold saw an opportunity" founding the business in 2009) and GM Greg Arnold on own About Us page, each with a personal own-domain email (Cloudflare-obfuscated, decoded). MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kitchen Mania'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('carl@kitchenmania.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cavit+Co', 'Clinic/Other', 'https://cavitco.com', NULL, '463 Parnell Road, Parnell, Auckland 1052', 'Debbie Cavit', 'Founder', 'hello@cavitco.com', '09 358 3771', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (showroom). Boutique home-furnishings importer/showroom, Parnell, single site, founded 1991. Named Founder Debbie Cavit confirmed on own site. Email published in own site''s contact panel. MX ok (cavitco-com.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cavit+Co'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@cavitco.com'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
