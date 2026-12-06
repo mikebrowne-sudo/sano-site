@@ -2,9 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 118 | A: 96 | B: 22
+-- Total: 119 | A: 97 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 51 (43%) | Education: 28 (24%) | Hospitality: 28 (24%) | Clinic/Other: 11 (9%)
+--   Offices: 51 (43%) | Education: 28 (24%) | Hospitality: 28 (24%) | Clinic/Other: 12 (10%)
+-- Batch 27 (23:45 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [standout-only Clinic/Other in fresh suburbs Papakura/Pukekohe/Te Atatu/Titirangi/Birkenhead/
+--   Henderson/Glen Eden/Blockhouse Bay; Offices via insurance/accountants in East Auckland Botany/
+--   Howick/Pakuranga/Mt Wellington/Ellerslie + boutique recruitment CBD]): the Clinic/Other fork
+--   found 1 genuine standout A-grade (Cassidy Eyecare, independent optometrist, Te Atatu Peninsula +
+--   New Lynn, named Owners Troy and Stephanie Cassidy, own site explicitly states "not part of a
+--   corporate chain") after confirming Pukekohe GP clinics (named Practice Manager only via third-
+--   party directory, own site unreachable) as unusable. The Offices fork found 0 qualifying leads -
+--   East Auckland insurance/accountants are dominated by multi-branch groups or thin/no-website
+--   candidates (JDW Chartered Accountants, Carter & Associates); Altitude Recruitment (CBD) checked
+--   out on paper (named founder/MD + own-site email) but was correctly disqualified as a 1-2 person
+--   micro operation, under the 5-100 staff threshold. Verified Cassidy Eyecare for dedup (clean) and
+--   MX (pass) before insertion. Clinic/Other now at 10%, comfortably under its 15% cap with one more
+--   genuine standout added. East Auckland insurance/accountants and CBD recruitment are not
+--   confirmed fully dry (just didn't yield in the time spent) - a register-based check (NZ Law
+--   Society, Companies Office) rather than general web search might do better if revisited.
 -- Batch 26 (23:40 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   trying genuinely fresh angles [private membership clubs with a clubhouse - golf/yacht/bowling;
 --   boutique architecture in Parnell/Newmarket/Kingsland/Three Kings + QS/PM consultancies + print/
@@ -940,6 +956,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Crosson Architects', 'Offices', 'https://crosson.co.nz', NULL, 'Level 1, 223 Ponsonby Road, Ponsonby, Auckland 1011', 'Jerome Buckwell, Ken Crosson', 'Principal | Architect; Creative Director', 'studio@crosson.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Architecture practice, single Ponsonby office, not a chain. Named Principal Jerome Buckwell and Creative Director Ken Crosson confirmed on own About page (crosson.co.nz/about). Email published on own Contact page (Cloudflare-obfuscated but decodes to a real own-domain address, same pattern used elsewhere tonight e.g. BC Group). MX ok (crosson-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Crosson Architects'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('studio@crosson.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cassidy Eyecare', 'Clinic/Other', 'https://cassidyeyecare.co.nz', NULL, '84 Gunner Drive, Te Atatu Peninsula, Auckland (also New Lynn - both Auckland, within the 1-2 site allowance)', 'Troy and Stephanie Cassidy', 'Owners', 'info@cassidyeyecare.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (optometrist). Standout per the brief''s bar - named owners Troy and Stephanie Cassidy confirmed on own About Us page, which explicitly states "We are not part of a corporate chain." Email confirmed via mailto link on own Contact page. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cassidy Eyecare'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@cassidyeyecare.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
