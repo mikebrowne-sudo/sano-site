@@ -2,9 +2,23 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 127 | A: 105 | B: 22
+-- Total: 128 | A: 106 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 53 (42%) | Education: 29 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+--   Offices: 54 (42%) | Education: 29 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+-- Batch 34 (00:00 NZT Monday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [West/South Auckland recruitment in Henderson/New Lynn/Manukau/Papatoetoe with direct site
+--   checks; boutique engineering in Albany/Browns Bay/Milford/Three Kings/Kingsland/Ponsonby/Mt
+--   Eden]): the recruitment fork found 0 usable leads - no agency with a genuine Henderson/New
+--   Lynn/Manukau/Papatoetoe address surfaced a named owner+own-site-email combo; the market appears
+--   genuinely concentrated in CBD/Takapuna/Albany or dominated by national brands (Hays, Robert
+--   Half, Robert Walters, Beyond Recruitment) rather than this being a tooling gap. The engineering
+--   fork found 1 A-grade (TD Structures, Eden Terrace, named Directors Guy Wood and Damian Linehan)
+--   after confirming Markplan Consulting (named directors, but already a duplicate in an earlier
+--   seed file) and AMX Structures (no contact detail) as unusable, and finding no engineering firm
+--   at all in Albany/Browns Bay/Kingsland/Ponsonby. Verified TD Structures for dedup (clean) and MX
+--   (pass) before insertion. Tonight's easy ground is now very thin across nearly every niche tried;
+--   remaining runtime should be reserved mostly for final verification and wrap-up as the 00:55
+--   deadline approaches.
 -- Batch 33 (23:55 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [CBD/Newmarket/Parnell/Mt Eden/North Shore freight forwarding & customs brokers (outside the
 --   industrial suburbs already mined); boutique recruitment in West/South Auckland + independent
@@ -1093,6 +1107,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select '84 Recruitment', 'Offices', 'https://84recruitment.co.nz', NULL, 'Level 1, B:HIVE building, Smales Farm, 74 Taharoto Road, Takapuna, Auckland', 'Mark Fisher', 'Founder & Managing Director', 'info@84recruitment.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Permanent/temp recruitment agency, Takapuna, genuinely independent (separate from Consult Recruitment, already confirmed a chain in the same suburb). Named Founder & Managing Director Mark Fisher confirmed on own site. General own-domain email published on own site. MX ok (84recruitment-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('84 Recruitment'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@84recruitment.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'TD Structures', 'Offices', 'https://tdstructures.co.nz', NULL, '8b Charlotte Street, Eden Terrace, Auckland 1021', 'Guy Wood, Damian Linehan', 'Directors', 'engineer@tdstructures.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Structural engineering consultancy, single Eden Terrace office. Named Directors Guy Wood and Damian Linehan confirmed on own About page (took over from founders Steve Thorne and Steve Dwyer in 2017/18). General own-domain email published on own Contact page - same pattern used elsewhere tonight. MX ok (tdstructures-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('TD Structures'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('engineer@tdstructures.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
