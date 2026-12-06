@@ -2,9 +2,29 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 60 | A: 48 | B: 12
+-- Total: 68 | A: 55 | B: 13
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 26 (43%) | Education: 13 (22%) | Hospitality: 12 (20%) | Clinic/Other: 9 (15%)
+--   Offices: 30 (44%) | Education: 17 (25%) | Hospitality: 12 (18%) | Clinic/Other: 9 (13%)
+-- Batch 7 (18:12 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
+--   targeting Education [Remuera/Parnell/Kohimarama/St Heliers/Orakei/Meadowbank/Glen Innes
+--   independent ECE/small schools/tutoring] and Offices [Rosebank Rd/Wairau Valley/Mt
+--   Wellington/Southdown/Wiri/Otahuhu/Mangere light-industrial precincts]): added 7 A-grade (3
+--   Education: Orakei Montessori Pre-School, Thinking2morrow Remuera tutoring, Kohi Learning
+--   Centre Kohimarama [trust-operated but a standard fee-charging commercial ECE]; 4 Offices: Birch
+--   Surveyors Penrose, Gaia Engineers Mt Wellington geotechnical, Apex Water Mt Wellington water
+--   treatment engineering, Carter & Associates Ellerslie chartered accountants) and 1 B-grade
+--   (Bumblebees Childcare Centre Glen Innes - own-site email, no named contact). Held back 2 more
+--   verified B-grade candidates to keep the ratio under the 20% cap (Remuera Montessori Ltd -
+--   directory-sourced email rather than own-site; Tse Architects Ellerslie - own-site email, no
+--   named contact - see scratchpad pending-b-grade.md). Education now sits EXACTLY at its 25%
+--   target for the first time tonight. Offices is now 44% (notably over its 40% target) and
+--   Clinic/Other is comfortably under its 15% cap at 13% - recommend future batches ease off
+--   Offices and prioritise Hospitality/Clinic-Other (or keep pushing Education, which still has the
+--   most verified-candidate momentum) rather than more Offices research. Confirmed Rosebank
+--   Rd/Wairau Valley/Southdown/Wiri/Otahuhu/Mangere are overwhelmingly light-industrial/
+--   manufacturing precincts with very few standalone professional-office tenants meeting the
+--   5-staff-plus-named-contact bar - most "Engineers - Consulting" directory hits there turned out
+--   to be firms merely listing those suburbs as service areas, physically based elsewhere.
 -- Batch 6 (17:55 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
 --   targeting Offices [Epsom/Mt Eden/Milford further coverage, after North Shore coastal suburbs
 --   Half Moon Bay/Bucklands Beach/Murrays Bay/Mairangi Bay/Castor Bay/Beach Haven/Greenhithe proved
@@ -372,6 +392,42 @@ select 'Morrison Architects', 'Offices', 'https://www.morrisonarchitects.co.nz',
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Morrison Architects'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('roger@morrisonarchitects.co.nz'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Orakei Montessori Pre-School', 'Education', 'https://www.omp.school.nz', 'approx 5', '16 Sudeley Street, Orakei, Auckland 1071', 'Azaria Muldoon', 'Owner / Fantail Team Leader', 'admin@omp.school.nz', '(09) 529-2518', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Montessori preschool, Orakei, single site, licensed for 40 children. Named Owner Azaria Muldoon on own site; email from own homepage. MX ok (omp.school.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Orakei Montessori Pre-School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@omp.school.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Thinking2morrow', 'Education', 'https://www.thinking2morrow.co.nz', NULL, '305a Remuera Road, Remuera, Auckland 1541', 'Sarah-Louise Hayton', 'Founder and Principal', 'contact@thinking2morrow.co.nz', '09-520 0220', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Independent tutoring centre (primary/intermediate maths, English, literacy), Remuera (plus a Botany site - 2 Auckland sites, under the 3-site chain threshold). Named Founder and Principal Sarah-Louise Hayton, email from own site. MX ok (thinking2morrow.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Thinking2morrow'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@thinking2morrow.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kohi Learning Centre', 'Education', 'https://www.barfootstadium.co.nz/kohi-learning-centre.html', 'approx 9', '203-237 Kohimarama Road, Kohimarama, Auckland 1071', 'Shona McHugh', 'Manager', 'preschool@eastcitytrust.org.nz', '(09) 521-0009', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Early childhood centre attached to Barfoot & Thompson Stadium, operated by East City Community Trust as a standard fee-charging commercial childcare service (not a church/parent-committee operation), single site, 9 staff, licensed for 38 children. Named Manager Shona McHugh, email from the centre''s own-domain Parent Handbook document. MX ok (eastcitytrust.org.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kohi Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('preschool@eastcitytrust.org.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Birch Surveyors Ltd', 'Offices', 'https://birch.nz', NULL, 'Level 1/710 Great South Road, Penrose, Auckland 1061', 'Mark Hatten', 'General Manager & Auckland Branch Manager', 'auckland@birch.nz', '09 571 2004', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Land surveying/property development consultancy, Penrose branch of a multi-region firm (Pukekohe HQ, Tairua, Hamilton, Tauranga). Named GM & Auckland Branch Manager Mark Hatten on own Senior Team page; Auckland-specific email from own Contact Us page. MX ok (birch.nz -> mail.birch.nz).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Birch Surveyors Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('auckland@birch.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Gaia Engineers Ltd', 'Offices', 'https://gaia-engineers.co.nz', NULL, 'Level 1, 5 Carmont Place, Mount Wellington, Auckland 1060', 'Dr Ka-Ching Cheung', 'Director', 'kaching.cheung@gaia-engineers.co.nz', '+64 9 276 5673', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Geotechnical engineering consultancy, Mt Wellington - 3 named Directors, major Waka Kotahi/KiwiRail infrastructure project credentials (SH1 Northern Corridor, Transmission Gully, Waikato Expressway). Named Director Dr Ka-Ching Cheung, personal email published on own Contact page. MX ok (gaia-engineers.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Gaia Engineers Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kaching.cheung@gaia-engineers.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Apex Water Ltd', 'Offices', 'http://www.apexwater.co.nz', NULL, 'Unit B1/570 Mt Wellington Highway, Mount Wellington, Auckland 1062', 'Andrew Paton', 'General Manager', 'sales@apexwater.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Water & wastewater treatment design/build/operate engineering, Mt Wellington branch of a 6-branch NZ firm. Named General Manager Andrew Paton on own Meet the Team page (company-wide role, not confirmed Auckland-specific) and Auckland-specific email on own Contact page. MX ok (apexwater.co.nz -> vetta.net mail).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Apex Water Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@apexwater.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Carter & Associates Chartered Accountants Ltd', 'Offices', 'http://www.carterassociates.co.nz', 'approx 9', '6 Mitchelson Street, Ellerslie, Auckland 1051', 'Aaron Carter', 'Director', 'info@carterassociates.co.nz', '09 579 9157', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Chartered accountancy/business advisory, Ellerslie, ~9 staff per own Team page. Named Director Aaron Carter (Xero Practice Advisory Council member), email from own site. MX ok (carterassociates.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Carter & Associates Chartered Accountants Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@carterassociates.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -433,3 +489,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Edvance Limited', 'Education', 'https://edvance.co.nz', 'approx 13', '29 Great South Road, Epsom, Auckland 1023', 'Alex McKegg', 'Associate Director, Quality Assurance', 'info@edvance.co.nz', '0800 773 368', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Education. NZQA-registered PTE (workplace literacy, numeracy, business/leadership training), Epsom, ~13 staff named across own site team page. Named Associate Director Alex McKegg (also the official NZQA-registered contact), but email is a general address not personally tied to him and his role is QA rather than clearly the top decision-maker, so capped at B. Note: own site shows a "we''ve moved" notice to this Epsom address; the NZQA register still lists the prior Greenlane address - worth a quick confirm before outreach. MX ok (edvance.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Edvance Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@edvance.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Bumblebees Childcare Centre', 'Education', 'https://www.bumblebeeschildcare.co.nz', NULL, '4 Taniwha Street, Glen Innes, Auckland', NULL, NULL, 'info@bumblebeeschildcare.co.nz', '09 972 9406', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Education. Early childhood centre, Glen Innes, licensed capacity ~59-70 children. Email from own site, but no reliably named contact (a parent testimonial mentions only a first name with no title). MX ok (bumblebeeschildcare.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Bumblebees Childcare Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@bumblebeeschildcare.co.nz'));
