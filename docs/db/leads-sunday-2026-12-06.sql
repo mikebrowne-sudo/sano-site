@@ -2,9 +2,28 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 116 | A: 94 | B: 22
+-- Total: 117 | A: 95 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 49 (42%) | Education: 28 (24%) | Hospitality: 28 (24%) | Clinic/Other: 11 (9%)
+--   Offices: 50 (43%) | Education: 28 (24%) | Hospitality: 28 (24%) | Clinic/Other: 11 (9%)
+-- Batch 25 (23:35 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [Offices: boutique accountants in Mt Eden/Kingsland/Ponsonby/Grey Lynn/Three Kings/Avondale,
+--   insurance brokers CBD/Parnell/Newmarket, boutique law North Shore beyond Albany/Takapuna;
+--   Education: fresh niche angles - allied-health/project-management/hospitality-management PTEs,
+--   multi-tutor tutoring centres, single-site trade apprenticeship providers]): Offices fork found 1
+--   A-grade (VGA Chartered Accountants, Mt Eden, named Founder/Director Virginia Gomes) after
+--   confirming Baker Accounting/Cleaver Partners/SBA Ponsonby (no verifiable own-site email),
+--   Prestige Insurance (no official website), BrokerWeb (AUB-Group-owned) and Browns Bay/Glenfield
+--   law (no search results at all, possibly under-indexed rather than confirmed absent) as
+--   dead/unusable. Education fork found 0 usable leads - allied-health/project-management PTEs all
+--   trace back to the already-excluded Aspire2 Group or unreachable/unreliable providers; tutoring
+--   centres are dominated by business-for-sale listings and franchises; trade apprenticeship training
+--   is dominated by national chains (Skills Group, ETCO, Endeavour); swim schools beyond Ross Millar
+--   (Dean Greenwood - confirmed 4-site chain) also dead. Education's easy ground is now effectively
+--   exhausted for tonight. Verified VGA for dedup (clean) and MX (pass) before insertion. Offices is
+--   now meaningfully over target (43% vs 40%) with its own easy ground also thinning - the remaining
+--   runtime should lean toward a genuinely fresh angle (e.g. Browns Bay/Glenfield law via NZ Law
+--   Society register directly rather than web search, or a last Hospitality/Clinic sweep) rather than
+--   more generic suburb-by-suburb sweeps of the same four categories.
 -- Batch 24 (23:30 NZT Sunday, coordinator, 23:05 firing, from three more parallel report-only
 --   forks targeting fresh geography per batch 23's recommendation [Hospitality: breweries/taprooms
 --   with kitchen + North Shore (Albany/Takapuna/Browns Bay/Milford/Northcote/Glenfield) and South
@@ -894,6 +913,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'DK Law (Duncan King Law Limited)', 'Offices', 'https://dklaw.co.nz', 'approx 15', '40 George Street, Kingsland, Auckland 1024', 'Kristine King', 'Director', 'reception@dklaw.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Law firm, single Kingsland office (incorporates several older merged practices under one current office, not active branches). 15-person team on own site. Named Director Kristine King confirmed via NZ Law Society register; own site says she and Campbell McGill lead the firm. Email on own site. MX ok (dklaw-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('DK Law (Duncan King Law Limited)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@dklaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'VGA Chartered Accountants', 'Offices', 'https://vgaca.co.nz', NULL, 'Unit G12, 23 Edwin Street, Mount Eden, Auckland', 'Virginia Gomes', 'Founder & Director', 'reception@vgaca.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique chartered accountancy practice, single-site Mt Eden, no evidence of other locations. Named Founder/Director Virginia Gomes (BBS, DipBS Tax Consultancy, CA, CPP) confirmed on the firm''s own "Who We Are" page - she founded the firm 25+ years ago and leads it. Email on own Contact page. MX ok (vgaca-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('VGA Chartered Accountants'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@vgaca.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
