@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 104 | A: 84 | B: 20
+-- Total: 105 | A: 85 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 43 (41%) | Education: 26 (25%) | Hospitality: 24 (23%) | Clinic/Other: 11 (11%)
+--   Offices: 44 (42%) | Education: 26 (25%) | Hospitality: 24 (23%) | Clinic/Other: 11 (10%)
+-- Batch 15 (21:55 NZT Sunday, coordinator, 21:05 firing, from two parallel report-only forks
+--   targeting standout-only Clinic/Other [Remuera/Epsom/St Heliers/Mission Bay/Glendowie/Ellerslie/
+--   Royal Oak/One Tree Hill/Sandringham/Mt Roskill] and fresh Offices suburbs [boutique accountants/
+--   law/engineering in Albany/Henderson/Manukau/Takapuna/Mt Wellington/Ellerslie/Greenlane/
+--   Remuera]): Clinic/Other sweep found zero standout A-grade (confirmed genuinely thin - mostly
+--   directory-only dental/physio/chiropractic/optometry listings with no official own-site found;
+--   the one B candidate, Neo Design Glenfield showroom, had a template-bug email issue across its
+--   named directors so was not used). Offices fork proposed 3 candidates, but 2 (Sweetman Law
+--   Takapuna, Integrity Law Papatoetoe) turned out to already be inserted in
+--   2026-08-02-sales-leads-seed-8.sql - correctly skipped as duplicates. Added 1 A-grade (The
+--   Engineering Collective, boutique structural engineering consultancy, Ellerslie, named Director
+--   Greg Davies). Clinic/Other remains comfortably under its 15% cap at 10% - per the fork's
+--   recommendation, it's fine to leave this category under-target rather than force weak leads;
+--   next standout-only attempt should try Howick/Pakuranga/Titirangi or a different vertical
+--   (independent car dealerships/showrooms, specialist retail with real back-office staff) rather
+--   than re-mining Remuera/Epsom/St Heliers. Offices is now the only category meaningfully over
+--   target (42% vs 40%) - ease off Offices for the next batch or two.
 -- Batch 14 (21:40 NZT Sunday, coordinator, 21:05 firing, from two parallel report-only forks
 --   targeting fresh Hospitality [Mission Bay/Devonport/Birkenhead/Beachlands/Clevedon/Kumeu/
 --   Viaduct] and fresh Education [PTEs/tutoring centres in Manukau/Henderson/East Tamaki/
@@ -701,6 +718,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Duo Eatery', 'Hospitality', 'https://www.duoeatery.co.nz', NULL, '138 Hinemoa Street, Birkenhead, Auckland 0626', 'Jordan and Sarah Macdonald', 'Owners', 'hello@duoeatery.co.nz', '027 213 8591', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Independent husband-and-wife-owned restaurant/eatery with dinner, catering and private-dining service, Birkenhead (standalone premises, not a chain). Owners named via NZ Herald/Broadsheet press coverage. Email confirmed inside the site''s own schema.org LocalBusiness JSON-LD markup at https://www.duoeatery.co.nz/contact (a prior batch missed this because it only checked rendered text). MX ok (duoeatery.co.nz -> Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Duo Eatery'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@duoeatery.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Engineering Collective', 'Offices', 'https://tec.net.nz', NULL, 'Suite B, Unit F, Building 3, 195 Main Highway, Ellerslie, Auckland 1051', 'Greg Davies', 'Director', 'info@tec.net.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique structural engineering consultancy, Ellerslie, founded 2020. Named Director Greg Davies (also Tina Nelson, Operations Manager) per ArchiPro professional-directory listing. Email confirmed on own site at https://tec.net.nz (general address, decision-maker separately named). MX ok (tec.net.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Engineering Collective'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@tec.net.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
