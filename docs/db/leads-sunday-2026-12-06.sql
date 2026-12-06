@@ -2,9 +2,28 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 84 | A: 67 | B: 17
+-- Total: 95 | A: 76 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 36 (43%) | Education: 20 (24%) | Hospitality: 18 (21%) | Clinic/Other: 10 (12%)
+--   Offices: 36 (38%) | Education: 26 (27%) | Hospitality: 23 (24%) | Clinic/Other: 10 (11%)
+-- Batch 11 (19:22 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
+--   deliberately avoiding Offices again: Education [independent swim schools and gymnastics/martial
+--   arts clubs with their own dedicated premises, not shared public facilities] and Hospitality
+--   [catering companies with real commercial-kitchen premises, plus remaining boutique hotels]):
+--   added 9 A-grade (5 Education: Trent Bray Swim School Mt Eden, Eastern Suburbs Gymnastics Club
+--   Glen Innes, GroundControl BJJ Academy East Tamaki, Tri Star Gymnastics Club Mt Roskill,
+--   Waitakere Gymnastics New Lynn - all own-premises facilities with named GM/chairperson/head
+--   coach, several cross-verified via the official NZ Charities Register; 4 Hospitality: Sherry
+--   Kitchen Northcote catering, Cook and Butler Cuisine Albany catering, The Great Catering Company
+--   Grey Lynn [named owner from press, email from own site], The Boatshed Hotel Waiheke Island) and
+--   2 B-grade (Ross Millar Swim School Mt Eden - own-premises pool, no named contact, email on an
+--   xtra.co.nz address published on own site; The Oyster Inn Waiheke Island - own-site email, no
+--   named contact). Held back 2 more B-grade candidates to keep the ratio at exactly the 20% cap
+--   (Waterhole Swimming Centre Glen Eden, The Great Ponsonby ArtHotel - possible pending ownership
+--   change per an undated "For Sale" article, worth rechecking later - see scratchpad
+--   pending-b-grade.md). This is the FIRST batch tonight where Offices has dropped below its 40%
+--   target (now 38%) after several batches of deliberately steering toward Education/Hospitality -
+--   both are now slightly over target (27% and 24%) so the next batches should rebalance back
+--   toward Offices and/or Clinic/Other (still comfortably under its cap at 11%).
 -- Batch 10 (19:02 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
 --   deliberately steered AWAY from Offices per the batch-9 course correction, targeting Education
 --   [West Auckland/outer ECE: Riverhead/Sandringham/Blockhouse Bay/Te Atatu/Whangaparaoa] and
@@ -541,6 +560,52 @@ select 'New Lynn Memorial RSA', 'Hospitality', 'https://newlynnrsa.org.nz', NULL
 where not exists (select 1 from public.sales_leads where lower(company) = lower('New Lynn Memorial RSA'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@newlynnrsa.org.nz'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Trent Bray Swim School', 'Education', 'https://www.tbss.co.nz', NULL, '2 Sandringham Rd, Mount Eden, Auckland 1024', 'Trent Bray', 'Director', 'info@tbss.co.nz', '09 845 4599', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Independent swim school with its own exclusively-operated indoor pool (not a shared public facility), Mt Eden, family-run and long-established. Named Director Trent Bray (co-directors Medea Bray, Sandra Burrow, Ian Burrow also named) on own About Us page; email from own site. MX ok (tbss.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Trent Bray Swim School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@tbss.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Eastern Suburbs Gymnastics Club', 'Education', 'https://esgc.co.nz', NULL, '89 Apirana Avenue, Glen Innes, Auckland 1072', 'Andrea Penman', 'General Manager', 'office@esgc.co.nz', '09 528 0941', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Gymnastics club with its own dedicated gymnasium, Glen Innes, 25+ years operating, serves ~600 children. Named General Manager Andrea Penman via the official NZ Charities Register; email from own About page. MX ok (esgc.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Eastern Suburbs Gymnastics Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@esgc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'GroundControl (Brazilian Jiu-Jitsu Academy)', 'Education', 'https://groundcontrol.net.nz', NULL, '20 Stonedon Drive, East Tamaki, Auckland', 'Mike Fooks', 'Head Coach', 'info@groundcontrol.net.nz', '0800 255 662', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Brazilian Jiu-Jitsu academy with its own dedicated training centre, East Tamaki, East Auckland''s longest-running BJJ academy (20+ years). Named Head Coach Mike Fooks (3rd-Degree Black Belt) on own About page; email from own site. MX ok (groundcontrol.net.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('GroundControl (Brazilian Jiu-Jitsu Academy)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@groundcontrol.net.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Tri Star Gymnastics Club Incorporated', 'Education', 'https://www.tristar.org.nz', NULL, 'Auckland Regional Gymsports Centre, Keith Hay Park, 55 Arundel Street, Mount Roskill, Auckland', 'Luke Dobney', 'General Manager', 'team@tristar.org.nz', '09 625 4354', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Gymnastics club in a purpose-built regional gymsports centre it fundraised for and predominantly operates (a community-access agreement allows some outside public hire, but Tri Star is the owning/operating club, not a casual booker), Mt Roskill. Named General Manager Luke Dobney via the official NZ Charities Register, confirmed on own site. MX ok (tristar.org.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Tri Star Gymnastics Club Incorporated'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('team@tristar.org.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Waitakere Gymnastics Incorporated', 'Education', 'https://www.waitakeregymnastics.co.nz', NULL, 'Olympic Park, 36-38 Portage Road, New Lynn, Auckland 0600', 'Joan Thomas', 'Chairperson', 'office@waitakeregymnastics.co.nz', '09 827 5394', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Gymnastics club with its own dedicated facility, New Lynn. Named Chairperson Joan Thomas via the official NZ Charities Register, confirmed on own site. MX ok (waitakeregymnastics.co.nz -> Spark Business Mail).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Waitakere Gymnastics Incorporated'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@waitakeregymnastics.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Sherry Kitchen', 'Hospitality', 'https://sherrykitchen.co.nz', NULL, '48 Lake Road, Northcote, Auckland 0627', 'Anita Sherry', 'Owner/Operator', 'info@sherrykitchen.co.nz', '(+64) 21 811 085', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Deli and event catering company, Northcote, grew into a staffed deli premises in 2019 (not home-based). Named Owner/Operator Anita Sherry on own About page; email from own Contact page. MX ok (sherrykitchen.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Sherry Kitchen'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@sherrykitchen.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cook and Butler Cuisine', 'Hospitality', 'https://www.cookandbutler.co.nz', NULL, '2/18 Airborne Road, Albany, Auckland 0632', 'Nick Little', 'Chef & Owner', 'info@cookandbutler.co.nz', '09 278 2112', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Corporate/wedding/private-event catering company, Albany, real commercial premises. Named Chef & Owner Nick Little on own About Us page; email from own site. MX ok (cookandbutler.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cook and Butler Cuisine'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@cookandbutler.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Great Catering Company', 'Hospitality', 'https://www.greatcatering.co.nz', 'approx 18-20 FT + casual wait staff', '14 Putiki Street, Grey Lynn, Auckland 1021', 'Martin Smith', 'Owner/Director', 'sales@greatcatering.co.nz', '+64 9 376 1424', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Corporate and wedding catering company, Grey Lynn, long-established (30 years), 18-20 full-time plus 40-80 casual wait staff per trade press. Named current Owner/Director Martin Smith per a 2025 trade-press profile and his own LinkedIn (acquired the business in 2019, still current), consistent with a client testimonial on the live site; email from the business''s own Contact page. MX ok (greatcatering.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Great Catering Company'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@greatcatering.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Boatshed Hotel', 'Hospitality', 'https://www.boatshed.co.nz', NULL, 'Cnr Tawa & Huia Street, Little Oneroa, Waiheke Island, Auckland 1081', 'Jonathan Scott', 'Owner/Manager', 'jonathan@boatshed.co.nz', '+64 (09) 372 3242', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Boutique hotel, Waiheke Island, 7 suites/bungalows, family-owned ~35 years, single property (not a chain). Named Owner/Manager Jonathan Scott (son of original owner David Scott), personal email embedded in the hotel''s own site JSON-LD structured data. MX ok (boatshed.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Boatshed Hotel'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('jonathan@boatshed.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -627,3 +692,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Auckland RSA', 'Hospitality', 'https://aucklandrsa.org.nz', NULL, 'Eden Park, Entry B, Level 3, 52 Walters Road, Mount Eden, Auckland', 'Graham Gibson and Glennis Mills', 'President and Secretary', 'info@aucklandrsa.org.nz', '09 624 0064', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Licensed members'' club inside the Eden Park stadium precinct, Mt Eden - described in press as "New Zealand''s smallest RSA". Named President Graham Gibson and Secretary Glennis Mills via the official RSA national directory listing for this specific club; the club''s own site returned HTTP 503 at research time so the email could not be freshly re-confirmed live on it, capping this at B. MX ok (aucklandrsa.org.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland RSA'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@aucklandrsa.org.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ross Millar Swim School', 'Education', 'https://rossmillarswim.co.nz', NULL, 'Three Kings Primary School grounds, 944 Mt Eden Road, Auckland', NULL, NULL, 'rossmillarswim@xtra.co.nz', '021 047 7099', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Education. Independent swim school with its own indoor pool (not open to the public for casual swimming), Three Kings, operating since 1990. No named decision-maker on own site. Email (xtra.co.nz address) published on own homepage - note rossmillarswim.co.nz itself has no MX record, but the published email''s actual domain (xtra.co.nz) is MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ross Millar Swim School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('rossmillarswim@xtra.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Oyster Inn', 'Hospitality', 'https://www.theoysterinn.co.nz', NULL, '124 Ocean View Road, Oneroa Village, Oneroa, Waiheke Island 1081', NULL, NULL, 'info@theoysterinn.co.nz', '+64 9 372 2222', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Boutique hotel, Waiheke Island, small (3 rooms per third-party source), single property. No named owner/manager found on own site. Email from own Contact page. MX ok (theoysterinn.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Oyster Inn'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@theoysterinn.co.nz'));
