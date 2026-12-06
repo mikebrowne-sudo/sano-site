@@ -2,9 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 95 | A: 76 | B: 19
+-- Total: 98 | A: 78 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 36 (38%) | Education: 26 (27%) | Hospitality: 23 (24%) | Clinic/Other: 10 (11%)
+--   Offices: 39 (40%) | Education: 26 (27%) | Hospitality: 23 (23%) | Clinic/Other: 10 (10%)
+-- Batch 12 (19:28 NZT Sunday, coordinator, 16:05 firing, from a report-only fork targeting fresh
+--   Offices niches: immigration consultancies, freight forwarding/logistics office admin,
+--   translation/interpreting, advertising/PR/media): added 2 A-grade (Hemisphere Freight Services
+--   Ltd Parnell - 30 staff per own site, named co-founder with personal email; Vertical Logistics
+--   Ltd Takanini - 5+ named staff with personal own-domain emails, boutique NZ-owned freight
+--   forwarder) and 1 B-grade (Immigration Chambers/"iclegal" CBD - named Founder David Fisher with
+--   full professional title, general firm email only). Held back 2 more verified B-grade
+--   candidates (GO Logistics Group Wiri, Jenners Worldwide Freight Airport Oaks [street address
+--   needs re-confirmation before use] - see scratchpad pending-b-grade.md). Translation/
+--   interpreting and advertising/PR/media confirmed as weak niches for the 5-100-staff-with-named-
+--   contact bar - almost all are sole-trader operations or lack any published email. Offices is now
+--   back almost exactly at its 40% target (40%) after several batches of deliberate rebalancing;
+--   all four categories are now close to their ideal mix. This is the last batch of the 16:05 NZT
+--   firing - a draft PR (#709) tracking this file has been open since 84 leads and kept updated
+--   with each batch; the 21:05/23:05/00:05 NZT firings tonight should resume by reading this file
+--   and continuing to append.
 -- Batch 11 (19:22 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
 --   deliberately avoiding Offices again: Education [independent swim schools and gymnastics/martial
 --   arts clubs with their own dedicated premises, not shared public facilities] and Hospitality
@@ -606,6 +622,17 @@ select 'The Boatshed Hotel', 'Hospitality', 'https://www.boatshed.co.nz', NULL, 
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Boatshed Hotel'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('jonathan@boatshed.co.nz'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hemisphere Freight Services Ltd', 'Offices', 'https://www.hemispherefreight.com', 'approx 30', '19 Garfield Street, Parnell, Auckland 1051', 'John Crook', 'Co-founder / Sales, NZ', 'john@hemispherefreight.com', '(64) 9 357 2000', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Freight forwarding/customs brokerage (office/admin premises, not a warehouse), Parnell, NZ head office - 30 staff stated on own About page. Named Co-founder John Crook, personal email on own Contact Us page. MX ok (hemispherefreight.com -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hemisphere Freight Services Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('john@hemispherefreight.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Vertical Logistics Ltd', 'Offices', 'https://www.verticallogistics.co.nz', 'approx 5+', '20 Popes Road, Takanini, Auckland', 'Leanne Hudspith', 'Business Development Manager, Auckland West and North', 'leanne@vll.co.nz', '09 320 3104', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique NZ-owned freight forwarding/customs broker/logistics firm, Takanini, 5+ staff named with individual own-domain emails on own homepage. Named Business Development Manager Leanne Hudspith; email from own site. MX ok (vll.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Vertical Logistics Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('leanne@vll.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -702,3 +729,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Oyster Inn', 'Hospitality', 'https://www.theoysterinn.co.nz', NULL, '124 Ocean View Road, Oneroa Village, Oneroa, Waiheke Island 1081', NULL, NULL, 'info@theoysterinn.co.nz', '+64 9 372 2222', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Boutique hotel, Waiheke Island, small (3 rooms per third-party source), single property. No named owner/manager found on own site. Email from own Contact page. MX ok (theoysterinn.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Oyster Inn'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@theoysterinn.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Immigration Chambers', 'Offices', 'https://iclegal.co.nz', 'approx 11', 'Level 14, 191 Queen Street, Auckland 1010', 'David Fisher', 'Founder, Immigration Law Specialist, Barrister & Solicitor', 'advice@iclegal.co.nz', NULL, 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Licensed immigration advisers / immigration law firm (trades as "iclegal"), Auckland CBD, ~11 staff named on own site. Named Founder David Fisher with full professional title on own site, but only a general firm email, not personal, so capped at B. MX ok (iclegal.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Immigration Chambers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('advice@iclegal.co.nz'));
