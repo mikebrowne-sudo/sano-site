@@ -2,9 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 71 | A: 57 | B: 14
+-- Total: 78 | A: 62 | B: 16
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 30 (42%) | Education: 17 (24%) | Hospitality: 15 (21%) | Clinic/Other: 9 (13%)
+--   Offices: 36 (46%) | Education: 17 (22%) | Hospitality: 15 (19%) | Clinic/Other: 10 (13%)
+-- Batch 9 (18:50 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
+--   targeting Offices [quantity surveyors/building certifiers/valuers/project managers - a fresh
+--   niche rather than suburb sweep] and a third standout-only Clinic/Other round [independent
+--   vets/optometry/podiatry/fitness, found to be heavily pre-mined]): added 5 A-grade (1 Clinic/
+--   Other: Perform Podiatry Remuera; 4 Offices: MPM Projects Grey Lynn, Hampton Jones CBD building
+--   surveying, Rawlinsons CBD quantity surveyors [est. 1933], CPMC Limited Northcote development/
+--   project management) and 2 B-grade Offices (Argest East Tamaki building compliance, BC Group
+--   Onehunga BWOF/compliance - NZ''s largest per own copy, 17 head-office staff, no currently-
+--   verified named contact). IMPORTANT COURSE CORRECTION: Offices is now notably over-target at
+--   46% (vs 40%) after several consecutive Offices-heavy batches - STOP researching more Offices
+--   for the next few batches and prioritise Hospitality and Education instead, which are both
+--   slightly under target. Clinic/Other remains right at its 15% cap after a genuinely
+--   standout-only round (every vet/optometry/podiatry candidate this round was either a confirmed
+--   duplicate - Lynfield Vets was already in leads-sunday-2026-10-11.sql - a multi-site chain, or
+--   lacked a verifiable named contact + own-site email). B-ratio is 16/78 = 20.5%, essentially at
+--   the campaign cap.
 -- Batch 8 (18:32 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
 --   targeting Hospitality [South Auckland: Papakura/Pukekohe/Manukau/Botany, and separately North
 --   Shore: Milford/Albany/Glenfield/Browns Bay/Orewa/Silverdale]): added 2 A-grade (Franklin Club
@@ -454,6 +470,32 @@ select 'Wainui Golf Club', 'Hospitality', 'https://wainui.online', 'approx 20', 
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Wainui Golf Club'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@wainui.online'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Perform Podiatry', 'Clinic/Other', 'https://performpodiatry.co.nz', 'approx 6', 'Ground Floor, One Health Building, 122 Remuera Road, Remuera, Auckland 1050', 'Hanan Kane', 'Principal Podiatrist & Managing Director', 'info@performpodiatry.co.nz', '(09) 523 2333', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Podiatry clinic in a multi-practitioner allied-health building, Remuera, ~6 registered podiatrists. Named Principal Podiatrist & Managing Director Hanan Kane (title confirmed via Healthpoint, email sourced from the clinic''s own site). MX ok (performpodiatry.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Perform Podiatry'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@performpodiatry.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'MPM Projects', 'Offices', 'https://www.mpm.co.nz', 'approx 14', '6 Kirk Street, Grey Lynn, Auckland 1021', 'Mark Bramley', 'Managing Director', 'info@mpm.co.nz', '+64 9 303 9420', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Project management / quantity surveying consultancy, Grey Lynn, ~14 staff named on own site. Named Managing Director Mark Bramley; email from own Contact page. MX ok (mpm.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('MPM Projects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@mpm.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hampton Jones', 'Offices', 'https://www.hamptonjones.com', NULL, 'Level 13 Alberts, 1 Albert Street, Auckland CBD 1010', 'Matt Earley', 'Director, New Zealand', 'info@hamptonjones.com', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Building surveying / quantity surveying / project management consultancy, Auckland CBD (NZ head office; also Wellington and Christchurch). Named Director New Zealand Matt Earley on own site; email from own Contact Us page. MX ok (hamptonjones.com -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hampton Jones'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@hamptonjones.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Rawlinsons', 'Offices', 'https://rawlinsons.co.nz', NULL, 'Suite 5.1, 1 Albert Street, Auckland Central', 'Tim Sawyer', 'Director (Auckland office)', 'info@rawlinsons.co.nz', '0800 729 546', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Quantity surveyors / cost managers, Auckland CBD, long-established (1933), multi-office NZ firm. Named Director Tim Sawyer specifically tagged to the Auckland office on own People page; email from own Contact page. MX ok (rawlinsons.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Rawlinsons'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@rawlinsons.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CPMC Limited', 'Offices', 'https://www.cpmcgroup.co.nz', 'approx 10', 'Level 1, 412 Lake Road, Auckland 0622', 'Martin Russell', 'Founding Director', 'martin@cpmcnz.com', '09 950 4095', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Development/project management consultancy, Northcote/Takapuna, 10 staff named on own About page with individual emails. Named founding Director Martin Russell, personal email on own team page (firstname@cpmcnz.com pattern confirmed against all 10 named staff). MX ok (cpmcnz.com -> Sophos-hosted mail; note the public-facing site is cpmcgroup.co.nz but staff emails are on the cpmcnz.com domain).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CPMC Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('martin@cpmcnz.com'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -525,3 +567,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Hibiscus Coast Community RSA', 'Hospitality', 'https://www.hbcrsa.org.nz', NULL, '43A Vipond Road, Stanmore Bay, Silverdale, Auckland 0932', 'Vini Rangihaeta-Stockman', 'Club Manager', 'reception@hbcrsa.org.nz', '09 424 9026', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Members'' club (bar, restaurant/dining room, gaming lounge, function/event space), Stanmore Bay. Named Club Manager Vini Rangihaeta-Stockman per the official RSA national directory listing for this club, but the email could not be independently re-confirmed on the club''s own heavy-Wix site, so capped at B on the directory-sourced-email rule. MX ok (hbcrsa.org.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Hibiscus Coast Community RSA'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@hbcrsa.org.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Argest', 'Offices', 'https://www.argest.com', NULL, 'Unit 9, 63 Lady Ruby Drive, East Tamaki, Auckland 2013', NULL, NULL, 'auckland@argest.com', NULL, 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Building compliance / BWOF & IQP management, East Tamaki (single Auckland office within a nationwide regional team structure). No named decision-maker found on own site. Auckland-specific email from own Contact Us page. MX ok (argest.com -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Argest'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('auckland@argest.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'BC Group (Building Compliance Group Ltd)', 'Offices', 'https://bcgroup.co.nz', 'approx 17', '90 Mays Road, Onehunga, Auckland 1061', NULL, NULL, 'enquiries@bcgroup.co.nz', '+64 9 577 1061', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Building compliance / BWOF management, Onehunga HQ, 17 head-office support staff per own site. Describes itself as NZ''s largest BWOF/compliance company, but no currently-verified named contact (an older cached staff page could not be re-located live). Email from own Contact page (Cloudflare-decoded, confirmed in two places). MX ok (bcgroup.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('BC Group (Building Compliance Group Ltd)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@bcgroup.co.nz'));
