@@ -2,9 +2,28 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 129 | A: 107 | B: 22
+-- Total: 130 | A: 107 | B: 23
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 55 (43%) | Education: 29 (22%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+--   Offices: 56 (43%) | Education: 29 (22%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+-- Batch 36 (00:10 NZT Monday, coordinator, 23:05 firing, winding down toward the 00:55 wrap-up): two
+--   more report-only forks [NZQA culinary schools + wholesale bakeries; office-based corporate/event
+--   catering companies] both came back empty - Loaf (named Founder Sean Armstrong, no email
+--   anywhere on site) and Scratch Bakers (email Cloudflare-obfuscated, no named owner) were the
+--   closest misses; The Great Catering Company and Sherry Kitchen (both already in the file from
+--   earlier tonight) were the only qualifying caterers found. A final fork re-checked Pukekohe/
+--   Papakura/Takanini/Drury for Offices and correctly identified this ground as already swept by an
+--   earlier batch tonight (not fresh) - it surfaced one reusable B-grade, Hunter Withers (Pukekohe
+--   chartered accountants, named Director Brigette Fulton, general inbox email), which was held
+--   back earlier to protect the B-ratio; with the ratio now comfortably under cap (17.7%), it was
+--   added. Verified Hunter Withers for dedup (clean, no actual duplicate insert existed) and MX
+--   (pass) before insertion. Three consecutive largely-empty rounds confirm tonight's easy ground is
+--   now genuinely exhausted across every category and niche tried. A recurring, consistent tooling
+--   limitation throughout tonight: many independent-business sites (Wix/Squarespace/Cloudflare JS
+--   challenges) could not be read as plain text by this session's curl/WebFetch, which blocked
+--   several otherwise-promising leads from being confirmed (noted candidate-by-candidate throughout
+--   this file's batch history) - a session with browser-capable tooling would likely find
+--   meaningfully more leads from the same search results. This is very likely the final batch of
+--   tonight's campaign; wrapping up now with everything pushed and the draft PR updated.
 -- Batch 35 (00:05 NZT Monday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [boutique accountants in Avondale/Mt Albert/Three Kings/Panmure/Glen Innes/Ellerslie via
 --   directory discovery; standout-only optometry/physio in fresh suburbs]): the accountants fork
@@ -1233,6 +1252,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Immigration Chambers', 'Offices', 'https://iclegal.co.nz', 'approx 11', 'Level 14, 191 Queen Street, Auckland 1010', 'David Fisher', 'Founder, Immigration Law Specialist, Barrister & Solicitor', 'advice@iclegal.co.nz', NULL, 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Licensed immigration advisers / immigration law firm (trades as "iclegal"), Auckland CBD, ~11 staff named on own site. Named Founder David Fisher with full professional title on own site, but only a general firm email, not personal, so capped at B. MX ok (iclegal.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Immigration Chambers'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('advice@iclegal.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hunter Withers', 'Offices', 'https://hunterwithers.co.nz', NULL, 'Pukekohe, Auckland', 'Brigette Fulton', 'Director', 'info@hunterwithers.co.nz', NULL, 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Chartered accountancy firm, single Pukekohe office. Named Director Brigette Fulton confirmed on own site, but only a general firm inbox email (info@hunterwithers.co.nz), not personal, so capped at B. MX ok (hunterwithers-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hunter Withers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@hunterwithers.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'The Garden Shed', 'Hospitality', 'https://thegardenshed.kiwi', NULL, '470 Mt Eden Road, Mount Eden, Auckland 1024', NULL, NULL, 'admin@thegardenshed.kiwi', '09 630 3393', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Function/event venue, Mt Eden. No named owner/manager found on homepage, function page, or /about (404''d). Email on own domain from site contact section. MX ok (thegardenshed-kiwi.mail.protection.outlook.com).'
