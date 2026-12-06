@@ -2,9 +2,36 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 112 | A: 90 | B: 22
+-- Total: 114 | A: 92 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 47 (42%) | Education: 28 (25%) | Hospitality: 26 (23%) | Clinic/Other: 11 (10%)
+--   Offices: 48 (42%) | Education: 28 (25%) | Hospitality: 27 (24%) | Clinic/Other: 11 (10%)
+-- Batch 23 (23:20 NZT Sunday, coordinator, 23:05 firing, from three more parallel report-only
+--   forks targeting fresh ground per batch 22's recommendation [Hospitality: boutique catering with
+--   own venue space + breakfast/brunch/larger cafes in Henderson/Mt Albert/Blockhouse Bay/Pt
+--   Chevalier/Westmere/Freemans Bay/Eden Terrace/Sandringham/Morningside; Offices: engineering/
+--   architecture/marketing in Mt Albert/Pt Chevalier/Henderson/Manukau/Howick/Pakuranga plus IT in
+--   CBD/Newmarket/Parnell; Education+standout-Clinic: single-site NZQA business/IT colleges and
+--   standout-only clinics in fresh suburbs]): Hospitality fork found 1 A-grade (The Alderman,
+--   Henderson, named owners Donna Hutchins & Shaun Margan) after confirming Seabreeze/Garnet Station
+--   (no locatable own domain), Taste/Great Catering (no confirmed current owner+email), Platter
+--   Express/Mustard Kitchen/Pt Chev and Sandringham cafes (no named-owner+email combo) as dead/thin.
+--   Offices fork found 1 A-grade (Vemo IT Solutions, Epsom, named MD Ahmed Al-joubory + Director Tony
+--   Cox) after confirming Pakuranga engineering (Robust Engineering, Designport - no own site/email),
+--   Howick marketing agencies (too small or no named contact), Henderson/Manukau architecture and
+--   Kinetics IT group (too close to a multi-brand chain structure) as dead/unusable. Education+
+--   standout-Clinic fork found 0 usable leads: Techtorium IT college (Newmarket) confirmed single-
+--   site but no named leader (B at best, correctly skipped to protect B-ratio and because Education
+--   is already on target); Clinic/Other sweep (Mt Albert/Pt Chevalier/Westmere/Freemans Bay/Eden
+--   Terrace dental/vet/gym) found named contacts only via third-party sources (e.g. The Cobalt Club
+--   co-founders Amber Reid/Willis Alatini - email only on a third-party App Store listing, not the
+--   business's own site, so correctly skipped per the no-third-party-email rule) or in explicitly
+--   excluded ground (Lynfield Vets, Mt Roskill). Both new A-grade leads verified for dedup (clean)
+--   and MX (both pass) by the coordinator before insertion. Hospitality's easy independent-cafe/
+--   restaurant ground is now confirmed thin across nearly all of inner Auckland; Clinic/Other and
+--   single-site PTEs are both confirmed hard to mine for A-grade. Next batches should keep leaning
+--   Offices/Education where a fresh angle exists (e.g. licensed bars/breweries with taproom+kitchen,
+--   boutique law/engineering/property-management in suburbs not yet tried) and accept a slower
+--   per-batch yield as tonight's easy ground continues to run out.
 -- Batch 22 (23:05 NZT Sunday, coordinator, 23:05 firing, from three parallel report-only forks
 --   targeting fresh ground per batch 21's recommendation [Offices: recruitment/insurance-brokers/
 --   property-managers/digital-agencies in Newmarket/Parnell/Takapuna/Albany/Mt Eden/Kingsland;
@@ -823,6 +850,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Our Family Early Learning Ltd', 'Education', 'https://www.ourfamilyearlylearning.co.nz', NULL, '1 Jonathan Place, Sunnynook, Auckland', 'Debby', 'Centre Owner / Manager', 'info@ourfamilyearlylearning.co.nz', '09 410 1261', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Small single-site early childhood centre, Sunnynook, North Shore, not part of a chain. Named Owner/Manager Debby on own site''s Our Team page (https://www.ourfamilyearlylearning.co.nz/our-team). Email published on own site contact section. MX ok (mta.hosts.net.nz).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Our Family Early Learning Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@ourfamilyearlylearning.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Alderman', 'Hospitality', 'https://aldermanhenderson.co.nz', NULL, '22 Alderman Drive, Henderson, Auckland', 'Donna Hutchins and Shaun Margan', 'Owners', 'info@aldermanhenderson.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Restaurant/eatery in a heritage building (former Falls Hotel), Henderson, independently owned single site. Named owners Donna Hutchins and Shaun Margan confirmed via The Denizen and an Auckland Tourism feature article (each with 25 years'' hospitality experience, introduced as "the proud new owners"); own site itself only says "independently owned" without a dedicated team page. Email on own site contact section. MX ok (aldermanhenderson-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Alderman'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@aldermanhenderson.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Vemo IT Solutions', 'Offices', 'https://vemo.co.nz', 'approx 16', 'Level 2, 10 Manukau Road, Epsom, Auckland 1023', 'Ahmed Al-joubory, Tony Cox', 'Managing Director; Director', 'enquire@vemo.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. IT managed services provider, single Auckland office (Epsom) with a nationwide contractor network, not a multi-site chain. 16 staff and named leadership (MD Ahmed Al-joubory, Director Tony Cox) on own site''s leadership listing. General own-domain email from own /contact page. MX ok (vemo-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Vemo IT Solutions'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquire@vemo.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
