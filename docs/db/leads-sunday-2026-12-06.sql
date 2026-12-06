@@ -2,9 +2,22 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 107 | A: 87 | B: 20
+-- Total: 108 | A: 88 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 46 (43%) | Education: 26 (24%) | Hospitality: 24 (22%) | Clinic/Other: 11 (10%)
+--   Offices: 46 (43%) | Education: 27 (25%) | Hospitality: 24 (22%) | Clinic/Other: 11 (10%)
+-- Batch 21 (23:05 NZT Sunday, coordinator, 21:05 firing, from a single report-only research round
+--   targeting fresh Education niches [NZQA-registered English language schools and trade/vocational
+--   training colleges]): Aspiring Language Institute (ALI Education Ltd) was identified and
+--   correctly excluded as a 3-Auckland-site chain (CBD/Botany/Browns Bay per the TEC provider
+--   directory). New Zealand School of Food and Wine (Viaduct) turned out to be an exact duplicate
+--   already in leads-sunday-2026-11-22.sql. New Zealand Language Centres (NZLC, Queen Street) had
+--   only ever been mentioned in this file's own batch-2 commentary as a "held back" B-grade
+--   candidate (no actual insert row existed for it) - fresh research this round found its own 2025
+--   student handbook names three directors (Miles Stewart, Justin Mastoyo, Makiko Kunitate), which
+--   upgrades it to A-grade per tonight's established pattern (named decision-maker + general
+--   own-site email = A, as used for Fundagroup and The Engineering Collective earlier). Added 1
+--   A-grade (NZLC). Professional Business and Restaurant School, Imperial College of New Zealand,
+--   and Seafield School of English dead-ended on no locatable own website or no named contact.
 -- Batches 17-20 (22:12-22:55 NZT Sunday, coordinator, 21:05 firing): four consecutive research
 --   rounds (8 parallel forks total) across a wide spread of niches came back almost entirely dry or
 --   duplicate - confirming tonight's easy ground is now heavily mined out. Niches tried and
@@ -769,6 +782,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Freight Direct NZ Limited', 'Offices', 'https://www.freightdirect.co.nz', NULL, 'Penrose, Auckland (also a Drury warehouse - both Auckland, within the 1-2 site allowance)', 'Rahul Varma', 'Founder & Managing Director', 'rahul@freightdirect.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique Auckland-founded (2006) freight forwarding/customs brokerage/3PL warehousing firm. Named founder plus three other named staff (Mayura Varma, Director Finance & HR; Natasha Makutu, Ops Manager; Mike Tuiloma, Warehouse Manager) each with personal emails on own /about-us page. Staff size left NULL - a third-party estimate suggested 11-50 but the firm also runs Wellington/Christchurch operations so true Auckland-only headcount is unconfirmed; worth a quick sanity check before outreach. MX ok (freightdirect.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Freight Direct NZ Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('rahul@freightdirect.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'New Zealand Language Centres (NZLC)', 'Education', 'https://nzlc.ac.nz', NULL, 'Level 3, 242 Queen Street, Auckland 1010', 'Miles Stewart, Justin Mastoyo, Makiko Kunitate', 'Directors', 'info@nzlc.ac.nz', '09 303 1962', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. NZQA Category 1, NZQA-registered English language school for international students, single Auckland campus (Queen Street CBD). Three named Directors confirmed on the school''s own 2025 Student Handbook (published at https://nzlc.ac.nz/wp-content/uploads/2025/01/Student-Handbook-2025-Auckland-V10.201224.pdf). General info@nzlc.ac.nz email published on own site. MX ok (nzlc.ac.nz -> idctek.com/premiumit.co.nz).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('New Zealand Language Centres (NZLC)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@nzlc.ac.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
