@@ -2,9 +2,28 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 78 | A: 62 | B: 16
+-- Total: 84 | A: 67 | B: 17
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 36 (46%) | Education: 17 (22%) | Hospitality: 15 (19%) | Clinic/Other: 10 (13%)
+--   Offices: 36 (43%) | Education: 20 (24%) | Hospitality: 18 (21%) | Clinic/Other: 10 (12%)
+-- Batch 10 (19:02 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
+--   deliberately steered AWAY from Offices per the batch-9 course correction, targeting Education
+--   [West Auckland/outer ECE: Riverhead/Sandringham/Blockhouse Bay/Te Atatu/Whangaparaoa] and
+--   Hospitality [Mt Eden/Kingsland/Avondale/New Lynn/Kumeu-area venues]): added 5 A-grade (3
+--   Education: Riverhead Montessori Learning Centre, Caterpillar Kids ELC Sandringham, Happy Hearts
+--   Riverhead ELC; 2 Hospitality: Forest Restaurant Mt Eden [independently owned by two named
+--   chef/host owners], New Lynn Memorial RSA) and 1 B-grade (Auckland RSA, inside the Eden Park
+--   stadium precinct, Mt Eden - named President and Secretary via the official RSA national
+--   directory, but the club''s own site was down [HTTP 503] so the email couldn''t be freshly
+--   re-confirmed live, capping it at B). Held back 5 more verified B-grade candidates to keep the
+--   ratio at ~20% (The Village ELC Blockhouse Bay, The Fire Station ELC Te Atatu Peninsula, Pukeko
+--   ELC Whangaparaoa [recent ownership change - timing hint], Avondale RSA, Mt Eden Bowling Club -
+--   see scratchpad pending-b-grade.md). Education and Hospitality are now both close to their
+--   targets (24% and 21% respectively). Offices remains the only category still meaningfully over
+--   target (43% vs 40%) - continue avoiding further Offices research for now. Confirmed this exact
+--   Mt Eden/Kingsland/Avondale/New Lynn/Three Kings/Blockhouse Bay/Kumeu hospitality cluster and the
+--   Mt Albert/Massey/Westgate/Kumeu/Waiuku/Clevedon/Orewa ECE cluster are both now heavily mined -
+--   most remaining candidates in either are chains, lack any named contact, or have real owners
+--   named only in press/job ads with no own-site email.
 -- Batch 9 (18:50 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
 --   targeting Offices [quantity surveyors/building certifiers/valuers/project managers - a fresh
 --   niche rather than suburb sweep] and a third standout-only Clinic/Other round [independent
@@ -496,6 +515,32 @@ select 'CPMC Limited', 'Offices', 'https://www.cpmcgroup.co.nz', 'approx 10', 'L
 where not exists (select 1 from public.sales_leads where lower(company) = lower('CPMC Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('martin@cpmcnz.com'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Riverhead Montessori Learning Centre', 'Education', 'https://www.riverheadmontessori.co.nz', NULL, '280E Riverhead Road, Riverhead 0892, Auckland', 'Mehak Jain', 'Centre Owner', 'admin@riverheadmontessori.co.nz', '09 412 7171', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Montessori preschool, Riverhead, single site. Named Centre Owner Mehak Jain on own Our Team page; email from own site (general, own domain). MX ok (riverheadmontessori.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Riverhead Montessori Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@riverheadmontessori.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Caterpillar Kids Early Learning Centre', 'Education', 'https://www.caterpillarkids.co.nz', NULL, '202 Mount Albert Road, Sandringham, Auckland', 'Lavinia Li', 'Centre Director', 'info@caterpillarkids.co.nz', '09 620 7822', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Early childhood centre, Sandringham, licensed for 44 children, single site. Named Centre Director Lavinia Li on own Our Team page; email from own site. MX ok (caterpillarkids.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Caterpillar Kids Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@caterpillarkids.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Happy Hearts Riverhead Early Learning Centre', 'Education', 'https://www.happyheartselc.co.nz', NULL, '2 Albert Street, Riverhead, Auckland', 'Alina Cook and John Cook', 'Centre Director and Business Director', 'office@happyheartselc.co.nz', '(09) 412 7745', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Early childhood centre, Riverhead (plus a sister centre in Red Beach - 2 Auckland sites total, under the 3-site chain threshold). Named Centre Director Alina Cook and Business Director John Cook on own dedicated Directors page; email from own site. MX ok (happyheartselc.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Happy Hearts Riverhead Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@happyheartselc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Forest Restaurant', 'Hospitality', 'https://www.forestrestaurant.co.nz', NULL, '243 Dominion Road, Mount Eden, Auckland 1024', 'Plabita Florence and Kate Underwood', 'Owner & Head Chef, and Owner & Restaurant Host', 'hello@forestrestaurant.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Vegetarian/vegan bistro, Mt Eden, independently owned (not part of a chain). Named Owners Plabita Florence (Head Chef) and Kate Underwood (Restaurant Host), stated directly on the restaurant''s own homepage; email also from own site. MX ok (forestrestaurant.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Forest Restaurant'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@forestrestaurant.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'New Lynn Memorial RSA', 'Hospitality', 'https://newlynnrsa.org.nz', NULL, '2 Veronica Street, New Lynn, Auckland 0600', 'Phil Agent', 'Secretary/Manager', 'manager@newlynnrsa.org.nz', '+64 9 827 3411', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Licensed members'' club (bar, dining room, gaming room, function hire), New Lynn. Named Secretary/Manager Phil Agent (also Evette Roache, Office Manager) on own Contact page; email confirmed on same page. MX ok (newlynnrsa.org.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('New Lynn Memorial RSA'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@newlynnrsa.org.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -577,3 +622,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'BC Group (Building Compliance Group Ltd)', 'Offices', 'https://bcgroup.co.nz', 'approx 17', '90 Mays Road, Onehunga, Auckland 1061', NULL, NULL, 'enquiries@bcgroup.co.nz', '+64 9 577 1061', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Building compliance / BWOF management, Onehunga HQ, 17 head-office support staff per own site. Describes itself as NZ''s largest BWOF/compliance company, but no currently-verified named contact (an older cached staff page could not be re-located live). Email from own Contact page (Cloudflare-decoded, confirmed in two places). MX ok (bcgroup.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('BC Group (Building Compliance Group Ltd)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@bcgroup.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Auckland RSA', 'Hospitality', 'https://aucklandrsa.org.nz', NULL, 'Eden Park, Entry B, Level 3, 52 Walters Road, Mount Eden, Auckland', 'Graham Gibson and Glennis Mills', 'President and Secretary', 'info@aucklandrsa.org.nz', '09 624 0064', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Licensed members'' club inside the Eden Park stadium precinct, Mt Eden - described in press as "New Zealand''s smallest RSA". Named President Graham Gibson and Secretary Glennis Mills via the official RSA national directory listing for this specific club; the club''s own site returned HTTP 503 at research time so the email could not be freshly re-confirmed live on it, capping this at B. MX ok (aucklandrsa.org.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland RSA'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@aucklandrsa.org.nz'));
