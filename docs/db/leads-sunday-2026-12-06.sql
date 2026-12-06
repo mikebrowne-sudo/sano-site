@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 117 | A: 95 | B: 22
+-- Total: 118 | A: 96 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 50 (43%) | Education: 28 (24%) | Hospitality: 28 (24%) | Clinic/Other: 11 (9%)
+--   Offices: 51 (43%) | Education: 28 (24%) | Hospitality: 28 (24%) | Clinic/Other: 11 (9%)
+-- Batch 26 (23:40 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   trying genuinely fresh angles [private membership clubs with a clubhouse - golf/yacht/bowling;
+--   boutique architecture in Parnell/Newmarket/Kingsland/Three Kings + QS/PM consultancies + print/
+--   signage companies]): the architecture/QS/signage fork found 1 A-grade (Crosson Architects,
+--   Ponsonby, named Principal Jerome Buckwell + Creative Director Ken Crosson) after confirming
+--   Cuesko (3-office borderline chain), Abri Architects (no role stated, caps at B) and most print/
+--   signage candidates (Blink, Vivid Icon, Smartgraphics - no confirmed named-founder + own-site-
+--   email combo) as dead/unusable. The private-clubs fork found 0 usable leads - this niche proved
+--   a poor fit for this session's tooling: most club sites use JS-rendered contact forms or
+--   Cloudflare-obfuscated emails this session's curl/WebFetch can't decode, so even where a named GM
+--   exists (e.g. Royal Akarana Yacht Club's Ray Parry, Auckland Bowling Club's manager@ address) the
+--   email could only be sourced from a third-party directory (Yachting NZ, Bowls NZ), which the hard
+--   rule against third-party-only emails rules out - don't re-try golf/yacht/bowling clubs tonight
+--   unless browser-based fetching becomes available. Verified Crosson for dedup (clean) and MX
+--   (pass). Offices remains over target (43%) but this batch's one A-grade was still a worthwhile
+--   find on a fresh angle. Remaining runtime should keep hunting fresh angles across categories
+--   rather than re-sweeping suburbs already confirmed dry tonight.
 -- Batch 25 (23:35 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [Offices: boutique accountants in Mt Eden/Kingsland/Ponsonby/Grey Lynn/Three Kings/Avondale,
 --   insurance brokers CBD/Parnell/Newmarket, boutique law North Shore beyond Albany/Takapuna;
@@ -918,6 +935,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'VGA Chartered Accountants', 'Offices', 'https://vgaca.co.nz', NULL, 'Unit G12, 23 Edwin Street, Mount Eden, Auckland', 'Virginia Gomes', 'Founder & Director', 'reception@vgaca.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique chartered accountancy practice, single-site Mt Eden, no evidence of other locations. Named Founder/Director Virginia Gomes (BBS, DipBS Tax Consultancy, CA, CPP) confirmed on the firm''s own "Who We Are" page - she founded the firm 25+ years ago and leads it. Email on own Contact page. MX ok (vgaca-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('VGA Chartered Accountants'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@vgaca.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Crosson Architects', 'Offices', 'https://crosson.co.nz', NULL, 'Level 1, 223 Ponsonby Road, Ponsonby, Auckland 1011', 'Jerome Buckwell, Ken Crosson', 'Principal | Architect; Creative Director', 'studio@crosson.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Architecture practice, single Ponsonby office, not a chain. Named Principal Jerome Buckwell and Creative Director Ken Crosson confirmed on own About page (crosson.co.nz/about). Email published on own Contact page (Cloudflare-obfuscated but decodes to a real own-domain address, same pattern used elsewhere tonight e.g. BC Group). MX ok (crosson-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Crosson Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('studio@crosson.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
