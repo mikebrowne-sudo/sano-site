@@ -2,9 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 125 | A: 103 | B: 22
+-- Total: 126 | A: 104 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 51 (41%) | Education: 29 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (14%)
+--   Offices: 52 (41%) | Education: 29 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+-- Batch 32 (23:50 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [insurance brokers via FSPR-register-style discovery in North Shore beyond Albany/West
+--   Auckland/South Auckland; one more ECE push in Pukekohe/Papakura/Te Atatu/Titirangi/Birkenhead/
+--   Blockhouse Bay/Ellerslie/Mt Wellington/Three Kings/Howick/Pakuranga, since Education sat
+--   slightly under target]): the insurance fork found 1 A-grade (Elan Insurance, Newmarket, named
+--   Founder & Adviser Richard Pykett) - genuinely independent despite being in Newmarket, which was
+--   broadly flagged dead for insurance earlier (most of that suburb's brokers are AUB-Group-owned,
+--   but this one slipped through) - after confirming Browns Bay/Milford/Glenfield/Henderson/New
+--   Lynn/Manukau insurance as dominated by AJG/Howden/BMS/PIC/BrokerWeb branches with no independent
+--   broker surfacing. The ECE fork found 0 usable leads - Wise Owl ELC (Pukekohe) has a confirmed
+--   owner-operator per ERO but no name/role stated on its own site; Magic Kingdom (Blockhouse Bay)
+--   and Natural Steps (Ellerslie) both turned out to be small multi-centre groups - confirming
+--   independent Auckland ECE centres essentially never publish a named owner/manager alongside an
+--   email on their own site, across every suburb tried tonight. ECE is now fully exhausted as a
+--   niche for the rest of this campaign. Verified Elan for dedup (clean) and MX (pass) before
+--   insertion.
 -- Batch 31 (23:45 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [furniture/appliance/blinds/joinery showrooms (empty - mostly Cloudflare/Wix-blocked sites);
 --   performing-arts/dance/music academies (empty - same JS-rendering tooling limitation); law firms
@@ -1053,6 +1069,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Gow Langsford Gallery', 'Clinic/Other', 'https://gowlangsfordgallery.co.nz', NULL, '28-36 Wellesley Street East, Auckland CBD (also an Onehunga gallery - both Auckland, within the 1-2 site allowance)', 'Anna Jackson, Gary Langsford, John Gow', 'Directors', 'info@gowlangsfordgallery.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (gallery/showroom). Commercial art gallery, 2 Auckland sites (CBD + Onehunga), each with a named Gallery Manager (Cass Pettifer, Priya Patel) and dedicated staff. Named Directors Anna Jackson, Gary Langsford, John Gow confirmed on own Team page. General own-domain email published on own Contact page - same pattern used elsewhere tonight (Fundagroup, NZLC, Blackmore Virtue & Owens). MX ok (gowlangsfordgallery-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Gow Langsford Gallery'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@gowlangsfordgallery.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Elan Insurance', 'Offices', 'https://elan.co.nz', NULL, '1 George Street, Newmarket, Auckland 1023', 'Richard Pykett', 'Founder & Adviser', 'info@elan.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Independent insurance brokerage, Newmarket, not part of an AUB-Group-style chain. Named Founder & Adviser Richard Pykett confirmed on own About page (he and wife Barbara Pykett established the group in 1992). Email published on own site. MX ok (elan-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Elan Insurance'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@elan.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
