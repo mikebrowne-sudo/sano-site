@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 124 | A: 102 | B: 22
+-- Total: 125 | A: 103 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 51 (41%) | Education: 29 (23%) | Hospitality: 28 (23%) | Clinic/Other: 16 (13%)
+--   Offices: 51 (41%) | Education: 29 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (14%)
+-- Batch 31 (23:45 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [furniture/appliance/blinds/joinery showrooms (empty - mostly Cloudflare/Wix-blocked sites);
+--   performing-arts/dance/music academies (empty - same JS-rendering tooling limitation); law firms
+--   via official NZ Law Society register in South/East Auckland (empty - named directors confirmed
+--   via register for Inder Lynch (3-site chain, excluded), Fencible Law, Sutcliffe Matson etc, but
+--   none had a plain-text email confirmable on their own site - contact-form-only or unreachable
+--   domains); specialty showrooms - marine/AV/recording-studio/art-gallery]): the specialty-showroom
+--   fork found 1 A-grade (Gow Langsford Gallery, 2-site commercial art gallery CBD+Onehunga, named
+--   Directors Anna Jackson/Gary Langsford/John Gow) after confirming marine chandlery and AV/smart-
+--   home firms as chain-dominated, third-party-only, or JS-blocked. Verified Gow Langsford for
+--   dedup (clean) and MX (pass) before insertion. Clinic/Other now at 14%, right at its ~15% cap -
+--   stop pushing this category for the rest of tonight. A recurring tooling limitation is now clear
+--   across several categories: many independent-business sites (Wix/Squarespace/Cloudflare-JS-
+--   challenge) can't be read as plain text by this session's curl/WebFetch, which blocks otherwise-
+--   promising leads (Lahood Window Furnishings, Sundream Studios, Fencible Law, several dance
+--   academies) - these are NOT confirmed dead, just unreachable with current tooling, and shouldn't
+--   be marked as permanently excluded ground in future sessions that might have browser access.
 -- Batch 30 (23:40 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [more showroom verticals - bathroom/tile/lighting/flooring/pool & spa/outdoor furniture,
 --   avoiding Mt Wellington/Parnell for this niche; vet/dental/physio standout sweep specifically in
@@ -1031,6 +1048,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The PoolHouse', 'Clinic/Other', 'https://thepoolhouse.co.nz', NULL, '27 The Concourse, Henderson, Auckland', 'Chris Connors', 'Co-owner and Managing Director', 'sales@thepoolhouse.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (showroom). Pool/spa display showroom (fibreglass pools), Henderson, single site, no evidence of a franchise structure. Named Co-owner and Managing Director Chris Connors confirmed via an NZ Herald sponsored article ("Connors bought the business after a frustrating experience trying to buy a pool himself"). Email published on own site. MX ok (thepoolhouse-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The PoolHouse'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@thepoolhouse.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Gow Langsford Gallery', 'Clinic/Other', 'https://gowlangsfordgallery.co.nz', NULL, '28-36 Wellesley Street East, Auckland CBD (also an Onehunga gallery - both Auckland, within the 1-2 site allowance)', 'Anna Jackson, Gary Langsford, John Gow', 'Directors', 'info@gowlangsfordgallery.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (gallery/showroom). Commercial art gallery, 2 Auckland sites (CBD + Onehunga), each with a named Gallery Manager (Cass Pettifer, Priya Patel) and dedicated staff. Named Directors Anna Jackson, Gary Langsford, John Gow confirmed on own Team page. General own-domain email published on own Contact page - same pattern used elsewhere tonight (Fundagroup, NZLC, Blackmore Virtue & Owens). MX ok (gowlangsfordgallery-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Gow Langsford Gallery'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@gowlangsfordgallery.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
