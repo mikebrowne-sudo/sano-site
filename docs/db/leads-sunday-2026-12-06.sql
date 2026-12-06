@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 119 | A: 97 | B: 22
+-- Total: 121 | A: 99 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 51 (43%) | Education: 28 (24%) | Hospitality: 28 (24%) | Clinic/Other: 12 (10%)
+--   Offices: 51 (42%) | Education: 29 (24%) | Hospitality: 28 (23%) | Clinic/Other: 13 (11%)
+-- Batch 28 (23:50 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [standout-only dental in Pukekohe/Papakura/Titirangi/Birkenhead/Ellerslie/Mt Wellington/
+--   Henderson/Glen Eden; Education via a fresh angle - independent/private school Business/
+--   Facilities Managers]): the dental fork found 1 standout A-grade (Pukekohe Dental, named Owners
+--   Dr. Richard Eilenberg and Leslea Eilenberg, explicit OWNER labels on own site) after confirming
+--   The Dental Company/Lumino Pukekohe as a chain and Titirangi Dental Centre as having no clear
+--   current owner stated. The school-business-manager fork found 1 candidate, Carmel College
+--   (Milford, named Business Manager Claudia Officer) - flagged as state-integrated rather than
+--   fully private, but judged in-scope since its proprietor (Catholic Diocese) owns the building and
+--   procures its own cleaning independently, and it is not one of the brief's excluded big-FM-tender
+--   institutions (not a university/DHB/council) - included with the caveat noted in the row for the
+--   human reviewer's judgment. Diocesan School for Girls, Kristin School, King's College (only
+--   general department emails, no named Business/Facilities Manager) and ACG Parnell (chain)
+--   confirmed dead/out-of-scope. Both new leads verified for dedup (clean) and MX (pass) before
+--   insertion. All four category shares are now comfortably within or close to target (Offices 42%,
+--   Education 24%, Hospitality 23%, Clinic/Other 11%) - remaining runtime should keep hunting fresh
+--   angles across all categories as most obvious suburb sweeps are now confirmed dry.
 -- Batch 27 (23:45 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [standout-only Clinic/Other in fresh suburbs Papakura/Pukekohe/Te Atatu/Titirangi/Birkenhead/
 --   Henderson/Glen Eden/Blockhouse Bay; Offices via insurance/accountants in East Auckland Botany/
@@ -961,6 +978,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Cassidy Eyecare', 'Clinic/Other', 'https://cassidyeyecare.co.nz', NULL, '84 Gunner Drive, Te Atatu Peninsula, Auckland (also New Lynn - both Auckland, within the 1-2 site allowance)', 'Troy and Stephanie Cassidy', 'Owners', 'info@cassidyeyecare.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (optometrist). Standout per the brief''s bar - named owners Troy and Stephanie Cassidy confirmed on own About Us page, which explicitly states "We are not part of a corporate chain." Email confirmed via mailto link on own Contact page. MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Cassidy Eyecare'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@cassidyeyecare.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pukekohe Dental', 'Clinic/Other', 'https://pukekohedental.co.nz', 'approx 10-15', '190 King Street, Pukekohe 2120', 'Dr. Richard Eilenberg and Leslea Eilenberg', 'Owners', 'info@pukekohedental.co.nz', '09 238 6490', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (dental). Standout per the brief''s bar - named Owners Dr. Richard Eilenberg and Leslea Eilenberg confirmed on own "Meet the Team"/About Us page, explicitly labeled OWNER for each, with a clear founding story (opened 2007). Team of ~10+ (dentists/therapists/assistants/receptionist). Email published on own homepage footer and About page. MX ok (pukekohedental-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pukekohe Dental'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@pukekohedental.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Carmel College', 'Education', 'https://carmel.school.nz', NULL, 'Milford, Auckland', 'Claudia Officer', 'Business Manager', 'cofficer@carmel.school.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Catholic girls'' secondary school, Milford - single site, proprietor (Catholic Diocese) owns/maintains the building and procures its own cleaning contract independently of the Ministry of Education, same as a private school. Note: state-integrated (receives government operational funding), not a fully private school - flagging for reviewer judgment, but it is not one of the brief''s excluded big-FM-tender institutions (not a university/DHB/council). Named Business Manager Claudia Officer with personal email confirmed on own Contact page. MX ok (pphosted.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Carmel College'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('cofficer@carmel.school.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
