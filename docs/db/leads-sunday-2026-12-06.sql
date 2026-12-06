@@ -2,9 +2,23 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 128 | A: 106 | B: 22
+-- Total: 129 | A: 107 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 54 (42%) | Education: 29 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+--   Offices: 55 (43%) | Education: 29 (22%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+-- Batch 35 (00:05 NZT Monday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [boutique accountants in Avondale/Mt Albert/Three Kings/Panmure/Glen Innes/Ellerslie via
+--   directory discovery; standout-only optometry/physio in fresh suburbs]): the accountants fork
+--   found 1 A-grade (JDW Chartered Accountants, Ellerslie, named Director Serena Irving) - notably,
+--   an earlier batch tonight had wrongly flagged this firm as having no locatable website; this
+--   fork found the real site (jdw.co.nz) and confirmed it directly, a useful reminder that some
+--   "dead end" notes from earlier in the night reflect search-tooling misses rather than confirmed
+--   absence. The optometry/physio fork found 0 usable leads across Avondale/Browns Bay/Milford/
+--   Glenfield/Panmure/Glen Innes/Three Kings - directory listings name practitioners but not
+--   ownership, and candidate sites were mostly unreachable. Verified JDW for dedup (clean - no
+--   actual duplicate insert existed, only a prior commentary note) and MX (pass) before insertion.
+--   Offices is now meaningfully over target (43%) - the remaining runtime before the 00:55 wrap-up
+--   should prioritize Education/Hospitality/Clinic if any fresh angle appears, and otherwise move to
+--   final verification and PR wrap-up.
 -- Batch 34 (00:00 NZT Monday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [West/South Auckland recruitment in Henderson/New Lynn/Manukau/Papatoetoe with direct site
 --   checks; boutique engineering in Albany/Browns Bay/Milford/Three Kings/Kingsland/Ponsonby/Mt
@@ -1112,6 +1126,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'TD Structures', 'Offices', 'https://tdstructures.co.nz', NULL, '8b Charlotte Street, Eden Terrace, Auckland 1021', 'Guy Wood, Damian Linehan', 'Directors', 'engineer@tdstructures.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Structural engineering consultancy, single Eden Terrace office. Named Directors Guy Wood and Damian Linehan confirmed on own About page (took over from founders Steve Thorne and Steve Dwyer in 2017/18). General own-domain email published on own Contact page - same pattern used elsewhere tonight. MX ok (tdstructures-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('TD Structures'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('engineer@tdstructures.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'JDW Chartered Accountants', 'Offices', 'https://jdw.co.nz', NULL, 'Level 1, 127 Main Highway, Ellerslie, Auckland 1051', 'Serena Irving', 'Director', 'serenai@jdw.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Chartered accountancy firm, single Ellerslie office (also names Directors Rohit Prasad and Principals Murray and Brian Sheridan, all same office). Named Director Serena Irving (BCom, CA, DipCom) confirmed on own "Our Directors" page with her personal email published there. MX ok (jdw.co.nz -> spe.idctek.com). Note: an earlier batch tonight flagged this firm as having "no locatable official website" - that was a search-tooling miss, the site does exist at jdw.co.nz.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('JDW Chartered Accountants'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('serenai@jdw.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
