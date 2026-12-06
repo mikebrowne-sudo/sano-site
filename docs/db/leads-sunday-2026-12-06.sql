@@ -2,9 +2,27 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 15 | A: 12 | B: 3
+-- Total: 29 | A: 23 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (47%) | Education: 4 (27%) | Hospitality: 4 (27%) | Clinic/Other: 0 (0%)
+--   Offices: 10 (34%) | Education: 6 (21%) | Hospitality: 8 (28%) | Clinic/Other: 5 (17%)
+-- Batch 2 (16:50 NZT Sunday, coordinator, 16:05 firing, from four parallel report-only forks): added
+--   11 A-grade (2 Offices: PageProof Birkenhead SaaS, Heights Property Management Mt Eden; 2
+--   Education: PassRite Driving Academy Onehunga, Languages International CBD language school; 3
+--   Hospitality: Atelier/Chapel Bar & Bistro/Farina, all Ponsonby/K Road restaurants with named
+--   owners from press cross-referenced against own-site emails; 4 Clinic/Other standouts: 09 Thrive
+--   and CrossFit JGN and CrossFit Hibiscus Coast [independent CrossFit boxes, named owners/
+--   directors], Jag Kitchens [Flat Bush kitchen/joinery showroom+factory, 3 named owners]) and 3
+--   B-grade (CodeBlue Mt Eden IT - named Sales Manager but general email only; The Esplanade Hotel
+--   Devonport - substantial boutique hotel, no named contact; Neo Design Glenfield - showroom+
+--   factory, no currently-confirmed named contact). Dropped RedSpark Creative (Ponsonby marketing
+--   agency) despite named owners with personal own-site emails - its own site flags itself as a
+--   tiny "small... nimble team" likely under the 5-staff floor, and its exact address is
+--   unconfirmed, so too risky to grade even B. Held back 7 further verified B-grade candidates to
+--   keep the B-ratio near the ~20% cap (Bold Insurance, Marketing Minds, Auckland Welding School,
+--   NZLC, Meraki Montessori, Prego, Freeman & Grey - see scratchpad pending-b-grade.md) for a later
+--   batch. Clinic/Other is now at 17%, just over its ~15% cap - no more Clinic/Other leads until
+--   other categories catch up. Offices remains furthest under its 40% target (34%) - priority for
+--   the next batch.
 -- Batch 1 (16:30 NZT Sunday, coordinator, 16:05 firing, from three parallel report-only forks plus
 --   three follow-up forks): starting fresh file. Prior Sunday runs (2026-10-11 merged to main,
 --   2026-11-22 and 2026-11-29 still open as PRs #706/#708) have already logged ~749 unique company
@@ -85,6 +103,61 @@ select 'Markovina Vineyard Estate', 'Hospitality', 'https://markovina.co.nz', NU
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Markovina Vineyard Estate'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@markovina.co.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'PageProof', 'Offices', 'https://pageproof.com', 'approx 30-40', '80A Hinemoa Street, Birkenhead, Auckland 0626', 'Gemma Rann', 'CEO & Founder', 'hello@pageproof.com', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. SaaS company (online proofing/review software), Birkenhead office. Named CEO & Founder Gemma Rann with role on own About page; email published alongside her on the same page (pageproof.com/about). Staff size (~30-40) and address are consistent across three independent third-party directories, not stated on pageproof.com itself - worth a quick visual confirm before outreach. MX ok (pageproof.com -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('PageProof'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@pageproof.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Heights Property Management', 'Offices', 'https://www.heightspm.co.nz', NULL, '451 Mount Eden Road, Mount Eden, Auckland', 'Raimondo Venezia', 'Head of Property Management', 'info@heightspm.co.nz', '027 913 5180', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Independent (non-franchise) residential property management firm, Mt Eden. Named Head of Property Management Raimondo Venezia with direct mobile and email published on own homepage contact block. MX ok (heightspm.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Heights Property Management'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@heightspm.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'PassRite Driving Academy Ltd', 'Education', 'https://www.passrite.co.nz', 'approx 15-20', '49 Neilson Street, Onehunga, Auckland', 'Iain King', 'Managing Director', 'iain@passrite.co.nz', '09 636 0111', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Driving/heavy-vehicle & trade training academy, Onehunga (plus an Albany office - 2 Auckland locations, not a 3+ site chain). Named Managing Director Iain King, personal email on own Our Team page. MX ok (passrite.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('PassRite Driving Academy Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('iain@passrite.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Languages International Ltd', 'Education', 'https://www.languages.ac.nz', NULL, '27 Princes Street, Auckland 1010', 'Darren Conway', 'Managing Director', 'info@languages.ac.nz', '+64 9 309 0615', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. English language school for international students, single Auckland CBD campus, operating since 1977/78, independently owned since a 2017 management buyout from the founders. Named Managing Director Darren Conway on own "Our People" page; email from own Contact Us page (general address, tied to his named/titled bio on the same site). MX ok (languages.ac.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Languages International Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@languages.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Atelier', 'Hospitality', 'https://www.atelierkrd.co.nz', NULL, '292 Karangahape Road, Newton, Auckland 1010', 'Matt Gossett', 'Co-owner', 'hello@atelierkrd.co.nz', '+64 9 873 4657', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. French-tapas restaurant and wine bar on K Road. Named Co-owner Matt Gossett per NZ Herald coverage (July 2025); email published on own Contact page. MX ok (atelierkrd.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Atelier'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@atelierkrd.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Chapel Bar & Bistro', 'Hospitality', 'https://www.chapel.co.nz', NULL, '147 Ponsonby Road, Auckland 1011', 'Kyle Anderson', 'Director/Owner', 'bar@chapel.co.nz', '+64 9 360 0996', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Bar/bistro on Ponsonby Road. Named Director/owner Kyle Anderson per NZ Herald receivership coverage; business restructured in 2024 under a new operating company still ultimately owned by Kyle & Deborah Anderson - fresh ownership is a good opener. Email published in the site''s own schema.org contact markup. MX ok (chapel.co.nz -> 1stdomains mail).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Chapel Bar & Bistro'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('bar@chapel.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Farina', 'Hospitality', 'https://www.farina.co.nz', NULL, '244 Ponsonby Road, Ponsonby, Auckland', 'Sergio Maglione', 'Owner', 'info@farina.co.nz', '09 390 6213', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Italian restaurant on Ponsonby Road, recently reopened after a full renovation - good pitch moment as they re-establish vendor relationships. Named Owner Sergio Maglione (and co-owner Mike Ross) per NZ Herald review; email from own Contact page. MX ok (farina.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Farina'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@farina.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select '09 Thrive', 'Clinic/Other', 'https://09thrive.co.nz', NULL, 'Unit 2, 49 Sainsbury Road, St Lukes Business Park, Mount Albert, Auckland 1025', 'Krista Sandford-Hill', 'Founder', 'krista@09thrive.co.nz', '021 1588776', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Independent CrossFit box (Built To Thrive CrossFit), Mt Albert business park, not home-based. Named Founder Krista Sandford-Hill cross-verified on own site and CrossFit.com''s official affiliate registry at the same address. Email from own homepage/contact. MX ok (09thrive.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('09 Thrive'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('krista@09thrive.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CrossFit JGN', 'Clinic/Other', 'https://jgncrossfit.com', 'approx 8', '16c View Road, Henderson, Auckland 0612', 'Jamie Henry', 'Director', 'juggernautfitness1@gmail.com', '021 0262 4659', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Independent CrossFit box, Henderson, unusually large fully-named staff roster (8 incl. 2 Directors + an Operations lead) for a single-site box. Recently rebranded/re-affiliated from "Juggernaut Fitness" to official CrossFit JGN status - good opener re the rebrand. Named Director Jamie Henry (co-Director Malakai Otutaha), email from own homepage "Find Us" section (the business''s own published gmail address, not a directory pull). MX ok (gmail.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CrossFit JGN'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('juggernautfitness1@gmail.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CrossFit Hibiscus Coast', 'Clinic/Other', 'https://cfhc.co.nz', NULL, '4/675 Whangaparaoa Road, Stanmore Bay, Whangaparaoa 0932', 'Julz Halkyard', 'Owner & Head Coach', 'info@crossfithibiscuscoast.co.nz', '021 054 1349', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Independent CrossFit box, Hibiscus Coast, est. 2012. Named Owner & Head Coach Julz Halkyard matches own site and CrossFit.com''s official affiliate directory. Whangaparaoa is a satellite town roughly 35-45 min from the CBD - flag for service-radius/logistics before dialling. Email domain (crossfithibiscuscoast.co.nz) differs from the vanity site (cfhc.co.nz, which carries no MX itself) - MX ok on the email''s own domain, crossfithibiscuscoast.co.nz -> Google Workspace.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CrossFit Hibiscus Coast'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crossfithibiscuscoast.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Jag Kitchens', 'Clinic/Other', 'https://www.jagkitchens.co.nz', NULL, 'Unit 2, 1 Bishop Dunn Place, Flat Bush, Auckland 2013', 'Jen McLagan, Nick McLagan and Neal Parker', 'Owners', 'info@jagkitchens.co.nz', '09 271 3131', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Kitchen & joinery design/manufacture showroom with its own factory, Flat Bush - second-generation family business. Named Owners Jen McLagan, Nick McLagan and Neal Parker on own About page; recent ownership change (new co-owner Neal Parker) is a good opener. Email from own site footer/contact. MX ok (jagkitchens.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Jag Kitchens'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@jagkitchens.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -101,3 +174,18 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Allely Estate', 'Hospitality', 'https://www.allelyestate.co.nz', NULL, '393 State Highway 16, Kumeu, Auckland', NULL, NULL, 'info@allelyestate.co.nz', '09 412 7206', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Function/wedding/corporate event venue, Kumeu. Site mentions only an unnamed "Client Manager" role, no individual named, so capped at B. Email decoded from own site''s Cloudflare email-protection link. MX ok (allelyestate.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Allely Estate'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@allelyestate.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'CodeBlue', 'Offices', 'https://codeblue.co.nz', NULL, 'Level 5, 5/12 Normanby Road, Mount Eden, Auckland 1024', 'James Muir', 'Sales Manager', 'servicedesk@codeblue.co.nz', '0508 487 378', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Managed IT services provider, single Mt Eden branch (confirmed - national NZ/Australia MSP but only one Auckland branch, so does not trip the 3+ site rule). Named Sales Manager James Muir identified on own site''s branch page, but email is the general service-desk address, not personally tied to him, so capped at B. MX ok (codeblue.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('CodeBlue'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('servicedesk@codeblue.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Esplanade Hotel', 'Hospitality', 'https://www.esplanadehotel.co.nz', NULL, '1 Victoria Road, Devonport, Auckland', NULL, NULL, 'reservations@esplanadehotel.co.nz', '+64 9 445 1291', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Boutique heritage hotel, Devonport waterfront - 16-17 rooms, restaurant, 2 bars, 3 function/conference venues, substantial operation. No named decision-maker found on own site. Email from own Contact section. MX ok (esplanadehotel.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Esplanade Hotel'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reservations@esplanadehotel.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Neo Design', 'Clinic/Other', 'https://neodesign.co.nz', NULL, '96 Hillside Road, Glenfield, Auckland 0627', NULL, NULL, 'info@neodesign.co.nz', '09 443 4461', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Custom kitchens/bathrooms/cabinetry showroom with its own 6,000 sq ft factory, Glenfield, trading since 1991. Current live site''s team page no longer names any individual (an archived 2019 page named directors who may have since left), so capped at B. Email confirmed on current live site. MX ok (neodesign.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Neo Design'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@neodesign.co.nz'));
