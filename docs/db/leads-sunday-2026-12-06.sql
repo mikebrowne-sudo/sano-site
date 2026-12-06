@@ -2,9 +2,23 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 126 | A: 104 | B: 22
+-- Total: 127 | A: 105 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 52 (41%) | Education: 29 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+--   Offices: 53 (42%) | Education: 29 (23%) | Hospitality: 28 (22%) | Clinic/Other: 17 (13%)
+-- Batch 33 (23:55 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [CBD/Newmarket/Parnell/Mt Eden/North Shore freight forwarding & customs brokers (outside the
+--   industrial suburbs already mined); boutique recruitment in West/South Auckland + independent
+--   importers/wholesalers with an office]): the recruitment/importer fork found 1 A-grade (84
+--   Recruitment, Takapuna, named Founder & MD Mark Fisher - genuinely independent from Consult
+--   Recruitment which is a chain in the same suburb) after confirming Draft NZ (named founder only
+--   via third-party HCAMAG, own site has no name) and the importer/wholesaler niche generally
+--   (Mt Meru, French Country Collections, Idiya) as thin/unnamed on their own sites. The freight
+--   fork found 0 usable leads - Hemisphere Freight (named founders but no email anywhere on site),
+--   Crawford & Walker and Transolve (unreachable domains) - this niche outside the industrial
+--   suburbs is now confirmed thin too. Verified 84 Recruitment for dedup (clean) and MX (pass)
+--   before insertion. West/South Auckland recruitment specifically (Henderson/New Lynn/Manukau/
+--   Papatoetoe) remains unconfirmed-dead rather than exhausted - worth a direct attempt if time
+--   allows, though most categories are now showing strong diminishing returns across the board.
 -- Batch 32 (23:50 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
 --   [insurance brokers via FSPR-register-style discovery in North Shore beyond Albany/West
 --   Auckland/South Auckland; one more ECE push in Pukekohe/Papakura/Te Atatu/Titirangi/Birkenhead/
@@ -1074,6 +1088,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Elan Insurance', 'Offices', 'https://elan.co.nz', NULL, '1 George Street, Newmarket, Auckland 1023', 'Richard Pykett', 'Founder & Adviser', 'info@elan.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Independent insurance brokerage, Newmarket, not part of an AUB-Group-style chain. Named Founder & Adviser Richard Pykett confirmed on own About page (he and wife Barbara Pykett established the group in 1992). Email published on own site. MX ok (elan-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Elan Insurance'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@elan.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select '84 Recruitment', 'Offices', 'https://84recruitment.co.nz', NULL, 'Level 1, B:HIVE building, Smales Farm, 74 Taharoto Road, Takapuna, Auckland', 'Mark Fisher', 'Founder & Managing Director', 'info@84recruitment.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Permanent/temp recruitment agency, Takapuna, genuinely independent (separate from Consult Recruitment, already confirmed a chain in the same suburb). Named Founder & Managing Director Mark Fisher confirmed on own site. General own-domain email published on own site. MX ok (84recruitment-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('84 Recruitment'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@84recruitment.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
