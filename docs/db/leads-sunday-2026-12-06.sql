@@ -2,9 +2,31 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 38 | A: 30 | B: 8
+-- Total: 43 | A: 34 | B: 9
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 15 (39%) | Education: 10 (26%) | Hospitality: 8 (21%) | Clinic/Other: 5 (13%)
+--   Offices: 18 (42%) | Education: 12 (28%) | Hospitality: 8 (19%) | Clinic/Other: 5 (12%)
+-- Batch 4 (17:25 NZT Sunday, coordinator, 16:05 firing, from three parallel report-only forks
+--   targeting Offices [Papakura/Drury/Pukekohe, and separately Glen Eden/Titirangi/Hillsborough/
+--   Mangere/Flat Bush/Botany] and Education [South Auckland ECE/PTE]): added 4 A-grade (2 Offices:
+--   Tael Solutions Glen Eden chartered accountants, Mana Law East Tamaki; 2 Education: Oceania
+--   Career Academy Mangere NZQA Pasifika workforce PTE, Young Petals ELC Drury) and 1 B-grade
+--   (Complete Legal, a South Auckland family-law firm with two offices in Papakura and Pukekohe,
+--   ~18 staff, named Director Grant Litchfield but only a general inbox tied to him). Caught and
+--   EXCLUDED a duplicate: one parallel fork re-surfaced "Caliber Design" (same company, same East
+--   Tamaki address, same email daniel.duplessis@caliberdesign.co.nz already added in batch 2) -
+--   correctly identified via a fresh grep of this file before writing, not re-inserted. Held back 5
+--   more verified B-grade candidates to keep the ratio near ~20% (Hunter Withers Pukekohe
+--   accountants, Hurley Architects Pukekohe, Vision College Papakura PTE, People Potential Papakura
+--   PTE, South Pacific Insurance Brokers Hillsborough - see scratchpad pending-b-grade.md). This
+--   round confirmed the Papakura/Drury/Pukekohe/Takanini/Manurewa and Glen Eden/Titirangi/
+--   Hillsborough/Blockhouse Bay/Mangere/Mangere Bridge suburb clusters are now thin for BOTH Offices
+--   and Education - low-density residential suburbs dominated by 1-4 person boutique practices
+--   below the 5-staff floor, or firms already mined in prior sessions (Chester Grey, Drumm Nevatt &
+--   Associates, Murray Sharma & Associates, Pukekohe Christian School all hit as confirmed dupes
+--   this round). Recommend future batches tonight pivot to suburbs not yet tried: Howick-proper
+--   (law/accounting, flagged as promising by this round's dead-end notes), North Shore further out
+--   (Browns Bay/Albany CBD further coverage), or revisit Hospitality/Clinic-Other now that Offices/
+--   Education have caught up to their targets.
 -- Batch 3 (17:10 NZT Sunday, coordinator, 16:05 firing, from three parallel report-only forks
 --   targeting Offices [Grafton/Eden Terrace/Penrose/Rosedale, and separately Remuera/Onehunga] and
 --   Education [Avondale outdoor-ed PTE, Ardmore flight training, independent hairdressing PTE]):
@@ -215,6 +237,27 @@ select 'AdventureWorks Limited', 'Education', 'https://www.adventureworks.co.nz'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('AdventureWorks Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@adventureworks.co.nz'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Tael Solutions Ltd', 'Offices', 'https://www.taelsolutions.nz', NULL, 'Unit 1, 66 Glenmall Place, Glen Eden, Auckland 0602', 'Natasha McDowall', 'CEO & Founder', 'info@tael.co.nz', '+64 9 869 2200', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Chartered accountants / business advisory firm ("Tael Business Advisors"), Glen Eden. Named CEO & Founder Natasha McDowall (co-director Elton McDowall also named) on own site; site describes distinct office management/customer service/accounting/strategic planning functions implying a team beyond the two named leaders. Email from own Contact Us and Our People pages. MX ok (tael.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Tael Solutions Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@tael.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mana Law', 'Offices', 'https://manalaw.co.nz', 'approx 7', 'First Floor, 320 Ti Rakau Drive, East Tamaki, Auckland 2013', 'Kevin K.H. Lo', 'Director', 'kevin.lo@manalaw.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Law firm (property, commercial, trust law), East Tamaki, 7+ staff named on own site (2 Directors + Senior Solicitor + Solicitor + 3 further named staff). Named Director Kevin K.H. Lo, personal email on own Meet the Team page. MX ok (manalaw.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mana Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kevin.lo@manalaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Oceania Career Academy', 'Education', 'https://www.oca.nz', 'approx 15', '3A Rennie Drive, Mangere, Auckland', 'Anthony Tuitahi', 'Executive Director', 'info@oca.nz', '0800 622 871', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. NZQA-registered PTE (Pasifika workforce/career-pathways training), Mangere, ~15 staff per NZQA evaluation report. Named Executive Director Anthony Tuitahi (also named: Executive Chair and General Manager) on own Our Team page. Email from own Our Team and Contact Us pages. MX ok (oca.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Oceania Career Academy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@oca.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Young Petals Early Learning Centre Drury Limited', 'Education', 'https://www.youngpetals.co.nz', NULL, '12A Cross Street, Drury, Auckland 2113', 'Sujata Patel', 'Centre Owner/Manager', 'hello@youngpetals.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Early childhood education centre, Drury, single site (relicensed under this ownership in 2018, no evidence of other branches). Named Centre Owner/Manager Sujata Patel (co-owner Jitu Patel also named) on own Our Team page. Email from own homepage/contact. MX ok (youngpetals.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Young Petals Early Learning Centre Drury Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@youngpetals.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -256,3 +299,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Unique Academy of Hair & Beauty Limited', 'Education', 'https://uniqueacademy.co.nz', NULL, '91 Edinburgh Street, Pukekohe, Auckland', 'Ezaira Santos', NULL, 'admin@uniqueacademy.co.nz', '09 590 1048', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Education. NZQA-registered independent hairdressing & beauty PTE with an in-house Academy Salon, Pukekohe - specifically sought out as a non-chain alternative to the already-flagged 5-site Servilles brand. Ezaira Santos named as lead educator on both the NZQA official provider register and the business''s own site, but neither source states a formal owner/director/principal title, so capped at B. Email published on own contact page. MX ok (uniqueacademy.co.nz -> 1stdomains mail).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Unique Academy of Hair & Beauty Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@uniqueacademy.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Complete Legal Limited', 'Offices', 'https://completelegal.co.nz', 'approx 18', 'Unit 4, Ground Floor, Selwyn Centre, 182 Great South Road, Papakura, Auckland 2244', 'Grant Litchfield', 'Director', 'info@completelegal.co.nz', '(09) 238 7004', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Family law and general practice firm, two South Auckland offices (Papakura and Pukekohe - not a 3+ Auckland site chain), ~18 staff named on own team page. Named Director Grant Litchfield (co-founded with his wife Helen in 2015) identified with role on his own bio page, but only a general inbox is published, not tied to him personally, so capped at B. MX ok (completelegal.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Complete Legal Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@completelegal.co.nz'));
