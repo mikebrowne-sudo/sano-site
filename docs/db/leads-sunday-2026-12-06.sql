@@ -2,9 +2,28 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 106 | A: 86 | B: 20
+-- Total: 107 | A: 87 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 45 (42%) | Education: 26 (25%) | Hospitality: 24 (23%) | Clinic/Other: 11 (10%)
+--   Offices: 46 (43%) | Education: 26 (24%) | Hospitality: 24 (22%) | Clinic/Other: 11 (10%)
+-- Batches 17-20 (22:12-22:55 NZT Sunday, coordinator, 21:05 firing): four consecutive research
+--   rounds (8 parallel forks total) across a wide spread of niches came back almost entirely dry or
+--   duplicate - confirming tonight's easy ground is now heavily mined out. Niches tried and
+--   confirmed dead/exhausted this stretch (do not re-research any of these for the rest of the
+--   campaign): West Auckland accountants/law firms (2 candidates found were both exact duplicates -
+--   McLean Law already in 2026-11-29 batch, Davenports West already in seed-7.sql under a slightly
+--   different legal-suffix name); boutique hotels/motels/function venues anywhere in Auckland;
+--   independent/private schools, music/dance schools, standalone event/wedding venues; independent
+--   retail showrooms and car/boat/appliance/flooring dealers; independent travel agencies (one
+--   near-miss, 360edge Glendowie, flagged as possibly home-based so not used) and funeral homes (all
+--   either 3+-site chains or now part of InvoCare/Propel corporate groups); independent audiology
+--   clinics and genuinely non-franchise boutique real estate agencies; a second architecture/
+--   insurance-broker sweep in South/West Auckland/North Shore (one flagged Jurado Architects
+--   candidate had a co-working-space address conflict, not used). Added 1 A-grade from a second
+--   freight-forwarding sweep in industrial suburbs (Penrose/Mt Wellington/East Tamaki/Wiri/Otahuhu/
+--   Airport Oaks): Freight Direct NZ Ltd, Penrose, named founder/MD with personal email. IT/MSP
+--   firms in the same industrial suburbs were also thin (no A-grade). Given how dry this stretch
+--   was, the next batch should either try a genuinely different category framing or accept a slower
+--   per-batch yield for the remainder of tonight's firing.
 -- Batch 16 (22:12 NZT Sunday, coordinator, 21:05 firing, from two parallel report-only forks
 --   targeting Hospitality + standout Clinic/Other in fresh East Auckland ground [Howick/Pakuranga/
 --   Botany/East Tamaki/Highland Park/Bucklands Beach/Half Moon Bay] and fresh Offices niches
@@ -745,6 +764,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Web Guys', 'Offices', 'https://thewebguys.co.nz', 'approx 20', 'Unit 1/114 St Georges Bay Road, Parnell, Auckland 1052', 'Sam Raines', 'Founder / Managing Director', 'hello@thewebguys.co.nz', '09 390 8909', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique Auckland-founded digital/web agency, Parnell, ~20 staff per own careers page (small Australia office too, not a multi-Auckland-site chain). Named Founder/MD Sam Raines with email published under his name on own /contact page. MX ok (thewebguys.co.nz -> Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Web Guys'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@thewebguys.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Freight Direct NZ Limited', 'Offices', 'https://www.freightdirect.co.nz', NULL, 'Penrose, Auckland (also a Drury warehouse - both Auckland, within the 1-2 site allowance)', 'Rahul Varma', 'Founder & Managing Director', 'rahul@freightdirect.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique Auckland-founded (2006) freight forwarding/customs brokerage/3PL warehousing firm. Named founder plus three other named staff (Mayura Varma, Director Finance & HR; Natasha Makutu, Ops Manager; Mike Tuiloma, Warehouse Manager) each with personal emails on own /about-us page. Staff size left NULL - a third-party estimate suggested 11-50 but the firm also runs Wellington/Christchurch operations so true Auckland-only headcount is unconfirmed; worth a quick sanity check before outreach. MX ok (freightdirect.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Freight Direct NZ Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('rahul@freightdirect.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
