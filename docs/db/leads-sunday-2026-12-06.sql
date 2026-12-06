@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 105 | A: 85 | B: 20
+-- Total: 106 | A: 86 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 44 (42%) | Education: 26 (25%) | Hospitality: 24 (23%) | Clinic/Other: 11 (10%)
+--   Offices: 45 (42%) | Education: 26 (25%) | Hospitality: 24 (23%) | Clinic/Other: 11 (10%)
+-- Batch 16 (22:12 NZT Sunday, coordinator, 21:05 firing, from two parallel report-only forks
+--   targeting Hospitality + standout Clinic/Other in fresh East Auckland ground [Howick/Pakuranga/
+--   Botany/East Tamaki/Highland Park/Bucklands Beach/Half Moon Bay] and fresh Offices niches
+--   [independent financial planning/wealth management/mortgage brokers; boutique digital/web/
+--   branding agencies, distinct from the advertising/PR/media niche already found weak]): the East
+--   Auckland sweep came back completely dry (0 A, 0 B) - that ground is dominated by chains (Star
+--   Group, Pet Doctors, fitness franchises) or businesses with no email published anywhere on their
+--   own basic/template sites, even checking raw HTML/schema markup. Financial planning/mortgage
+--   brokers were also thin (named directors mostly surface only in third-party trade-press, not on
+--   their own sites). Added 1 A-grade (The Web Guys, boutique Parnell digital/web agency, ~20 staff,
+--   named Founder/MD Sam Raines with personal-page email). Held back 2 B-grade (Star Mortgage &
+--   Insurance Albany - named founder unconfirmed on own site; Mortgage Managers Hobsonville - named
+--   advisers with personal emails but no decision-maker title) to protect the B-ratio. Confirmed
+--   East Auckland hospitality/clinics and financial-advice firms as thin ground - don't re-mine
+--   either. Offices remains the only category meaningfully over target (42%); next batches should
+--   keep favouring Education/Hospitality/Clinic-Other, or accept Offices staying slightly over since
+--   it is still the most reliable yield.
 -- Batch 15 (21:55 NZT Sunday, coordinator, 21:05 firing, from two parallel report-only forks
 --   targeting standout-only Clinic/Other [Remuera/Epsom/St Heliers/Mission Bay/Glendowie/Ellerslie/
 --   Royal Oak/One Tree Hill/Sandringham/Mt Roskill] and fresh Offices suburbs [boutique accountants/
@@ -723,6 +740,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Engineering Collective', 'Offices', 'https://tec.net.nz', NULL, 'Suite B, Unit F, Building 3, 195 Main Highway, Ellerslie, Auckland 1051', 'Greg Davies', 'Director', 'info@tec.net.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique structural engineering consultancy, Ellerslie, founded 2020. Named Director Greg Davies (also Tina Nelson, Operations Manager) per ArchiPro professional-directory listing. Email confirmed on own site at https://tec.net.nz (general address, decision-maker separately named). MX ok (tec.net.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Engineering Collective'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@tec.net.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Web Guys', 'Offices', 'https://thewebguys.co.nz', 'approx 20', 'Unit 1/114 St Georges Bay Road, Parnell, Auckland 1052', 'Sam Raines', 'Founder / Managing Director', 'hello@thewebguys.co.nz', '09 390 8909', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique Auckland-founded digital/web agency, Parnell, ~20 staff per own careers page (small Australia office too, not a multi-Auckland-site chain). Named Founder/MD Sam Raines with email published under his name on own /contact page. MX ok (thewebguys.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Web Guys'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@thewebguys.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
