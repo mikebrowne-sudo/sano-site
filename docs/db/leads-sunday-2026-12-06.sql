@@ -2,9 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 123 | A: 101 | B: 22
+-- Total: 124 | A: 102 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 51 (41%) | Education: 29 (24%) | Hospitality: 28 (23%) | Clinic/Other: 15 (12%)
+--   Offices: 51 (41%) | Education: 29 (23%) | Hospitality: 28 (23%) | Clinic/Other: 16 (13%)
+-- Batch 30 (23:40 NZT Sunday, coordinator, 23:05 firing, from two more parallel report-only forks
+--   [more showroom verticals - bathroom/tile/lighting/flooring/pool & spa/outdoor furniture,
+--   avoiding Mt Wellington/Parnell for this niche; vet/dental/physio standout sweep specifically in
+--   Mt Wellington and Henderson, not reached by earlier passes]): the showroom fork found 1 A-grade
+--   (The PoolHouse, Henderson pool/spa showroom, named Co-owner/MD Chris Connors via an NZ Herald
+--   sponsored article) after confirming Sarsfield Brooke (named directors third-party-only, caps at
+--   B) and tile/flooring/carpet showrooms generally as franchise-dominated or contact-less. The
+--   vet/dental/physio fork found 0 usable leads - Abbotts Way Vet and CareVets Mt Wellington
+--   confirmed as VetPartners/CareVets chains, Waitakere Physiotherapy confirmed chain-like (part of
+--   a multi-clinic "Massey Physiotherapy" group), and McIntosh Dental Henderson too unreliable
+--   (stale/conflicting directory data, no own site found) - Mt Wellington and Henderson now
+--   confirmed thin for vet/dental/physio specifically. Verified The PoolHouse for dedup (clean) and
+--   MX (pass) before insertion. Showrooms continue to be this category's most productive fresh
+--   angle (3 found so far: Kitchen Mania, Cavit+Co, The PoolHouse) - worth one more sweep of
+--   different showroom types/suburbs if time allows, while other Clinic/Other sub-niches (vet,
+--   dental, physio, gym/martial-arts) are now largely exhausted for tonight.
 -- Batch 29 (23:35 NZT Sunday, coordinator, 23:05 firing, from a synchronous fork directive: revisit
 --   Forge Creative and Authentic Digital via direct site fetch, and try furniture/kitchen/bathroom
 --   showrooms): Forge Creative (forge.co.nz) and Authentic Digital (authenticdigital.nz) both
@@ -1010,6 +1026,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Cavit+Co', 'Clinic/Other', 'https://cavitco.com', NULL, '463 Parnell Road, Parnell, Auckland 1052', 'Debbie Cavit', 'Founder', 'hello@cavitco.com', '09 358 3771', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (showroom). Boutique home-furnishings importer/showroom, Parnell, single site, founded 1991. Named Founder Debbie Cavit confirmed on own site. Email published in own site''s contact panel. MX ok (cavitco-com.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Cavit+Co'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@cavitco.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The PoolHouse', 'Clinic/Other', 'https://thepoolhouse.co.nz', NULL, '27 The Concourse, Henderson, Auckland', 'Chris Connors', 'Co-owner and Managing Director', 'sales@thepoolhouse.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (showroom). Pool/spa display showroom (fibreglass pools), Henderson, single site, no evidence of a franchise structure. Named Co-owner and Managing Director Chris Connors confirmed via an NZ Herald sponsored article ("Connors bought the business after a frustrating experience trying to buy a pool himself"). Email published on own site. MX ok (thepoolhouse-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The PoolHouse'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@thepoolhouse.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
