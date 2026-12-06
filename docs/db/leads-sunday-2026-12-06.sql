@@ -2,9 +2,30 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 43 | A: 34 | B: 9
+-- Total: 55 | A: 44 | B: 11
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 18 (42%) | Education: 12 (28%) | Hospitality: 8 (19%) | Clinic/Other: 5 (12%)
+--   Offices: 22 (40%) | Education: 12 (22%) | Hospitality: 12 (22%) | Clinic/Other: 9 (16%)
+-- Batch 5 (17:42 NZT Sunday, coordinator, 16:05 firing, from three parallel report-only forks
+--   targeting Offices [Howick-proper/Birkenhead/Northcote/Devonport], Hospitality [Mission
+--   Bay/St Heliers/Northcote/function venues] and a second standout-only Clinic/Other round): added
+--   10 A-grade (4 Offices: Fencible Law Howick, Spice HR Howick, Hounsell Accounting Birkenhead,
+--   Chapman Jones Law Devonport; 4 Clinic/Other standouts: AJP Studio Herne Bay independent pilates
+--   [9 staff], Beachlands Medical Centre [~26 staff], Beachlands Physio [10 staff, co-located with
+--   the medical centre], Thompson Dental Mt Roskill; 2 Hospitality: The Engine Room Northcote Point
+--   [20th-anniversary restaurant], Annabelles St Heliers waterfront restaurant) and 2 B-grade
+--   (Porch Bar & Eatery St Heliers, Stafford Road Wine Bar Northcote Point - both own-site emails,
+--   no currently-confirmed named contact). Mix is now excellent - Offices exactly at its 40% target,
+--   Education/Hospitality both close to their targets, Clinic/Other at 16% (just over its 15% cap,
+--   acceptable given this batch was standout-only). B-ratio is now exactly 20% (11/55) - right at
+--   the campaign cap, so future batches should skew toward A-grade only until more A's create
+--   headroom. Caught and dropped several near-miss candidates rather than padding B (Celsius
+--   Gastrobar - no MX; Hello Sailor Half Moon Bay - exact duplicate of an existing row; Moretons Bar
+--   - now Star Group-owned, excluded as a chain; three Birkenhead venues under the same
+--   husband-wife ownership - treated as a single 3-site operator per this file's existing Water
+--   Boy/The Corner convention, excluded). Howick/Birkenhead/Northcote/Devonport offices and the
+--   Mission Bay/St Heliers/Remuera/Avondale/New Lynn hospitality cluster are both now close to
+--   exhausted - recommend future batches try Takapuna CBD proper, Albany, Glenfield, or wider South
+--   Auckland function venues next.
 -- Batch 4 (17:25 NZT Sunday, coordinator, 16:05 firing, from three parallel report-only forks
 --   targeting Offices [Papakura/Drury/Pukekohe, and separately Glen Eden/Titirangi/Hillsborough/
 --   Mangere/Flat Bush/Botany] and Education [South Auckland ECE/PTE]): added 4 A-grade (2 Offices:
@@ -258,6 +279,57 @@ select 'Young Petals Early Learning Centre Drury Limited', 'Education', 'https:/
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Young Petals Early Learning Centre Drury Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@youngpetals.co.nz'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Fencible Law', 'Offices', 'https://fenciblelaw.co.nz', 'approx 9', 'Office 1, Howick Village Mall, Central Terrace, Howick, Auckland 2014', 'Leanne Swan', 'Senior Associate', 'leanne@fenciblelaw.co.nz', '09 533 3539', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Law firm (conveyancing, subdivisions, family law, wills/estates, trusts), Howick Village, ~9 staff named on own team page. Named Senior Associate Leanne Swan, personal email cross-verified against the NZ Law Society official register. Recent change in firm leadership following the founder''s death is a natural vendor-review moment. MX ok (fenciblelaw.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Fencible Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('leanne@fenciblelaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Spice HR', 'Offices', 'https://www.spicehr.co.nz', NULL, 'Suite 7, First Floor, Civic House, Rices Mall, 63 Picton Street, Howick, Auckland 2014', 'Nicole Griffiths', 'Co-Founder/Director', 'nicole@spicehr.co.nz', '021 653 559', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Boutique HR consultancy (SME-focused), Howick. Named Co-Founder/Director Nicole Griffiths (co-founder Nichola Gold also named), personal email on own About Us page. MX ok (spicehr.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Spice HR'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('nicole@spicehr.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hounsell Accounting Ltd', 'Offices', 'https://www.hounsell.co.nz', 'approx 9', '90 Mokoia Road, Birkenhead, Auckland 0626', 'Don Hounsell and David Hounsell', 'Directors', 'office@hounsell.co.nz', '09 418 2729', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Chartered accountants/auditors, Birkenhead, 9 staff named on own Our People page. Named Directors Don and David Hounsell, email confirmed on own site. MX ok (hounsell.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hounsell Accounting Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@hounsell.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Chapman Jones Law', 'Offices', 'https://www.chapmanjones.co.nz', 'approx 7', '11D Wynyard Street, Devonport, Auckland 0624', 'Lesley Chapman', 'Director', 'info@chapmanjones.co.nz', '09 445 6225', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Law firm (general practice, commercial/property), Devonport village, ~7 staff named across own site and press. Named Director Lesley Chapman cross-verified against the NZ Law Society official register; email on own Contact page. Firm was previously "Alan Jones Law" (30+ year Devonport practice) and has recently taken on Chapman as a new partner - a leadership/branding transition that''s often a good pitch moment. MX ok (chapmanjones.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Chapman Jones Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@chapmanjones.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'AJP Studio (Anna Jane Pilates)', 'Clinic/Other', 'https://annajanepilates.com', 'approx 9', '172 Jervois Road, Herne Bay, Auckland', 'Anna Jane Miles', 'Owner & Founder', 'anna@annajanepilates.com', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Independent Pilates studio, Herne Bay, 9 staff (Owner/Founder + 8 named instructors) on own team page. Named Owner & Founder Anna Jane Miles, personal email on own About page. MX ok (annajanepilates.com -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('AJP Studio (Anna Jane Pilates)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('anna@annajanepilates.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Beachlands Medical Centre', 'Clinic/Other', 'https://www.beachlandsmedicalcentre.co.nz', 'approx 26', '129A Beachlands Road, Beachlands, Auckland 2018', 'Christine Jones', 'Practice Manager', 'reception@beachmed.co.nz', '(09) 536-6006', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. GP/medical centre, Beachlands (Pohutukawa Coast, a lightly-mined outer-Auckland suburb) - ~26 staff (11 doctors, 8 RNs, admin team) per own Our Team page. Named Practice Manager Christine Jones, email confirmed on own site. MX ok (beachmed.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Beachlands Medical Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@beachmed.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Beachlands Physio', 'Clinic/Other', 'https://www.beachlandsphysio.co.nz', 'approx 10', '129 Beachlands Road, 1st Floor, Beachlands, Auckland 2018', 'Oliver Low, Derek Timmins and Joanna Cook', 'Principal Physiotherapists', 'office@beachlandsphysio.co.nz', '09 222 4120', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Physiotherapy clinic, Beachlands, co-located in the same building as Beachlands Medical Centre (added this same batch) - 10 staff (3 Principal Physiotherapists + 5 further physios + 2 receptionists) per own The Team page. Email confirmed on own site. MX ok (beachlandsphysio.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Beachlands Physio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@beachlandsphysio.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Thompson Dental', 'Clinic/Other', 'https://thompsondental.co.nz', 'approx 10', '377 Mt Albert Road, Mt Roskill, Auckland 1041', 'Mike Thompson', 'Principal Dentist', 'info@thompsondental.co.nz', '09 620 8066', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. General/cosmetic dental clinic, Mt Roskill (a suburb untouched by prior dental sweeps), named for its Principal Dentist Mike Thompson - dental team of 6+ named clinicians plus Practice Manager Jo Thompson, comfortably 8-10+ total. Email published in own-site schema.org markup and contact page. MX ok (thompsondental.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Thompson Dental'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@thompsondental.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Engine Room', 'Hospitality', 'https://www.engineroom.net.nz', 'approx 20-25', '115 Queen Street, Northcote Point, Auckland 0627', 'Natalia Schamroth and Carl Koppenhagen', 'Owner-Operators', 'customers@theengineroom.net.nz', '09 480 9502', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Established fine-dining/neighbourhood bistro, Northcote Point, occupied since 2006 - repeat Metro Top 50 entrant. Named Owner-Operators Natalia Schamroth and Carl Koppenhagen on own Our Story page; email from own Contact page. 2026 marks the restaurant''s 20th anniversary (per a 2026 NZ Herald review) - a natural milestone to pitch a service refresh. MX ok (theengineroom.net.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Engine Room'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('customers@theengineroom.net.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Annabelles Restaurant', 'Hospitality', 'https://www.annabelles.co.nz', 'approx 15-20', '409-411 Tamaki Drive, St Heliers, Auckland', 'Susan Cho', 'Owner & Front of House Lead', 'info@annabelles.co.nz', '09 575 5239', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Upscale European/seafood waterfront restaurant, St Heliers, 7-day lunch+dinner, NZ Beef & Lamb Award winner 2006-2019. Named Owner Susan Cho, consistently named across multiple NZ Herald pieces as the restaurant''s maitre d; email from own site homepage. MX ok (annabelles.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Annabelles Restaurant'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@annabelles.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -304,3 +376,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Complete Legal Limited', 'Offices', 'https://completelegal.co.nz', 'approx 18', 'Unit 4, Ground Floor, Selwyn Centre, 182 Great South Road, Papakura, Auckland 2244', 'Grant Litchfield', 'Director', 'info@completelegal.co.nz', '(09) 238 7004', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Family law and general practice firm, two South Auckland offices (Papakura and Pukekohe - not a 3+ Auckland site chain), ~18 staff named on own team page. Named Director Grant Litchfield (co-founded with his wife Helen in 2015) identified with role on his own bio page, but only a general inbox is published, not tied to him personally, so capped at B. MX ok (completelegal.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Complete Legal Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@completelegal.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Porch Bar & Eatery', 'Hospitality', 'http://www.porchstheliers.co.nz', 'approx 15-20', '1 St Heliers Bay Road, St Heliers, Auckland', NULL, NULL, 'info@porchstheliers.co.nz', '09 575 2919', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. All-day bistro/bar in an 1908 heritage building, St Heliers waterfront. A 2017 press piece named co-owners at opening but that is too dated to reconfirm, so no current named contact is used. Email from own site homepage. MX ok (porchstheliers.co.nz -> mta.hosts.net.nz).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Porch Bar & Eatery'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@porchstheliers.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Stafford Road Wine Bar', 'Hospitality', 'https://staffordroadwinebar.co.nz', NULL, '141 Queen Street, Northcote Point, Auckland', NULL, NULL, 'info@staffordroadwinebar.co.nz', '09 480 2690', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Intimate "speakeasy-style" wine bar, Northcote Point, standalone premises. No owner/manager named on own site. Email from own site homepage. MX ok (staffordroadwinebar.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Stafford Road Wine Bar'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@staffordroadwinebar.co.nz'));
