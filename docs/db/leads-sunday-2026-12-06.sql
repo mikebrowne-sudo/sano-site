@@ -2,9 +2,30 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 55 | A: 44 | B: 11
+-- Total: 60 | A: 48 | B: 12
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 22 (40%) | Education: 12 (22%) | Hospitality: 12 (22%) | Clinic/Other: 9 (16%)
+--   Offices: 26 (43%) | Education: 13 (22%) | Hospitality: 12 (20%) | Clinic/Other: 9 (15%)
+-- Batch 6 (17:55 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
+--   targeting Offices [Epsom/Mt Eden/Milford further coverage, after North Shore coastal suburbs
+--   Half Moon Bay/Bucklands Beach/Murrays Bay/Mairangi Bay/Castor Bay/Beach Haven/Greenhithe proved
+--   barren - residential beach suburbs with little real office stock] and Education [music/art/drama
+--   schools and fresh NZQA trade PTEs, also found exceptionally thin after exhausting the niche]):
+--   added 4 A-grade Offices (Sellar Bone & Partners Epsom law firm, HPCA Limited Milford chartered
+--   accountants, Young+Richards Mt Eden architecture studio, Morrison Architects Mt Eden) and 1
+--   B-grade Education (Edvance Limited, Epsom NZQA workplace-literacy/leadership PTE, ~13 staff,
+--   named Associate Director but general email only). Held back a second Education B-grade
+--   candidate (Transformation Academy, Northcote youth foundation-skills PTE) to keep the B-ratio
+--   exactly at the 20% cap - its named contact is weaker (two different people, no confirmed title
+--   for either) - see scratchpad pending-b-grade.md. Mix is now very tight: Offices 43% (slightly
+--   over its 40% target), Education 22%, Hospitality exactly at its 20% target, Clinic/Other
+--   exactly at its 15% cap. Confirmed the North Shore coastal suburbs and the
+--   music/art/drama/tutoring/trade-PTE niche are both now close to exhausted at the quality bar
+--   this campaign requires - every genuine candidate found was either a sole-trader/boutique
+--   practice below the 5-staff floor, a franchise branch (SBA Milford/Mairangi Bay/Browns Bay), or
+--   already a confirmed duplicate from a prior session. Recommend future batches prioritise
+--   Education specifically (now the furthest under its 25% target) via a different angle -
+--   Remuera/Parnell/Kohimarama/St Heliers independent schools or ECE, or relaxing to adjacent
+--   categories - and ease off Offices/Clinic-Other until the other two catch up.
 -- Batch 5 (17:42 NZT Sunday, coordinator, 16:05 firing, from three parallel report-only forks
 --   targeting Offices [Howick-proper/Birkenhead/Northcote/Devonport], Hospitality [Mission
 --   Bay/St Heliers/Northcote/function venues] and a second standout-only Clinic/Other round): added
@@ -330,6 +351,27 @@ select 'Annabelles Restaurant', 'Hospitality', 'https://www.annabelles.co.nz', '
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Annabelles Restaurant'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@annabelles.co.nz'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Sellar Bone & Partners', 'Offices', 'https://sellarbone.co.nz', 'approx 11', 'Ground Floor, 3 Owens Road, Epsom, Auckland 1023', 'Luke Crawford', 'Managing Partner', 'lukec@sellarbone.co.nz', '(09) 631 0541', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Law firm (commercial, property, trusts, relationship property), Epsom, 11 staff confirmed on own Our Lawyers page. Named Managing Partner Luke Crawford, personal email on own site (firstname+initial format, individually tied to him). MX ok (sellarbone.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Sellar Bone & Partners'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('lukec@sellarbone.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'HPCA Limited', 'Offices', 'https://www.hpca.co.nz', 'approx 12', '1 Ihumata Road, Milford, Auckland 0620', 'Sean Parsons and Daimon Puddle', 'Directors', 'sean@hpca.co.nz', '+64 9 489 5041', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Chartered accountants/business advisory, Milford, 12 staff confirmed on own Meet the Team page. Named Directors Sean Parsons and Daimon Puddle, personal own-site emails. MX ok (hpca.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('HPCA Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sean@hpca.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Young+Richards', 'Offices', 'https://youngrichards.com', 'approx 12-15', '4d Edwin Street, Mount Eden, Auckland 1024', 'Harriet Pilkington', 'Director', 'harriet@youngrichards.com', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Architecture & interiors studio, Mt Eden HQ (plus Hawke''s Bay and Queenstown offices - only 1 Auckland site, not a 3+ Auckland chain), 12-15 staff named across the firm''s own People page. Named Director Harriet Pilkington, personal email on own site. MX ok (youngrichards.com -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Young+Richards'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('harriet@youngrichards.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Morrison Architects', 'Offices', 'https://www.morrisonarchitects.co.nz', 'approx 8', '269A Dominion Road, Mount Eden, Auckland 1024', 'Roger Morrison', 'Architect & Director', 'roger@morrisonarchitects.co.nz', '+64 (0)9 630 7756', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Architecture practice, Mt Eden, 8 staff confirmed on own team/about page, matching the firm''s NZIA practice-directory listing. Named Architect & Director Roger Morrison, personal email on own site, cross-verified against the NZ Institute of Architects official practice directory. MX ok (morrisonarchitects.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Morrison Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('roger@morrisonarchitects.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -386,3 +428,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Stafford Road Wine Bar', 'Hospitality', 'https://staffordroadwinebar.co.nz', NULL, '141 Queen Street, Northcote Point, Auckland', NULL, NULL, 'info@staffordroadwinebar.co.nz', '09 480 2690', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Intimate "speakeasy-style" wine bar, Northcote Point, standalone premises. No owner/manager named on own site. Email from own site homepage. MX ok (staffordroadwinebar.co.nz -> Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Stafford Road Wine Bar'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@staffordroadwinebar.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Edvance Limited', 'Education', 'https://edvance.co.nz', 'approx 13', '29 Great South Road, Epsom, Auckland 1023', 'Alex McKegg', 'Associate Director, Quality Assurance', 'info@edvance.co.nz', '0800 773 368', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Education. NZQA-registered PTE (workplace literacy, numeracy, business/leadership training), Epsom, ~13 staff named across own site team page. Named Associate Director Alex McKegg (also the official NZQA-registered contact), but email is a general address not personally tied to him and his role is QA rather than clearly the top decision-maker, so capped at B. Note: own site shows a "we''ve moved" notice to this Epsom address; the NZQA register still lists the prior Greenlane address - worth a quick confirm before outreach. MX ok (edvance.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Edvance Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@edvance.co.nz'));
