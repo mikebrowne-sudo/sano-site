@@ -2,9 +2,30 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 29 | A: 23 | B: 6
+-- Total: 38 | A: 30 | B: 8
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (34%) | Education: 6 (21%) | Hospitality: 8 (28%) | Clinic/Other: 5 (17%)
+--   Offices: 15 (39%) | Education: 10 (26%) | Hospitality: 8 (21%) | Clinic/Other: 5 (13%)
+-- Batch 3 (17:10 NZT Sunday, coordinator, 16:05 firing, from three parallel report-only forks
+--   targeting Offices [Grafton/Eden Terrace/Penrose/Rosedale, and separately Remuera/Onehunga] and
+--   Education [Avondale outdoor-ed PTE, Ardmore flight training, independent hairdressing PTE]):
+--   added 7 A-grade (4 Offices: Whitlock Williams Rosedale law firm, Team Recruitment Penrose
+--   staffing agency, Goodwin Turner Albany commercial lawyers, Daniel Overton & Goulding/"DOG Law"
+--   Onehunga; 3 Education: Heliflite Ardmore helicopter academy, The Dance Studio Morningside, 9
+--   Geddes Terrace AdventureWorks Avondale outdoor-ed PTE) and 2 B-grade (HLK Jacob Eden Terrace
+--   engineering consultancy - named director + personal email, capped at B only on an unconfirmed
+--   Auckland staff count; Unique Academy of Hair & Beauty Pukekohe - independent NZQA hairdressing
+--   PTE, specifically sought out as a non-chain alternative to the already-flagged 5-site Servilles
+--   brand). Mix is now very close to ideal across every category - Offices 39% (vs 40% target),
+--   Education 26% (vs 25%), Hospitality 21% (vs 20%), Clinic/Other 13% (under its 15% cap). Held
+--   back 4 more verified B-grade candidates to keep the ratio near ~20% (Chatfield & Co Grafton
+--   accountants, Yellowjelly St Heliers creative agency, Gandhi Lala Lawyers Royal Oak, Southern
+--   Wings Ardmore flight academy - see scratchpad pending-b-grade.md). Dead-end niches this round:
+--   Westhaven/Victoria Park/Silverdale offices (marina/retail/light-industrial, not professional-
+--   office precincts); most suburban Remuera/Onehunga/Royal Oak/Mt Roskill law and accounting firms
+--   are 1-3 person boutiques below the staff floor; Avondale/Mt Albert/Sandringham/Blockhouse Bay
+--   tutoring centres remain thin (chains or unverifiable); independent (non-chain) hairdressing PTEs
+--   are now essentially exhausted (Mr Barber Training Centre and Ardmore Flying School both have
+--   named operators but genuinely no published email anywhere, so correctly dropped).
 -- Batch 2 (16:50 NZT Sunday, coordinator, 16:05 firing, from four parallel report-only forks): added
 --   11 A-grade (2 Offices: PageProof Birkenhead SaaS, Heights Property Management Mt Eden; 2
 --   Education: PassRite Driving Academy Onehunga, Languages International CBD language school; 3
@@ -158,6 +179,42 @@ select 'Jag Kitchens', 'Clinic/Other', 'https://www.jagkitchens.co.nz', NULL, 'U
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Jag Kitchens'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@jagkitchens.co.nz'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Whitlock Williams Limited', 'Offices', 'https://www.whitlockwilliams.co.nz', 'approx 12', '44 Constellation Drive, Rosedale, Auckland 0632', 'Gillian Williams', 'Director', 'gillian@whitlockwilliams.co.nz', '(09) 489 2457', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Commercial/property/business law firm, Rosedale, ~12 staff all named on own team page with individual emails. Named Director Gillian Williams (co-director Lauren Willis also named), personal email from own Our Team page. MX ok (whitlockwilliams.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Whitlock Williams Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('gillian@whitlockwilliams.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Team Recruitment Ltd', 'Offices', 'https://www.teamrecruitment.co.nz', 'approx 12', '79A Rockfield Road, Penrose, Auckland 1061', 'Marie Howley-Watson', 'Managing Director', 'marie@teamrecruitment.co.nz', '+64 (09) 525 6400', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Recruitment/staffing agency (freight & supply-chain logistics specialism), Penrose, established 1995. Named Managing Director Marie Howley-Watson, personal email from own Consultants page (full named roster with individual emails). MX ok (teamrecruitment.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Team Recruitment Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('marie@teamrecruitment.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Goodwin Turner Commercial Lawyers', 'Offices', 'https://www.goodwinturner.co.nz', 'approx 5', 'Unit B3, 63 Apollo Drive, Albany, Auckland 0632', 'Scott Goodwin', 'Director', 'scott@goodwinturner.co.nz', '(09) 973 7350', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Commercial/franchise/IP law firm, Albany (5 named staff on own site - right at the staff floor). Named Director Scott Goodwin, personal email from own individual bio page (DDI + mobile + email all published). MX ok (goodwinturner.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Goodwin Turner Commercial Lawyers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('scott@goodwinturner.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Daniel Overton & Goulding', 'Offices', 'https://www.doglaw.co.nz', 'approx 30', '33 Selwyn Street, Onehunga, Auckland 1061', 'Tara Wratten', 'Managing Partner', 'tara@doglaw.co.nz', '09 622 2222', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Law firm (property, wills/trusts/estates, family, business, employment, litigation), trading as "DOG Law", Onehunga - ~30 staff (19 lawyers/partners + 11 support) all named on own site with individual emails; a Pukekohe satellite office doesn''t count toward the Auckland-chain rule. Named Managing Partner Tara Wratten, personal email from own Our People page. MX ok (doglaw.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Daniel Overton & Goulding'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('tara@doglaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Heliflite', 'Education', 'https://www.heliflite.co.nz', 'approx 12-15', '57 Victa Lane, Ardmore Airport, Papakura, Auckland 2582', 'Brett Sanders', 'CEO, Operations Manager & Maintenance Controller', 'sylvia@heliflite.nz', '+64 9 299 9103', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Helicopter flight training academy + charter, Ardmore Airport, ~12-15 named staff (family-run: Brett, Sylvia and Jake Sanders all named). Named CEO Brett Sanders on own Our Team page; email published on own site (Sylvia Sanders, Stores Manager/Accounts). MX ok (heliflite.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Heliflite'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sylvia@heliflite.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Dance Studio', 'Education', 'https://thedancestudio.co.nz', 'approx 24', '15 Morningside Drive, Morningside, Auckland', 'Jacqui Cesan', 'Director', 'admin@thedancestudio.co.nz', '09 849 3269', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Independent dance/performing-arts academy (incl. Boyzdance2 boys'' ballet programme), Morningside - ~24 named staff on own Our Team page. Named Director Jacqui Cesan with role on own site; email published on own site. MX ok (thedancestudio.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Dance Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@thedancestudio.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'AdventureWorks Limited', 'Education', 'https://www.adventureworks.co.nz', 'approx 15', '9 Geddes Terrace, Avondale, Auckland 1026', 'Mark Mandeno', 'Owner & Director', 'hello@adventureworks.co.nz', '09 846 2644', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. NZQA-registered outdoor-education PTE (Diploma in Outdoor Adventure Education, instructor quals, Duke of Edinburgh and school/youth programmes), Avondale, 15 named staff plus a contracted instructor pool. Named Owner & Director Mark Mandeno cross-verified between own site and the NZQA official provider register (providerId 803555001). MX ok (adventureworks.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('AdventureWorks Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@adventureworks.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -189,3 +246,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Neo Design', 'Clinic/Other', 'https://neodesign.co.nz', NULL, '96 Hillside Road, Glenfield, Auckland 0627', NULL, NULL, 'info@neodesign.co.nz', '09 443 4461', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other. Custom kitchens/bathrooms/cabinetry showroom with its own 6,000 sq ft factory, Glenfield, trading since 1991. Current live site''s team page no longer names any individual (an archived 2019 page named directors who may have since left), so capped at B. Email confirmed on current live site. MX ok (neodesign.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Neo Design'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@neodesign.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'HLK Jacob', 'Offices', 'https://www.hlkjacob.co.nz', NULL, '25 Dacre Street, Eden Terrace, Auckland 1010', 'Brian Jacob', 'Director', 'bj@hlkjacob.co.nz', '09 377 5622', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Civil & structural engineering consultancy, Eden Terrace (with a further office in Fiji). Named Director Brian Jacob, personal email on own Leadership page - would otherwise read as A, but capped at B because the firm''s own "Meet the Auckland Team" page names only 3 people and the true Auckland headcount could not be confirmed as clearing the 5-staff floor. MX ok (hlkjacob.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('HLK Jacob'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('bj@hlkjacob.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Unique Academy of Hair & Beauty Limited', 'Education', 'https://uniqueacademy.co.nz', NULL, '91 Edinburgh Street, Pukekohe, Auckland', 'Ezaira Santos', NULL, 'admin@uniqueacademy.co.nz', '09 590 1048', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Education. NZQA-registered independent hairdressing & beauty PTE with an in-house Academy Salon, Pukekohe - specifically sought out as a non-chain alternative to the already-flagged 5-site Servilles brand. Ezaira Santos named as lead educator on both the NZQA official provider register and the business''s own site, but neither source states a formal owner/director/principal title, so capped at B. Email published on own contact page. MX ok (uniqueacademy.co.nz -> 1stdomains mail).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Unique Academy of Hair & Beauty Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@uniqueacademy.co.nz'));
