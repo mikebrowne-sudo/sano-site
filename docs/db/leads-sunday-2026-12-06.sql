@@ -2,9 +2,35 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 108 | A: 88 | B: 20
+-- Total: 112 | A: 90 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 46 (43%) | Education: 27 (25%) | Hospitality: 24 (22%) | Clinic/Other: 11 (10%)
+--   Offices: 47 (42%) | Education: 28 (25%) | Hospitality: 26 (23%) | Clinic/Other: 11 (10%)
+-- Batch 22 (23:05 NZT Sunday, coordinator, 23:05 firing, from three parallel report-only forks
+--   targeting fresh ground per batch 21's recommendation [Offices: recruitment/insurance-brokers/
+--   property-managers/digital-agencies in Newmarket/Parnell/Takapuna/Albany/Mt Eden/Kingsland;
+--   Education: ECE + fresh PTE niches in Mt Eden/Epsom/Remuera/Parnell/Newmarket/Grey Lynn/Ponsonby/
+--   Herne Bay/St Heliers/Kingsland/Three Kings/One Tree Hill; Hospitality: CBD/Britomart/Wynyard/
+--   K Road/Kingsland/Grey Lynn/Ponsonby/Mt Eden Village/Three Kings/Avondale/New Lynn, with South/
+--   North fallback]): Offices fork found 1 A-grade (Blackmore Virtue & Owens, Newmarket chartered
+--   accountants, 3 named Directors) after confirming Kea Property Group (no email), Consult
+--   Recruitment (nationwide chain), Public Eye/Forge Creative and Authentic Digital (no named
+--   contact found) and all Albany-area insurance/wealth-management firms as dead or chain-dominated.
+--   Education fork found 1 A-grade (Our Family Early Learning Ltd, Sunnynook, named Owner/Manager
+--   Debby) after confirming the named inner-suburb ECE list (Mt Eden/Epsom/Remuera/Parnell/
+--   Newmarket/Grey Lynn/Ponsonby/Herne Bay/St Heliers) is dominated by chains (BestStart, Kindercare,
+--   Evolve, ACG, Bear Park, a newly-identified 4-site Remuera Montessori group) or no-email centres,
+--   and beauty/welding/driving/flight-school PTE niches as liquidated, chain-owned, or contact-less.
+--   Hospitality fork found 0 A-grade (ground confirmed dry/chain-dominated - CBD/Britomart run by
+--   Nourish Group, Wynyard Quarter by NZVC, most Kingsland/K Road/Grey Lynn/Ponsonby/Avondale/New
+--   Lynn venues directory-listing-only) but surfaced 2 B-grade (The Garden Shed function venue Mt
+--   Eden, Wander eatery/bar Wynyard Quarter - both own-domain general emails, no named contact).
+--   All 4 verified for dedup (clean) and MX (all pass) by the coordinator before insertion. Added 2
+--   A-grade + 2 B-grade. B-ratio now 19.6%, still under the ~20% cap. Hospitality A-grade and most
+--   inner-suburb ECE ground now confirmed essentially exhausted for tonight; next batches should try
+--   boutique catering companies with their own event space, independent breakfast/brunch venues in
+--   Henderson/Mt Albert/Blockhouse Bay, or pivot further into Offices/Education niches not yet tried
+--   (e.g. engineering/architecture in fresh suburbs, NZQA business/IT colleges with a confirmed-live
+--   own site).
 -- Batch 21 (23:05 NZT Sunday, coordinator, 21:05 firing, from a single report-only research round
 --   targeting fresh Education niches [NZQA-registered English language schools and trade/vocational
 --   training colleges]): Aspiring Language Institute (ALI Education Ltd) was identified and
@@ -788,6 +814,16 @@ select 'New Zealand Language Centres (NZLC)', 'Education', 'https://nzlc.ac.nz',
 where not exists (select 1 from public.sales_leads where lower(company) = lower('New Zealand Language Centres (NZLC)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@nzlc.ac.nz'));
 
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Blackmore Virtue & Owens', 'Offices', 'https://bvo.co.nz', 'approx 15', 'Level 2, 18 Broadway, Newmarket, Auckland', 'Alex Houghton, Mike Bowden, Julia Owens', 'Directors', 'bvo@bvo.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Chartered accountancy firm, single-office Newmarket, not a chain. Three named Directors on own site (bvo.co.nz). General firm email on own domain - same named-decision-makers + general own-domain-email pattern used elsewhere tonight (Fundagroup, The Engineering Collective). Staff size approximate, not stated on site. MX ok (bvo-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Blackmore Virtue & Owens'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('bvo@bvo.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Our Family Early Learning Ltd', 'Education', 'https://www.ourfamilyearlylearning.co.nz', NULL, '1 Jonathan Place, Sunnynook, Auckland', 'Debby', 'Centre Owner / Manager', 'info@ourfamilyearlylearning.co.nz', '09 410 1261', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Education. Small single-site early childhood centre, Sunnynook, North Shore, not part of a chain. Named Owner/Manager Debby on own site''s Our Team page (https://www.ourfamilyearlylearning.co.nz/our-team). Email published on own site contact section. MX ok (mta.hosts.net.nz).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Our Family Early Learning Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@ourfamilyearlylearning.co.nz'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -889,3 +925,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Immigration Chambers', 'Offices', 'https://iclegal.co.nz', 'approx 11', 'Level 14, 191 Queen Street, Auckland 1010', 'David Fisher', 'Founder, Immigration Law Specialist, Barrister & Solicitor', 'advice@iclegal.co.nz', NULL, 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Offices. Licensed immigration advisers / immigration law firm (trades as "iclegal"), Auckland CBD, ~11 staff named on own site. Named Founder David Fisher with full professional title on own site, but only a general firm email, not personal, so capped at B. MX ok (iclegal.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Immigration Chambers'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('advice@iclegal.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Garden Shed', 'Hospitality', 'https://thegardenshed.kiwi', NULL, '470 Mt Eden Road, Mount Eden, Auckland 1024', NULL, NULL, 'admin@thegardenshed.kiwi', '09 630 3393', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Function/event venue, Mt Eden. No named owner/manager found on homepage, function page, or /about (404''d). Email on own domain from site contact section. MX ok (thegardenshed-kiwi.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Garden Shed'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@thegardenshed.kiwi'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Wander', 'Hospitality', 'https://wanderwynyard.co.nz', NULL, '2 Madden Street, Wynyard Quarter, Auckland 1010', NULL, NULL, 'hello@wanderwynyard.co.nz', '+64 9 873 4673', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. All-day eatery/bar, Wynyard Quarter, single site. No currently-named owner/GM confirmed on own site (stale 2020-era press names unverified for today). General email on own domain. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Wander'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@wanderwynyard.co.nz'));
