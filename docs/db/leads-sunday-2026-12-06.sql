@@ -2,9 +2,26 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 103 | A: 83 | B: 20
+-- Total: 104 | A: 84 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 43 (42%) | Education: 26 (25%) | Hospitality: 23 (22%) | Clinic/Other: 11 (11%)
+--   Offices: 43 (41%) | Education: 26 (25%) | Hospitality: 24 (23%) | Clinic/Other: 11 (11%)
+-- Batch 14 (21:40 NZT Sunday, coordinator, 21:05 firing, from two parallel report-only forks
+--   targeting fresh Hospitality [Mission Bay/Devonport/Birkenhead/Beachlands/Clevedon/Kumeu/
+--   Viaduct] and fresh Education [PTEs/tutoring centres in Manukau/Henderson/East Tamaki/
+--   Papatoetoe/Takapuna-Northcote]): both niches came back thin with mostly duplicates of earlier
+--   research. Homai Study Centre and Soljans Estate Winery turned out to already be inserted in
+--   leads-sunday-2026-11-22.sql and 2026-07-06-sales-leads-seed-5.sql respectively - correctly
+--   skipped as duplicates. Duo Eatery (Birkenhead) had been checked in a prior batch (Nov 22) and
+--   rejected for "no email found on own site," but a closer re-check of its own site's raw HTML
+--   found a published email inside the site's own schema.org LocalBusiness JSON-LD markup
+--   (hello@duoeatery.co.nz) - this counts as the business's own site, so added as A-grade. Added 1
+--   A-grade total (Hospitality: Duo Eatery). Held back 4 B-grade Hospitality candidates found by the
+--   fork (Vin Alto Clevedon, Hallertau Riverhead/Clevedon, Moxie Birkenhead, The Esplanade Hotel
+--   Devonport - all own-site email, no named contact) and 2 B-grade Education candidates (Techtorium
+--   Newmarket, International Travel College East Tamaki - both own-site general emails, no named
+--   contact) to protect the B-ratio, now back under cap at 19%. Devonport/Birkenhead/Mission Bay
+--   hospitality and Manukau/Henderson/East Tamaki Education PTEs are now confirmed thin for A-grade -
+--   next batches should try different ground.
 -- Batch 13 (21:18 NZT Sunday, coordinator, 21:05 firing - this is the first batch of this firing,
 --   resuming from batch 12's handoff. From two parallel report-only forks targeting fresh Offices
 --   niches [boutique architecture, recruitment, insurance brokers, boutique property management in
@@ -679,6 +696,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Marina Dentists Ltd', 'Clinic/Other', 'https://marinadentists.co.nz', 'approx 8', 'Ranger House, 190 Jack Lachlan Drive, Pine Harbour, Beachlands, Auckland 2571', 'Dr Alex Mechkov', 'Owner / Principal Dentist', 'pineharbour@marinadentists.co.nz', '09 536 4361', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Clinic/Other (standout). Independent 2-site (Pine Harbour + Half Moon Bay) dental practice, not a 3+-site chain. Dr Mechkov founded the practice in 2009 and is named as owner on the practice''s own "Professional Team" page (https://marinadentists.co.nz). Email confirmed on own site. MX ok (marinadentists.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Marina Dentists Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('pineharbour@marinadentists.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Duo Eatery', 'Hospitality', 'https://www.duoeatery.co.nz', NULL, '138 Hinemoa Street, Birkenhead, Auckland 0626', 'Jordan and Sarah Macdonald', 'Owners', 'hello@duoeatery.co.nz', '027 213 8591', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Independent husband-and-wife-owned restaurant/eatery with dinner, catering and private-dining service, Birkenhead (standalone premises, not a chain). Owners named via NZ Herald/Broadsheet press coverage. Email confirmed inside the site''s own schema.org LocalBusiness JSON-LD markup at https://www.duoeatery.co.nz/contact (a prior batch missed this because it only checked rendered text). MX ok (duoeatery.co.nz -> Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Duo Eatery'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@duoeatery.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
