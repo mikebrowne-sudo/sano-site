@@ -2,9 +2,24 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 68 | A: 55 | B: 13
+-- Total: 71 | A: 57 | B: 14
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 30 (44%) | Education: 17 (25%) | Hospitality: 12 (18%) | Clinic/Other: 9 (13%)
+--   Offices: 30 (42%) | Education: 17 (24%) | Hospitality: 15 (21%) | Clinic/Other: 9 (13%)
+-- Batch 8 (18:32 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
+--   targeting Hospitality [South Auckland: Papakura/Pukekohe/Manukau/Botany, and separately North
+--   Shore: Milford/Albany/Glenfield/Browns Bay/Orewa/Silverdale]): added 2 A-grade (Franklin Club
+--   Pukekohe private members' club, Wainui Golf Club Silverdale) and 1 B-grade (Hibiscus Coast
+--   Community RSA Stanmore Bay - named Club Manager from the official RSA national directory, but
+--   the email couldn't be independently re-confirmed on the club's own heavy-Wix site, so graded B
+--   on the directory-sourced-email rule rather than A). Held back 6 more verified B-grade
+--   candidates to keep the ratio near 20% (Pukekohe Cosmopolitan Club, Stampede Restaurant & Bar
+--   Papakura [recent ownership change - good timing hint], Milford Motel [a bar/gastropub despite
+--   the name], Bays Club Browns Bay, Gao Albany, Vaughan Park Retreat Torbay, The Hub Milford - see
+--   scratchpad pending-b-grade.md). Confirmed golf clubs are now a fully dead end (the existing
+--   seed-4.sql batch already exhaustively covered Auckland golf clubs); South Auckland and North
+--   Shore hospitality beyond Milford/Pukekohe/Papakura are dominated by multi-site chains (Lone
+--   Star, The Good Home, The Beer Spot, Star Group''s Postman''s Leg/Merchant Pub Co, Xi''an Food
+--   Bar) or venues with no own-site email at all. Mix remains excellent across all four categories.
 -- Batch 7 (18:12 NZT Sunday, coordinator, 16:05 firing, from two parallel report-only forks
 --   targeting Education [Remuera/Parnell/Kohimarama/St Heliers/Orakei/Meadowbank/Glen Innes
 --   independent ECE/small schools/tutoring] and Offices [Rosebank Rd/Wairau Valley/Mt
@@ -428,6 +443,17 @@ select 'Carter & Associates Chartered Accountants Ltd', 'Offices', 'http://www.c
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Carter & Associates Chartered Accountants Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@carterassociates.co.nz'));
 
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Franklin Club', 'Hospitality', 'https://www.franklinclub.co.nz', NULL, '7 East Street, Pukekohe 2120', 'Angela Pirret', 'Manager', 'manager@franklinclub.co.nz', '09 238 9465', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Private members'' club (restaurant, bar, off-licence, gaming room, function hire), Pukekohe, long-established, multi-department operation. Named Manager Angela Pirret on own site; email from own Contact section. MX ok (franklinclub.co.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Franklin Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@franklinclub.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Wainui Golf Club', 'Hospitality', 'https://wainui.online', 'approx 20', '35 Windmill Drive, Wainui, Silverdale, Auckland 0992', 'Terry Yacyshen', 'General Manager', 'admin@wainui.online', '09 444 3437', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Full 18-hole golf club with clubhouse restaurant, bar, pro shop and function rooms, Silverdale. Named General Manager Terry Yacyshen on own Our People page; email from own site (general club inbox). MX ok (wainui.online -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Wainui Golf Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@wainui.online'));
+
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
@@ -494,3 +520,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Bumblebees Childcare Centre', 'Education', 'https://www.bumblebeeschildcare.co.nz', NULL, '4 Taniwha Street, Glen Innes, Auckland', NULL, NULL, 'info@bumblebeeschildcare.co.nz', '09 972 9406', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Education. Early childhood centre, Glen Innes, licensed capacity ~59-70 children. Email from own site, but no reliably named contact (a parent testimonial mentions only a first name with no title). MX ok (bumblebeeschildcare.co.nz -> Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Bumblebees Childcare Centre'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@bumblebeeschildcare.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hibiscus Coast Community RSA', 'Hospitality', 'https://www.hbcrsa.org.nz', NULL, '43A Vipond Road, Stanmore Bay, Silverdale, Auckland 0932', 'Vini Rangihaeta-Stockman', 'Club Manager', 'reception@hbcrsa.org.nz', '09 424 9026', 'sunday-burst-2026-12-06', 'B', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Members'' club (bar, restaurant/dining room, gaming lounge, function/event space), Stanmore Bay. Named Club Manager Vini Rangihaeta-Stockman per the official RSA national directory listing for this club, but the email could not be independently re-confirmed on the club''s own heavy-Wix site, so capped at B on the directory-sourced-email rule. MX ok (hbcrsa.org.nz -> Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hibiscus Coast Community RSA'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@hbcrsa.org.nz'));
