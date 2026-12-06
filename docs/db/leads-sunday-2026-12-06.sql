@@ -2,9 +2,33 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 114 | A: 92 | B: 22
+-- Total: 116 | A: 94 | B: 22
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 48 (42%) | Education: 28 (25%) | Hospitality: 27 (24%) | Clinic/Other: 11 (10%)
+--   Offices: 49 (42%) | Education: 28 (24%) | Hospitality: 28 (24%) | Clinic/Other: 11 (9%)
+-- Batch 24 (23:30 NZT Sunday, coordinator, 23:05 firing, from three more parallel report-only
+--   forks targeting fresh geography per batch 23's recommendation [Hospitality: breweries/taprooms
+--   with kitchen + North Shore (Albany/Takapuna/Browns Bay/Milford/Northcote/Glenfield) and South
+--   Auckland (Manukau/Papatoetoe/Otahuhu/Mangere Bridge); Offices: boutique law/property-
+--   management/recruitment in Takapuna/Albany/Mt Eden/Kingsland/Newmarket/Parnell/CBD; ECE: fresh
+--   South Auckland + North Shore suburbs]): Hospitality fork found 1 A-grade (Epic Beer, Onehunga
+--   craft brewery, named Founder Luke Nicholas) after confirming Hallertau (no name+email),
+--   Browns Bay/Milford wine bars (named only vaguely in press) and Manukau/Papatoetoe/Otahuhu
+--   function venues (business-for-sale listings naming brokers, not operators) as dead/thin - North
+--   Shore and South Auckland independent restaurant/bar ground is now confirmed thin city-wide for
+--   A-grade. Offices fork found 1 A-grade (DK Law, Kingsland, named Director Kristine King via NZ
+--   Law Society register) after confirming Quinovic (nationwide franchise, excluded), Debbie Graham
+--   & Associates (no named contact on own site, borderline chain) and Takapuna/Albany boutique law
+--   searches as dead/unusable - Albany property management is dominated by franchise brands. ECE
+--   fork found 0 usable leads across Manukau/Papatoetoe/Otahuhu/Mangere Bridge/Manurewa/Albany/
+--   Browns Bay/Milford/Takapuna/Northcote/Glenfield - confirmed that independent Auckland ECE
+--   centres overwhelmingly don't publish an owner/manager name alongside a working email on their
+--   own site; general ECE suburb sweeps are no longer worth running for the rest of tonight (one
+--   found, Kiddos Childcare Otahuhu, turned out to be a 2-site Birkdale/Otahuhu group - not used).
+--   Both new A-grade leads verified for dedup (clean) and MX (both pass) by the coordinator.
+--   Hospitality independent-restaurant/bar ground is now confirmed essentially exhausted citywide;
+--   remaining yield for the rest of tonight is likely to come from Offices niches not yet tried
+--   (e.g. boutique law in North Shore beyond Albany/Takapuna, insurance brokers CBD/Parnell) or
+--   incidental finds while researching other categories.
 -- Batch 23 (23:20 NZT Sunday, coordinator, 23:05 firing, from three more parallel report-only
 --   forks targeting fresh ground per batch 22's recommendation [Hospitality: boutique catering with
 --   own venue space + breakfast/brunch/larger cafes in Henderson/Mt Albert/Blockhouse Bay/Pt
@@ -860,6 +884,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Vemo IT Solutions', 'Offices', 'https://vemo.co.nz', 'approx 16', 'Level 2, 10 Manukau Road, Epsom, Auckland 1023', 'Ahmed Al-joubory, Tony Cox', 'Managing Director; Director', 'enquire@vemo.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. IT managed services provider, single Auckland office (Epsom) with a nationwide contractor network, not a multi-site chain. 16 staff and named leadership (MD Ahmed Al-joubory, Director Tony Cox) on own site''s leadership listing. General own-domain email from own /contact page. MX ok (vemo-co-nz.mail.protection.outlook.com).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Vemo IT Solutions'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('enquire@vemo.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Epic Beer', 'Hospitality', 'https://epicbeer.com', NULL, '230B Neilson Street, Onehunga, Auckland', 'Luke Nicholas', 'Founder', 'taproom@epicbeer.com', '0800 212 337', 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Hospitality. Independent craft brewery with a single taproom and kitchen (pizza/calzone/antipasto), Onehunga, not a chain. Own site''s About Us names Founder Luke Nicholas. Taproom/bookings email published on own site (https://epicbeer.com/pages/epic-taproom). MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Epic Beer'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('taproom@epicbeer.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'DK Law (Duncan King Law Limited)', 'Offices', 'https://dklaw.co.nz', 'approx 15', '40 George Street, Kingsland, Auckland 1024', 'Kristine King', 'Director', 'reception@dklaw.co.nz', NULL, 'sunday-burst-2026-12-06', 'A', 'new', '[Sunday burst 2026-12-06] Category: Offices. Law firm, single Kingsland office (incorporates several older merged practices under one current office, not active branches). 15-person team on own site. Named Director Kristine King confirmed via NZ Law Society register; own site says she and Campbell McGill lead the firm. Email on own site. MX ok (dklaw-co-nz.mail.protection.outlook.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('DK Law (Duncan King Law Limited)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@dklaw.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
