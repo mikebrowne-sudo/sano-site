@@ -1,0 +1,16 @@
+-- Sano Sunday lead burst 2026-12-06 - review, then run in the Supabase SQL editor
+-- Each insert skips existing companies/emails.
+--
+-- SUMMARY (running totals, updated after each batch)
+-- Total: 0 | A: 0 | B: 0
+-- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
+--   Offices: 0 (0%) | Education: 0 (0%) | Hospitality: 0 (0%) | Clinic/Other: 0 (0%)
+-- Batch 1 (16:xx NZT Sunday, coordinator, 16:05 firing): starting fresh file. Prior Sunday runs
+--   (2026-10-11 merged to main, 2026-11-22 and 2026-11-29 still open as PRs #706/#708) have already
+--   logged ~749 unique company names across docs/db/*sales-leads*.sql and the two pending
+--   leads-sunday files, so ground already covered there is being actively avoided this run.
+--   Targeting suburb/sector combinations not yet prominent in those files: East Tamaki/Mt Wellington
+--   engineering & industrial-services offices, Albany/Smales Farm IT & finance-broker offices,
+--   Parnell/Newmarket architecture firms, Britomart/Wynyard Quarter hospitality, boutique
+--   hotels/motels, and NZQA-registered trade/language PTEs outside the already-flagged
+--   hairdressing-chain niche.
