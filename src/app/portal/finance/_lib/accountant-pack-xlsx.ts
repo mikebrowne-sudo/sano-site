@@ -37,6 +37,9 @@ export async function accountantPackWorkbook(pack: AccountantPack, generatedAt: 
         ...(pl.duplicatesExcludedCount > 0
           ? [['Excluded: contractor expenses duplicating a remittance', pl.duplicatesExcludedTotal, `${pl.duplicatesExcludedCount} items — not counted twice`] as [string, CellValue, string]]
           : []),
+        ...(pl.wageDuplicatesExcludedCount > 0
+          ? [['Excluded: wages expenses duplicating a pay run', pl.wageDuplicatesExcludedTotal, `${pl.wageDuplicatesExcludedCount} items — not counted twice`] as [string, CellValue, string]]
+          : []),
         [''],
         ['GST'],
         ['GST claimable on purchases (by payment date)', totals.purchasesGst, 'Expenses + GST-registered contractors; see GST summary sheet'],
@@ -49,7 +52,7 @@ export async function accountantPackWorkbook(pack: AccountantPack, generatedAt: 
         ['Contractor cost', '', 'Paid remittances (the record of contractor pay) plus contractor payments made outside remittances.'],
         ['Contractor GST', '', 'Only where the contractor invoice has a verified GST status of "applied". Not-assessed payments show $0 GST.'],
         ['Sales GST', '', 'Shown on both invoice basis (issue date) and payments basis (paid date). Use whichever basis Sano files on.'],
-        ['Employee wages', '', 'Payroll sheet = paid employee pay runs (the record of wages). The P&L wages line comes from Expenses and may not match — see Needs attention.'],
+        ['Employee wages', '', 'From paid employee pay runs (Payroll sheet): gross pay incl. holiday pay + employer KiwiSaver, by pay date. Mileage reimbursed through payroll is its own line. PAYE paid to IRD is below the line (already inside gross).'],
       ],
     })
 

@@ -71,12 +71,12 @@ export async function buildDashboardFinance(
   const windowEnd = monthBounds(months[months.length - 1].y, months[months.length - 1].m).to
 
   // Same loader as the P&L statement, bounded to the window.
-  const { income, expenses, remittances } = await loadProfitLossInputs(supabase, { from: windowStart, to: windowEnd })
+  const { income, expenses, remittances, payRuns } = await loadProfitLossInputs(supabase, { from: windowStart, to: windowEnd })
 
   const currentKey = monthKey(ty, tm)
   const points: MonthPoint[] = months.map(({ y, m }) => {
     const { from, to } = monthBounds(y, m)
-    const pl = buildProfitLoss({ income, expenses, remittances, from, to })
+    const pl = buildProfitLoss({ income, expenses, remittances, payRuns, from, to })
     const key = monthKey(y, m)
     return {
       month: key,

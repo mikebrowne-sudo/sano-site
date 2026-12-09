@@ -20,11 +20,13 @@ import { GST_INCLUSIVE_FRACTION } from '@/lib/payroll/gst'
 import { expenseCategoryLabel, isAccountantConfirmCategory, isNeverGstCategory } from '@/lib/expense-categories'
 import {
   buildProfitLoss,
+  findPayRunDuplicates,
   findRemittanceDuplicates,
   CONTRACTOR_COST_CATEGORY,
+  WAGES_CATEGORY,
   type ProfitLoss,
 } from './profit-loss'
-import { invoiceInclusiveTotal } from './profit-loss-data'
+import { invoiceInclusiveTotal, payRunRow } from './profit-loss-data'
 
 // ── Raw rows (as loaded) ────────────────────────────────────────────────────
 
@@ -327,27 +329,41 @@ export function buildAccountantPack(raw: AccountantPackRaw, from: string, to: st
     remitTotals.set(it.remittance_id, { amount: r2(prev.amount + Number(it.amount ?? 0)), paymentDate: it.payment_date })
   }
   const plRemittances = Array.from(remitTotals.values())
+  // Paid employee pay runs → P&L wages (same shape as the shared loader).
+  const paidRuns = new Map<string, { pay_date: string | null; pay_run_lines: RawPayLine[] }>()
+  for (const l of raw.payLines) {
+    if (l.run_status !== 'paid') continue
+    const run = paidRuns.get(l.pay_run_id) ?? { pay_date: l.pay_date ?? l.period_end, pay_run_lines: [] }
+    run.pay_run_lines.push(l)
+    paidRuns.set(l.pay_run_id, run)
+  }
+  const plPayRuns = Array.from(paidRuns.values()).map(payRunRow)
   const pl = buildProfitLoss({
     income: raw.invoices
       .filter((i) => i.status === 'paid')
       .map((i) => ({ total: invoiceInclusiveTotal(i), datePaid: i.date_paid })),
     expenses: plExpenses,
     remittances: plRemittances,
+    payRuns: plPayRuns,
     from,
     to,
   })
   const dupIdx = findRemittanceDuplicates(plExpenses, plRemittances)
+  const wageDupIdx = findPayRunDuplicates(plExpenses, plPayRuns)
 
   // Expenses — in period, with GST + treatment.
-  const expenseRows: Array<Row & { _dup: boolean }> = []
+  const expenseRows: Array<Row & { _dup: boolean; _wageDup: boolean }> = []
   raw.expenses.forEach((e, i) => {
     if (!inRange(e.expense_date, from, to)) return
     const dup = dupIdx.has(i)
+    const wageDup = wageDupIdx.has(i)
     const cat = e.category ?? 'other'
-    const gst = dup ? 0 : expenseGst(e)
+    const gst = dup || wageDup ? 0 : expenseGst(e)
     const amount = Number(e.amount ?? 0)
     const treatment = dup
       ? 'Excluded — duplicate of a remittance'
+      : wageDup
+        ? 'Excluded — duplicate of a pay run'
       : cat === CONTRACTOR_COST_CATEGORY
         ? 'Cost of sales'
         : isAccountantConfirmCategory(cat)
@@ -365,12 +381,14 @@ export function buildAccountantPack(raw: AccountantPackRaw, from: string, to: st
       reference: e.payment_reference ?? '',
       receipt: e.receipt_path ? 'Yes' : 'No',
       _dup: dup,
+      _wageDup: wageDup,
     })
   })
   expenseRows.sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')))
   const expenses: Row[] = expenseRows.map((e) => {
     const rest: Row = { ...e }
     delete rest._dup
+    delete rest._wageDup
     return rest
   })
 
@@ -460,7 +478,7 @@ export function buildAccountantPack(raw: AccountantPackRaw, from: string, to: st
     const mTo = `${month}-31`
     const sGstInv = r2(salesInv.filter((i) => inRange(i.date_issued, mFrom, mTo)).reduce((s, i) => s + invoiceSplit(i).gst, 0))
     const sGstPay = r2(paidInv.filter((i) => inRange(i.date_paid, mFrom, mTo)).reduce((s, i) => s + invoiceSplit(i).gst, 0))
-    const pExp = r2(expenseRows.filter((e) => inRange(e.date as string | null, mFrom, mTo) && !e._dup).reduce((s, e) => s + Number(e.gst ?? 0), 0))
+    const pExp = r2(expenseRows.filter((e) => inRange(e.date as string | null, mFrom, mTo) && !e._dup && !e._wageDup).reduce((s, e) => s + Number(e.gst ?? 0), 0))
     const pCon = r2(contractorPayments.filter((c) => inRange(c.paid as string | null, mFrom, mTo)).reduce((s, c) => s + Number(c.gst ?? 0), 0))
     return {
       month,
@@ -487,7 +505,7 @@ export function buildAccountantPack(raw: AccountantPackRaw, from: string, to: st
     attention.push({ area: 'Bank', issue: `Bank statements only imported up to ${raw.bankLatestDate ?? 'never'}`, count: 1, amount: null, action: `Import the ASB CSV through ${bankNeededTo} so the period is complete.` })
   }
 
-  const noReceipt = expenseRows.filter((e) => e.receipt === 'No' && !e._dup && e.treatment !== 'Below the line — confirm')
+  const noReceipt = expenseRows.filter((e) => e.receipt === 'No' && !e._dup && !e._wageDup && e.treatment !== 'Below the line — confirm')
   push({ area: 'Expenses', issue: 'Expenses with no receipt attached', count: noReceipt.length, amount: sum(noReceipt, 'amount'), action: 'Attach receipts (needed to support GST claims).' })
   const other = expenseRows.filter((e) => e.category === expenseCategoryLabel('other'))
   push({ area: 'Expenses', issue: "Expenses categorised as 'Other'", count: other.length, amount: sum(other, 'amount'), action: 'Recategorise so they land on the right P&L line.' })
@@ -507,12 +525,14 @@ export function buildAccountantPack(raw: AccountantPackRaw, from: string, to: st
   const unpaidRuns = raw.unpaidPayRuns.filter((p) => (p.pay_date ?? p.period_end ?? '') <= to)
   const paidRunIds = new Set(payrollPaidRunsNotFiled(raw, from, to))
   push({ area: 'Payroll', issue: 'Paid pay runs with payday filing not recorded as submitted', count: paidRunIds.size, amount: null, action: 'If already filed in myIR, mark it submitted on the pay run; if not, file now (due within 2 working days of payday).' })
-  // Wages in the P&L come from Expenses; payroll is the record of what was paid.
-  const payrollGross = sum(payroll, 'gross')
-  const wagesExpensed = r2(expenseRows.filter((e) => e.category === expenseCategoryLabel('wages_payroll')).reduce((s, e) => s + Number(e.amount ?? 0), 0))
-  if (Math.abs(payrollGross - wagesExpensed) >= 0.01) {
-    attention.push({ area: 'Payroll', issue: `Wages in the P&L (${wagesExpensed.toFixed(2)} from Expenses) differ from paid pay runs (${payrollGross.toFixed(2)} gross)`, count: 1, amount: r2(payrollGross - wagesExpensed), action: 'Use the Payroll sheet for wages; accountant to adjust the P&L wages line.' })
-  }
+  // Wages in the P&L come from paid pay runs. A wages expense that isn't a pay
+  // run keyed twice is counted ON TOP — fine for pay made outside payroll, a
+  // double count if it's really an unpaid-looking run's bank transfer.
+  const wagesLabel = expenseCategoryLabel(WAGES_CATEGORY)
+  const extraWages = expenseRows.filter((e) => e.category === wagesLabel && !e._wageDup)
+  push({ area: 'Payroll', issue: 'Wages expenses not matched to a paid pay run (counted in the P&L on top of payroll)', count: extraWages.length, amount: sum(extraWages, 'amount'), action: 'If it is a pay run’s bank payment, mark that pay run paid so it is recognised; otherwise confirm it was paid outside payroll.' })
+  const wageDups = expenseRows.filter((e) => e._wageDup)
+  push({ area: 'Payroll', issue: 'Wages expenses duplicating a pay run (excluded)', count: wageDups.length, amount: sum(wageDups, 'amount'), action: 'No action needed — wages come from the pay runs; shown so the exclusion is visible.' })
   push({ area: 'Payroll', issue: 'Employee pay runs not marked paid (draft / approved)', count: unpaidRuns.length, amount: null, action: 'Mark paid or delete so payroll totals are complete.' })
 
   const exclInv = salesInv.filter((i) => !i.gst_included)

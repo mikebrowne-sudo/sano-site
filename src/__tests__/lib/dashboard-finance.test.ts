@@ -12,7 +12,7 @@ describe('dashboard finance — reuses the P&L, bounded query, correct window', 
 
   it('delegates money-in/out to buildProfitLoss (never a separate definition)', () => {
     expect(src).toMatch(/import \{ buildProfitLoss/)
-    expect(src).toMatch(/const pl = buildProfitLoss\(\{ income, expenses, remittances, from, to \}\)/)
+    expect(src).toMatch(/const pl = buildProfitLoss\(\{ income, expenses, remittances, payRuns, from, to \}\)/)
     expect(src).toMatch(/income: pl\.moneyIn/)
     expect(src).toMatch(/expenses: pl\.moneyOut/)
   })

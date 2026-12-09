@@ -1,4 +1,5 @@
-import { buildProfitLoss, CONTRACTOR_COST_CATEGORY } from '@/app/portal/finance/_lib/profit-loss'
+import { buildProfitLoss, CONTRACTOR_COST_CATEGORY, findPayRunDuplicates, type PLPayRunRow } from '@/app/portal/finance/_lib/profit-loss'
+import { payRunRow } from '@/app/portal/finance/_lib/profit-loss-data'
 
 const RANGE = { from: '2026-04-01', to: '2026-06-30' }
 
@@ -188,3 +189,124 @@ describe('buildProfitLoss — contractor cost from remittances', () => {
     expect(pl.netProfit).toBe(494.5)
   })
 })
+
+describe('buildProfitLoss — employee wages from paid pay runs', () => {
+  // Carol: $600 gross, $94.50 PAYE → $505.50 net. Mileage paid with some runs.
+  const run = (payDate: string, mileage = 0, ksEmployer = 0): PLPayRunRow => ({
+    payDate, wageCost: 600 + ksEmployer, mileage, transferred: 505.5 + mileage,
+  })
+
+  it('counts wages at employer cost (gross + employer KiwiSaver) and mileage as its own line', () => {
+    const pl = buildProfitLoss({
+      income: [{ total: 5000, datePaid: '2026-05-10' }],
+      expenses: [],
+      payRuns: [run('2026-05-04', 0, 21), run('2026-05-11', 124.8), run('2026-07-06')], // last is out of range
+      ...RANGE,
+    })
+    expect(pl.payrollWagesTotal).toBe(1221)
+    expect(pl.payrollRunsCount).toBe(2)
+    expect(pl.payrollMileageTotal).toBe(124.8)
+    const wages = pl.operatingExpenses.find((l) => l.category === 'wages_payroll')!
+    const mileage = pl.operatingExpenses.find((l) => l.category === 'mileage_reimbursement')!
+    expect(wages.total).toBe(1221)
+    expect(mileage.total).toBe(124.8)
+    expect(mileage.label).toBe('Mileage reimbursement (employees)')
+    expect(pl.costOfSales).toBe(0) // wages are never cost of sales
+    expect(pl.netProfit).toBe(round(5000 - 1221 - 124.8))
+    expect(pl.moneyOut).toBe(round(1221 + 124.8))
+  })
+
+  it('drops a wages expense that is a pay run\'s bank transfer (net + mileage, within 5 days)', () => {
+    const pl = buildProfitLoss({
+      income: [],
+      expenses: [
+        { amount: 822.66, category: 'wages_payroll', expenseDate: '2026-05-11' }, // 505.50 + 317.16 mileage
+        { amount: 505.5, category: 'wages_payroll', expenseDate: '2026-05-20' },  // 2 days after the 18th run
+      ],
+      payRuns: [run('2026-05-11', 317.16), run('2026-05-18')],
+      ...RANGE,
+    })
+    expect(pl.wageDuplicatesExcludedCount).toBe(2)
+    expect(pl.wageDuplicatesExcludedTotal).toBe(1328.16)
+    expect(pl.operatingExpenses.find((l) => l.category === 'wages_payroll')!.total).toBe(1200) // runs only
+  })
+
+  it('matches one transfer covering every run paid that day (two weeks in one payment)', () => {
+    // Live case: 7 Sep 2026 — $1,501.20 = 505.50 + (505.50 + 490.20 mileage).
+    const pl = buildProfitLoss({
+      income: [],
+      expenses: [{ amount: 1501.2, category: 'wages_payroll', expenseDate: '2026-09-07' }],
+      payRuns: [run('2026-09-07'), run('2026-09-07', 490.2)],
+      from: '2026-09-01', to: '2026-09-30',
+    })
+    expect(pl.wageDuplicatesExcludedCount).toBe(1)
+    expect(pl.payrollWagesTotal).toBe(1200)
+    expect(pl.payrollMileageTotal).toBe(490.2)
+    expect(pl.moneyOut).toBe(1690.2) // gross 1200 + mileage 490.20 — not + 1501.20 again
+  })
+
+  it('keeps a wages expense that matches no pay run (pay outside payroll), on the same wages line', () => {
+    const pl = buildProfitLoss({
+      income: [],
+      expenses: [
+        { amount: 300, category: 'wages_payroll', expenseDate: '2026-05-12' },    // no run of $300
+        { amount: 505.5, category: 'wages_payroll', expenseDate: '2026-05-25' },  // 14 days from the run — too far
+      ],
+      payRuns: [run('2026-05-11')],
+      ...RANGE,
+    })
+    expect(pl.wageDuplicatesExcludedCount).toBe(0)
+    const wages = pl.operatingExpenses.find((l) => l.category === 'wages_payroll')!
+    expect(wages.total).toBe(1405.5) // 600 run + 300 + 505.50
+    expect(wages.count).toBe(3)
+  })
+
+  it('is one-to-one: two identical expenses against one run leaves one counted', () => {
+    const dups = findPayRunDuplicates(
+      [
+        { amount: 505.5, category: 'wages_payroll', expenseDate: '2026-05-11' },
+        { amount: 505.5, category: 'wages_payroll', expenseDate: '2026-05-12' },
+      ],
+      [run('2026-05-11')],
+    )
+    expect(Array.from(dups)).toEqual([0])
+  })
+
+  it('only matches wages expenses — a contractor payment of the same amount is untouched', () => {
+    const dups = findPayRunDuplicates(
+      [{ amount: 505.5, category: 'contractor_payment', expenseDate: '2026-05-11' }],
+      [run('2026-05-11')],
+    )
+    expect(dups.size).toBe(0)
+  })
+
+  it('without pay runs, wages expenses behave exactly as before', () => {
+    const pl = buildProfitLoss({
+      income: [],
+      expenses: [{ amount: 505.5, category: 'wages_payroll', expenseDate: '2026-05-12' }],
+      ...RANGE,
+    })
+    expect(pl.operatingExpensesTotal).toBe(505.5)
+    expect(pl.payrollWagesTotal).toBe(0)
+  })
+})
+
+describe('payRunRow — one paid run from its lines', () => {
+  it('wage cost = gross + employer KiwiSaver; transferred = net + mileage', () => {
+    expect(payRunRow({
+      pay_date: '2026-07-27',
+      pay_run_lines: [{ gross_pay: 600, kiwisaver_employer: 21, net_pay: 484.5, mileage_reimbursement: 0 }],
+    })).toEqual({ payDate: '2026-07-27', wageCost: 621, mileage: 0, transferred: 484.5 })
+  })
+
+  it('a mileage-only run has no wage cost', () => {
+    expect(payRunRow({
+      pay_date: '2026-11-16',
+      pay_run_lines: [{ gross_pay: 0, kiwisaver_employer: 0, net_pay: 0, mileage_reimbursement: 548.64 }],
+    })).toEqual({ payDate: '2026-11-16', wageCost: 0, mileage: 548.64, transferred: 548.64 })
+  })
+})
+
+function round(n: number): number {
+  return Math.round(n * 100) / 100
+}
