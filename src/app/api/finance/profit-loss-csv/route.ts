@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     ['Basis', 'Cash (received / paid), GST-inclusive'],
     [],
     ['Money in (received)', `${pl.incomeCount} paid invoices`, pl.moneyIn.toFixed(2)],
-    ['Money out (paid)', 'contractors + expenses', (-pl.moneyOut).toFixed(2)],
+    ['Money out (paid)', 'contractors + wages + expenses', (-pl.moneyOut).toFixed(2)],
     ['Net', `${pl.netMarginPct}% of income`, pl.netCash.toFixed(2)],
     [],
     ['Line', 'Detail', 'Amount (NZD)'],
@@ -50,6 +50,9 @@ export async function GET(request: Request) {
   }
   if (pl.duplicatesExcludedCount > 0) {
     rows.push([], ['Excluded — contractor-payment expenses duplicating a remittance', `${pl.duplicatesExcludedCount} items`, pl.duplicatesExcludedTotal.toFixed(2)])
+  }
+  if (pl.wageDuplicatesExcludedCount > 0) {
+    rows.push([], ['Excluded — wages expenses duplicating a pay run', `${pl.wageDuplicatesExcludedCount} items`, pl.wageDuplicatesExcludedTotal.toFixed(2)])
   }
 
   const csv = buildCsv(rows[0].map(String), rows.slice(1))

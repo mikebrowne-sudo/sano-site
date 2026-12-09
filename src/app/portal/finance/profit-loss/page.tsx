@@ -52,7 +52,7 @@ export default async function ProfitLossPage({
       {/* Money in / out / net — everything marked as paid, at a glance. */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
         <Tally label="Money in (received)" value={pl.moneyIn} tone="in" sub={`${pl.incomeCount} paid invoice${pl.incomeCount !== 1 ? 's' : ''}`} />
-        <Tally label="Money out (paid)" value={pl.moneyOut} tone="out" sub="contractors + expenses" />
+        <Tally label="Money out (paid)" value={pl.moneyOut} tone="out" sub="contractors + wages + expenses" />
         <Tally label="Net" value={pl.netCash} tone="net" sub={`${pl.netMarginPct}% of income`} />
       </div>
 
@@ -95,10 +95,18 @@ export default async function ProfitLossPage({
         </Note>
       )}
 
+      {pl.wageDuplicatesExcludedCount > 0 && (
+        <Note tone="sage">
+          {pl.wageDuplicatesExcludedCount} wages expense{pl.wageDuplicatesExcludedCount !== 1 ? 's' : ''} ({fmt(pl.wageDuplicatesExcludedTotal)}) in
+          this period {pl.wageDuplicatesExcludedCount !== 1 ? 'are' : 'is'} the bank payment of a pay run already counted under wages, so {pl.wageDuplicatesExcludedCount !== 1 ? 'they are' : 'it is'} not counted twice.
+        </Note>
+      )}
+
       <p className="text-xs text-sage-400 mt-6">
         Cash basis: income = invoices marked paid (by payment date, GST-inclusive amount received); contractor cost = remittances
         paid (by payment date) plus any contractor-payment expenses not already covered by a remittance; other costs = the Expenses
-        table (by expense date). Employee wages sit in operating expenses. Figures are GST-inclusive. This is a working management
+        table (by expense date). Employee wages = paid pay runs by pay date (gross incl. holiday pay + employer KiwiSaver; PAYE paid to IRD
+        is below the line because it is already inside gross), with payroll mileage as its own line. Figures are GST-inclusive. This is a working management
         view, not a filed financial statement — confirm final categories and treatment with your accountant.
       </p>
     </div>

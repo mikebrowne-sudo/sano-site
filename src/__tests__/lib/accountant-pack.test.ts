@@ -126,6 +126,29 @@ describe('accountant pack — payroll, bank, attention', () => {
     expect(pack.payroll[0].net).toBe(505.5)
   })
 
+  it('P&L wages come from paid pay runs; a wages expense keyed for the same run is excluded', () => {
+    const line = {
+      pay_run_id: 'p', pay_date: '2026-08-10', period_start: '2026-08-03', period_end: '2026-08-09', payday_filing_status: 'submitted',
+      employee: 'Carol', hours_worked: 20, gross_pay: 600, holiday_pay: 0, paye: 94.5, student_loan: 0,
+      kiwisaver_employee: 0, kiwisaver_employer: 0, esct: 0, net_pay: 505.5, mileage_reimbursement: 317.16, run_status: 'paid',
+    }
+    const pack = buildAccountantPack(raw({
+      payLines: [line],
+      expenses: [
+        { expense_date: '2026-08-10', amount: 822.66, category: 'wages_payroll', vendor: null, description: null, payment_reference: null, gst_inclusive: false, receipt_path: null },
+        { expense_date: '2026-08-20', amount: 300, category: 'wages_payroll', vendor: null, description: 'Casual', payment_reference: null, gst_inclusive: false, receipt_path: null },
+      ],
+    }), FROM, TO)
+    expect(pack.pl.payrollWagesTotal).toBe(600)
+    expect(pack.pl.payrollMileageTotal).toBe(317.16)
+    expect(pack.pl.operatingExpenses.find((l) => l.category === 'wages_payroll')!.total).toBe(900) // run + the $300 casual
+    const dup = pack.expenses.find((e) => e.amount === 822.66)!
+    expect(dup.treatment).toBe('Excluded — duplicate of a pay run')
+    expect(pack.attention.some((a) => a.issue.startsWith('Wages expenses not matched to a paid pay run') && a.count === 1 && a.amount === 300)).toBe(true)
+    expect(pack.attention.some((a) => a.issue === 'Wages expenses duplicating a pay run (excluded)' && a.count === 1)).toBe(true)
+    expect(pack.attention.some((a) => a.issue.startsWith('Wages in the P&L'))).toBe(false)
+  })
+
   it('flags unreconciled bank lines and an incomplete bank import', () => {
     const pack = buildAccountantPack(raw({
       bank: [
