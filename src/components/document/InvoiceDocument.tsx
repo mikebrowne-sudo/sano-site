@@ -70,6 +70,11 @@ export interface InvoiceDocumentInput {
     name: string
     company_name?: string | null
     service_address?: string | null
+    /** Where the client is billed when it differs from the service
+     * address (e.g. a property manager's office). Only used when
+     * billing_same_as_service is explicitly false. */
+    billing_address?: string | null
+    billing_same_as_service?: boolean | null
     phone?: string | null
     email?: string | null
   } | null
@@ -202,12 +207,21 @@ export function InvoiceDocument({
   const billToAttn = (invoice.bill_to_attention ?? '').trim() || null
   const partyName = billToName ?? client?.name ?? '—'
   const rawAttn = billToAttn ?? invoice.accounts_contact_name ?? invoice.contact_name ?? null
+  // Billed-to address: the client's billing address when they have a
+  // separate one (same rule as customer statements), otherwise their
+  // service address. A property manager is billed at their office, not
+  // at whichever rental unit happens to be on the client record.
+  const billingAddress = (client?.billing_address ?? '').trim()
+  const billToAddress =
+    client?.billing_same_as_service === false && billingAddress
+      ? billingAddress
+      : (client?.service_address ?? null)
   const toParty: DocumentParty = {
     name: partyName,
     // Drop the company line when it just repeats the name (e.g. a client whose
     // name and company are both "Oranga Tamariki - Ministry For Children").
     company: billToName || sameName(client?.company_name, partyName) ? null : (client?.company_name ?? null),
-    address: client?.service_address ?? null,
+    address: billToAddress,
     attn: rawAttn && rawAttn.trim().toLowerCase() !== partyName.trim().toLowerCase() ? rawAttn : null,
     phone: invoice.contact_phone ?? client?.phone ?? null,
     email: invoice.accounts_email ?? invoice.contact_email ?? client?.email ?? null,
