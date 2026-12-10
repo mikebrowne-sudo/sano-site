@@ -75,6 +75,8 @@ export interface JobAttentionInput {
   scheduled_date: string | null | undefined
   contractor_id: string | null | undefined
   assigned_to?: string | null | undefined
+  /** 'not_required' = marked No charge — never prompt to invoice it. */
+  payment_status?: string | null | undefined
 }
 
 export function getJobAttention(
@@ -88,6 +90,7 @@ export function getJobAttention(
 
   // Completed jobs nudge the operator toward invoicing.
   if (status === 'completed') {
+    if (j.payment_status === 'not_required') return { needsAttention: false, reasons: [] }
     nextStep = 'Next: Create invoice'
     reasons.push('Ready to invoice')
     return { needsAttention: true, reasons, nextStep }

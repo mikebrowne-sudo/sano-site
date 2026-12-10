@@ -32,6 +32,9 @@ import { hoursToConfirm, CONFIRMATION_START_DATE } from '@/lib/hours-confirmatio
 import { generateDueRecurringInvoices } from '@/app/portal/recurring-jobs/_lib/generate-recurring-invoice'
 import { generateDueRecurringJobs } from '@/app/portal/recurring-jobs/_lib/generate-due-recurring-jobs'
 import { autoApproveCompletedRecurringJobs } from '@/lib/recurring-pay-auto-approve'
+import { loadUnbilledJobs } from '@/lib/unbilled-jobs'
+import { buildUnbilledDigestEmail, UNBILLED_DIGEST_RECIPIENTS } from '@/lib/unbilled-jobs-email'
+import { sendInternalEmail } from '@/lib/resend'
 // Contractor statement reminder imports removed with Task D (Phase 2,
 // 2026-08-17) — see the retirement note at the Task D marker below.
 
@@ -454,6 +457,48 @@ async function runDaily(request: NextRequest) {
   // anything reading it.
   ;(summary as typeof summary & { statement_reminders?: unknown }).statement_reminders = {
     retired: true, enabled: false, scanned: 0, sent: 0, skipped: 0, failed: 0,
+  }
+
+  // ════ Task G — Unbilled work email (internal) ════════════════════
+  // Past jobs that haven't produced a sent invoice (lib/unbilled-jobs) — the
+  // push that stops a finished job sitting un-invoiced for months (JOB-0316).
+  // Only jobs EMAIL_MIN_DAYS+ past; silent when there's nothing. At most once
+  // per ~day even if the cron is re-run by hand.
+  const unbilledSummary = { listed: 0, sent: false, skipped_reason: null as string | null }
+  ;(summary as typeof summary & { unbilled?: unknown }).unbilled = unbilledSummary
+  try {
+    const email = buildUnbilledDigestEmail(
+      await loadUnbilledJobs(supabase),
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://sano.nz',
+    )
+    if (!email) {
+      unbilledSummary.skipped_reason = 'nothing unbilled'
+    } else {
+      unbilledSummary.listed = email.count
+      const since = new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString()
+      const { count: alreadySent } = await supabase
+        .from('audit_log')
+        .select('id', { count: 'exact', head: true })
+        .eq('action', 'unbilled.digest_sent')
+        .gte('created_at', since)
+      if ((alreadySent ?? 0) > 0) {
+        unbilledSummary.skipped_reason = 'already sent today'
+      } else {
+        await sendInternalEmail({ to: UNBILLED_DIGEST_RECIPIENTS, subject: email.subject, html: email.html, text: email.text })
+        unbilledSummary.sent = true
+        await supabase.from('audit_log').insert({
+          actor_id: null,
+          actor_role: 'system',
+          action: 'unbilled.digest_sent',
+          entity_table: 'jobs',
+          entity_id: null,
+          before: null,
+          after: { listed: email.count, to: UNBILLED_DIGEST_RECIPIENTS, subject: email.subject },
+        })
+      }
+    }
+  } catch (e) {
+    summary.errors.push(`unbilled_digest: ${(e as Error).message}`)
   }
 
   return NextResponse.json({ ok: summary.errors.length === 0, summary })
