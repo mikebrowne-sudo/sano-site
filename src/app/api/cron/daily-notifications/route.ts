@@ -32,10 +32,8 @@ import { hoursToConfirm, CONFIRMATION_START_DATE } from '@/lib/hours-confirmatio
 import { generateDueRecurringInvoices } from '@/app/portal/recurring-jobs/_lib/generate-recurring-invoice'
 import { generateDueRecurringJobs } from '@/app/portal/recurring-jobs/_lib/generate-due-recurring-jobs'
 import { autoApproveCompletedRecurringJobs } from '@/lib/recurring-pay-auto-approve'
-import { loadUnbilledJobs } from '@/lib/unbilled-jobs'
-import { loadPaidWithoutMoney } from '@/lib/paid-without-money'
-import { loadOverdueByClient } from '@/lib/overdue-chase'
-import { buildAccountsTodoEmail, ACCOUNTS_TODO_RECIPIENTS, ACCOUNTS_TODO_WEEKDAYS } from '@/lib/accounts-todo-email'
+import { ACCOUNTS_TODO_RECIPIENTS, ACCOUNTS_TODO_WEEKDAYS } from '@/lib/accounts-todo-email'
+import { loadAccountsTodoEmail, ACCOUNTS_TODO_SENT_ACTION } from '@/lib/accounts-todo-send'
 import { sendInternalEmail } from '@/lib/resend'
 import { nzToday } from '@/lib/nz-date'
 // Contractor statement reminder imports removed with Task D (Phase 2,
@@ -477,15 +475,7 @@ async function runDaily(request: NextRequest) {
     if (!todoSummary.weekday) {
       todoSummary.skipped_reason = 'not a send day'
     } else {
-      const [overdue, unbilled, paidNoMoney] = await Promise.all([
-        loadOverdueByClient(supabase, today),
-        loadUnbilledJobs(supabase, today),
-        loadPaidWithoutMoney(supabase),
-      ])
-      const email = buildAccountsTodoEmail({
-        overdue, unbilled, paidNoMoney, today,
-        siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://sano.nz',
-      })
+      const email = await loadAccountsTodoEmail(supabase, today)
       if (!email) {
         todoSummary.skipped_reason = 'nothing to do'
       } else {
@@ -494,7 +484,7 @@ async function runDaily(request: NextRequest) {
         const { count: alreadySent } = await supabase
           .from('audit_log')
           .select('id', { count: 'exact', head: true })
-          .eq('action', 'accounts_todo.sent')
+          .eq('action', ACCOUNTS_TODO_SENT_ACTION)
           .gte('created_at', since)
         if ((alreadySent ?? 0) > 0) {
           todoSummary.skipped_reason = 'already sent today'
@@ -504,7 +494,7 @@ async function runDaily(request: NextRequest) {
           await supabase.from('audit_log').insert({
             actor_id: null,
             actor_role: 'system',
-            action: 'accounts_todo.sent',
+            action: ACCOUNTS_TODO_SENT_ACTION,
             entity_table: 'invoices',
             entity_id: null,
             before: null,
