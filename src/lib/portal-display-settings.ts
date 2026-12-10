@@ -82,6 +82,9 @@ export const INVOICE_FIELDS: readonly FieldDef[] = [
   { key: 'invoice_number',   label: 'Invoice #',        contexts: ['list', 'detail'], sortable: true },
   { key: 'client',           label: 'Client',           contexts: ['list', 'detail'], groupable: true },
   { key: 'company',          label: 'Company',          contexts: ['list', 'detail'], groupable: true },
+  // Who to ring — the invoice's contact, else the person who booked the
+  // job / quote (lib/invoice-call-contact). Display only.
+  { key: 'contact',          label: 'Contact',          contexts: ['list'] },
   { key: 'address',          label: 'Address',          contexts: ['list', 'detail'] },
   { key: 'status',           label: 'Status',           contexts: ['list', 'detail'], sortable: true,  groupable: true },
   { key: 'total',            label: 'Total',            contexts: ['list', 'detail'], sortable: true },
@@ -180,7 +183,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
       // Phase 4C — address surfaces by default on the invoices list
       // (operationally critical for AR triage; previously hidden from
       // defaults and only reachable via /portal/settings/display).
-      visibleFields: ['invoice_number', 'client', 'address', 'status', 'total', 'date_issued', 'due_date', 'linked_quote', 'linked_job'],
+      visibleFields: ['invoice_number', 'client', 'contact', 'address', 'status', 'total', 'date_issued', 'due_date', 'linked_quote', 'linked_job'],
       primaryField: 'invoice_number',
       secondaryField: 'client',
       sortBy: 'created_at',
