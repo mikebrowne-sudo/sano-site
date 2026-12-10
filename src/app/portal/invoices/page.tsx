@@ -18,6 +18,7 @@ import { PortalListTable, type ListColumnDef } from '../_components/PortalListTa
 import { getInvoiceAttention } from '@/lib/attention-rules'
 import { getCleanupAccess } from '@/lib/cleanup-mode'
 import { loadDisplaySettings, INVOICE_FIELDS } from '@/lib/portal-display-settings'
+import { loadCallContacts, callContactLabel, type CallContact, type InvoiceContactRow } from '@/lib/invoice-call-contact'
 import { InvoiceFilters } from './_components/InvoiceFilters'
 import { isAdminUser } from '@/lib/is-admin'
 
@@ -104,6 +105,7 @@ export default async function InvoicesPage({
       id, invoice_number, status, base_price, discount, gst_included,
       service_address, payment_type, client_reference,
       date_issued, due_date, created_at,
+      job_id, quote_id, contact_name, contact_phone, contact_email,
       is_test, deleted_at, source,
       clients ( name, company_name ),
       source_quote:quotes!quote_id ( id, quote_number ),
@@ -185,6 +187,11 @@ export default async function InvoicesPage({
         .select('invoice_id, price')
         .in('invoice_id', allInvoiceIds)
     : { data: [] as Array<{ invoice_id: string | null; price: number | null }> }
+  // Contact column — only fetched when the column is switched on.
+  const callContacts = visible.has('contact')
+    ? await loadCallContacts(supabase, (invoices ?? []) as InvoiceContactRow[])
+    : new Map<string, CallContact>()
+
   const addOnsByInvoiceId = new Map<string, number>()
   for (const row of (relatedItems ?? [])) {
     if (!row.invoice_id) continue
@@ -229,6 +236,7 @@ export default async function InvoicesPage({
       invoiceNumber: (inv.invoice_number as string | null) ?? '—',
       clientName: client?.name ?? 'No client',
       companyName: client?.company_name ?? '—',
+      contactLabel: callContactLabel(callContacts.get(inv.id as string)),
       address: (inv.service_address as string | null) ?? '',
       clientReference: (inv.client_reference as string | null) ?? null,
       status: computeInvoiceDisplayStatus(inv.status, inv.due_date),
@@ -304,6 +312,9 @@ export default async function InvoicesPage({
         )
       case 'client':           return <span className="block max-w-[200px] truncate" title={row.clientName}>{row.clientName}</span>
       case 'company':          return row.companyName === '—' ? <span className="text-sage-400">—</span> : <span className="block max-w-[180px] truncate" title={row.companyName}>{row.companyName}</span>
+      // Plain text, not a tel: link — the whole row is already a link.
+      // Tap-to-call is on the invoice page.
+      case 'contact':          return row.contactLabel ? <span className="block max-w-[220px] truncate whitespace-nowrap" title={row.contactLabel}>{row.contactLabel}</span> : <span className="text-sage-400">—</span>
       case 'address':          return row.address ? <span className="block max-w-[220px] truncate" title={row.address}>{row.address}</span> : <span className="text-sage-400">—</span>
       case 'status':           return <StatusBadge kind="invoice" status={row.status} />
       case 'total':            return <span className="font-medium text-sage-800 whitespace-nowrap tabular-nums">{fmt(row.total)}</span>
@@ -343,6 +354,7 @@ export default async function InvoicesPage({
       case 'invoice_number':   return row.invoiceNumber
       case 'client':           return row.clientName
       case 'company':          return row.companyName
+      case 'contact':          return row.contactLabel ?? '—'
       case 'address':          return row.address || '—'
       case 'status':           return row.status
       case 'total':            return fmt(row.total)

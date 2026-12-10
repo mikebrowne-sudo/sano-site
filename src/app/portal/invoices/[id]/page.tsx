@@ -31,6 +31,7 @@ import { loadInvoiceEmailHistory } from '@/lib/invoice-email-history'
 import { canTakeRealPayments } from '@/lib/stripe'
 import { nzToday } from '@/lib/nz-date'
 import { daysOverdue } from '@/lib/invoice-reminders'
+import { loadCallContacts, telHref } from '@/lib/invoice-call-contact'
 import { invoiceBalanceDue, invoicePaymentSummary, invoiceTotalInclGst, loadAllocatedByInvoice, loadBankPaidDateByInvoice, type InvoiceAmountFields } from '@/lib/invoice-balance'
 
 function fmt(dollars: number) {
@@ -92,10 +93,10 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
   const invoiceUnlinked = !((invoice as { job_id?: string | null }).job_id)
   const needsCandidateJobs = isAdmin && invoiceUnlinked
 
-  const [{ data: clientRecord }, { data: linkedJob }, { data: linkedQuote }, { data: candidateJobs }] = await Promise.all([
+  const [{ data: clientRecord }, { data: linkedJob }, { data: linkedQuote }, { data: candidateJobs }, callContacts] = await Promise.all([
     supabase
       .from('clients')
-      .select('name, email, accounts_email, invoice_cc_emails')
+      .select('name, email, phone, accounts_email, invoice_cc_emails')
       .eq('id', invoice.client_id)
       .single(),
     supabase
@@ -128,7 +129,16 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
           .or(`invoice_id.is.null,invoice_id.eq.${params.id}`)
           .order('scheduled_date', { ascending: false, nullsFirst: false })
       : Promise.resolve({ data: [] as Array<{ id: string; job_number: string; status: string; scheduled_date: string | null }> }),
+    // Who to ring about this invoice — the invoice's own contact, else the
+    // person who booked the job / quote (display only; see lib).
+    loadCallContacts(supabase, [invoice]),
   ])
+  const callContact = callContacts.get(invoice.id) ?? null
+  const clientPhone = (clientRecord as { phone?: string | null } | null)?.phone?.trim() || null
+  const digitsOf = (p: string | null) => (p ?? '').replace(/\D/g, '')
+  // The client's own number, unless it's the contact's number again
+  // (B&T Takapuna's client phone IS Monique's mobile).
+  const showClientPhone = !!clientPhone && digitsOf(clientPhone) !== digitsOf(callContact?.phone ?? null)
   const linkCandidates = (candidateJobs ?? []) as { id: string; job_number: string; status: string; scheduled_date: string | null }[]
 
   const client = invoice.clients as unknown as { name: string; company_name: string | null } | null
@@ -425,20 +435,50 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
             </p>
           )}
 
-          {(invoice.contact_name || invoice.contact_email || invoice.accounts_email || invoice.client_reference || invoice.requires_po) && (
+          {/* Who to call — the invoice's own contact, else whoever booked
+              the job / quote (e.g. the B&T property manager). Display only. */}
+          {(callContact || showClientPhone) && (
             <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-              {invoice.contact_name && (
+              {callContact && (
                 <div>
-                  <dt className="text-sage-500">Primary contact</dt>
-                  <dd className="text-sage-800">{invoice.contact_name}</dd>
+                  <dt className="text-sage-500">
+                    Primary contact
+                    {callContact.source !== 'invoice' && (
+                      <span className="text-sage-400"> · from the {callContact.source}</span>
+                    )}
+                  </dt>
+                  <dd className="text-sage-800 font-medium">{callContact.name ?? '—'}</dd>
+                  {callContact.phone && (
+                    <dd>
+                      <a href={telHref(callContact.phone) ?? undefined} className="text-sage-700 hover:text-sage-500 underline-offset-2 hover:underline tabular-nums">
+                        {callContact.phone}
+                      </a>
+                    </dd>
+                  )}
+                  {callContact.email && (
+                    <dd className="break-all">
+                      <a href={`mailto:${callContact.email}`} className="text-sage-700 hover:text-sage-500 underline-offset-2 hover:underline">
+                        {callContact.email}
+                      </a>
+                    </dd>
+                  )}
                 </div>
               )}
-              {invoice.contact_email && (
+              {showClientPhone && clientPhone && (
                 <div>
-                  <dt className="text-sage-500">Primary contact email</dt>
-                  <dd className="text-sage-800 break-all">{invoice.contact_email}</dd>
+                  <dt className="text-sage-500">Client phone</dt>
+                  <dd>
+                    <a href={telHref(clientPhone) ?? undefined} className="text-sage-700 hover:text-sage-500 underline-offset-2 hover:underline tabular-nums">
+                      {clientPhone}
+                    </a>
+                  </dd>
                 </div>
               )}
+            </dl>
+          )}
+
+          {(invoice.accounts_contact_name || invoice.accounts_email || invoice.client_reference || invoice.requires_po) && (
+            <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
               {invoice.accounts_contact_name && (
                 <div>
                   <dt className="text-sage-500">Accounts contact</dt>
