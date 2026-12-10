@@ -238,3 +238,56 @@ describe('InvoiceDocument — terms + billed-to tidy-ups', () => {
     expect(screen.getByText(/Attn: Kelsey Harvey/)).toBeInTheDocument()
   })
 })
+
+describe('InvoiceDocument — billed-to address', () => {
+  const propertyManager = {
+    name: 'Barfoot & Thompson - Otahuhu',
+    company_name: 'Barfoot & Thompson',
+    service_address: 'Unit F/584 Massey Rd, Mangere',
+    billing_address: '519 Great South Road, Ōtāhuhu',
+    billing_same_as_service: false,
+    phone: null,
+    email: 'pm@example.com',
+  }
+
+  it('bills to the client billing address when it differs from service', () => {
+    const { container } = render(
+      <InvoiceDocument
+        wrapper="share-page"
+        invoice={makeInvoice({ clients: propertyManager, service_address: 'Unit E/584 Massey Rd, Mangere' })}
+        items={[]}
+      />,
+    )
+    expect(container.textContent).toContain('519 Great South Road, Ōtāhuhu')
+    // The stale client service address no longer leaks onto the invoice;
+    // the invoice's own service address still shows.
+    expect(container.textContent).not.toContain('Unit F/584 Massey Rd')
+    expect(container.textContent).toContain('Unit E/584 Massey Rd, Mangere')
+  })
+
+  it('falls back to the service address when billing is the same as service', () => {
+    const { container } = render(
+      <InvoiceDocument
+        wrapper="share-page"
+        invoice={makeInvoice({
+          clients: { ...propertyManager, billing_same_as_service: true },
+          service_address: 'Unit E/584 Massey Rd, Mangere',
+        })}
+        items={[]}
+      />,
+    )
+    expect(container.textContent).not.toContain('519 Great South Road')
+    expect(container.textContent).toContain('Unit F/584 Massey Rd, Mangere')
+  })
+
+  it('falls back to the service address when the billing address is blank', () => {
+    const { container } = render(
+      <InvoiceDocument
+        wrapper="share-page"
+        invoice={makeInvoice({ clients: { ...propertyManager, billing_address: '  ' } })}
+        items={[]}
+      />,
+    )
+    expect(container.textContent).toContain('Unit F/584 Massey Rd, Mangere')
+  })
+})

@@ -61,7 +61,7 @@ export default async function PublicInvoicePage({
       accounts_contact_name, accounts_email,
       bill_to_name, bill_to_attention,
       client_reference,
-      clients ( name, company_name, service_address, phone, email, allow_card_payment )
+      clients ( name, company_name, service_address, billing_address, billing_same_as_service, phone, email, allow_card_payment )
     `)
     .eq('share_token', params.token)
     .is('deleted_at', null)

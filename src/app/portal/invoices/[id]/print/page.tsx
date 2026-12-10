@@ -43,7 +43,7 @@ export default async function PrintInvoicePage({ params }: { params: { id: strin
         accounts_contact_name, accounts_email,
         bill_to_name, bill_to_attention,
         client_reference, requires_po,
-        clients ( name, company_name, service_address, phone, email )
+        clients ( name, company_name, service_address, billing_address, billing_same_as_service, phone, email )
       `)
       .eq('id', params.id)
       .single(),
