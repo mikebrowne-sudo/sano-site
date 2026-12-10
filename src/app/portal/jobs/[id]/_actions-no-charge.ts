@@ -72,6 +72,7 @@ export async function setJobNoCharge(jobId: string, noCharge: boolean): Promise<
   revalidatePath(`/portal/jobs/${jobId}`)
   revalidatePath('/portal/jobs')
   revalidatePath('/portal/alerts')
+  revalidatePath('/portal/accounts', 'layout')
   revalidatePath('/portal')
   return { ok: true }
 }

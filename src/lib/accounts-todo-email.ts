@@ -78,7 +78,7 @@ const SECTIONS: Record<TaskKind, SectionDef> = {
     steps: [
       'Ring the person listed (or the office number).',
       'Ask when it will be paid. If they say it’s already paid, get the date and amount and tell Mike so he can find it in the bank.',
-      'If they need the invoice again: open it and tap Send … reminder. To remind several at once: Alerts → Overdue invoices → tick them → Send reminders.',
+      'If they need the invoice again: open it and tap Send … reminder. To remind several at once: Accounts to-do → Chase overdue payments → Send reminders to several at once.',
     ],
   },
   confirm_job: {

@@ -11,6 +11,7 @@ import {
   LayoutDashboard, FileText, Receipt, Briefcase, RefreshCw, Users,
   HardHat, BookOpen, DollarSign, Wallet, Bell, Settings,
   Wallet2, UserPlus, BarChart3, Megaphone, FileSignature, CalendarDays,
+  ListChecks,
 } from 'lucide-react'
 
 export interface NavItem {
@@ -66,6 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     heading: 'Money',
     items: [
+      { href: '/portal/accounts', label: 'Accounts to-do', icon: ListChecks }, // admin only — chase, send, check (not for accountants)
       { href: '/portal/pay',      label: 'Pay',      icon: Wallet, finance: true },     // hub: pay run, invoices, statements, employee pay, mileage
       { href: '/portal/reports',  label: 'Reports',  icon: DollarSign, finance: true }, // hub: P&L, job margins, reconcile, tax, expenses
       { href: '/portal/expenses', label: 'Expenses', icon: Wallet2, finance: true },

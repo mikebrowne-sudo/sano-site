@@ -1,24 +1,17 @@
-// Loads the live counts behind the staff action-centre checklist.
+// Loads the live counts behind the staff pay & scheduling checklist.
+// (Money work is on Accounts to-do — lib/accounts-tasks.)
 // Cheap count queries + one pay-approval reconciliation (completed-job
 // workers that don't yet have a non-void payable).
 
-import { nzToday } from '@/lib/nz-date'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StaffTaskCounts } from '@/lib/staff-tasks'
-import { loadUnbilledJobs } from '@/lib/unbilled-jobs'
 
 export async function loadStaffTaskCounts(supabase: SupabaseClient): Promise<StaffTaskCounts> {
-  const today = nzToday()
-
-  const [draftInv, sentInv, unassigned, jwRes, ciRes, unbilled] = await Promise.all([
-    supabase.from('invoices').select('*', { count: 'exact', head: true }).is('deleted_at', null).eq('is_test', false).eq('status', 'draft'),
-    supabase.from('invoices').select('id, due_date').is('deleted_at', null).eq('is_test', false).eq('status', 'sent'),
+  const [unassigned, jwRes, ciRes] = await Promise.all([
     supabase.from('jobs').select('*', { count: 'exact', head: true }).is('deleted_at', null).eq('is_test', false).is('contractor_id', null).neq('status', 'completed').neq('status', 'invoiced'),
     supabase.from('job_workers').select('job_id, contractor_id, jobs!inner ( status, deleted_at )'),
     // Job-level payables only — an approved extra doesn't approve the clean.
     supabase.from('contractor_invoices').select('job_id, contractor_id').is('job_item_id', null).neq('status', 'void'),
-    // Fail soft: a broken unbilled query must not take the dashboard down.
-    loadUnbilledJobs(supabase, today).catch(() => []),
   ])
 
   // Pay approvals = a worker on a completed/invoiced (live) job who has no
@@ -40,15 +33,8 @@ export async function loadStaffTaskCounts(supabase: SupabaseClient): Promise<Sta
     return !ciKeys.has(`${w.job_id}::${w.contractor_id}`)
   }).length
 
-  const invoicesOverdue = ((sentInv.data ?? []) as Array<{ due_date: string | null }>)
-    .filter((i) => i.due_date && i.due_date < today).length
-
   return {
     payApprovals,
     unassignedJobs: unassigned.count ?? 0,
-    // Draft-invoice jobs are already counted in "Send draft invoices".
-    jobsNotBilled: unbilled.filter((j) => j.stage !== 'invoice_draft').length,
-    invoicesOverdue,
-    invoicesToSend: draftInv.count ?? 0,
   }
 }

@@ -8,14 +8,15 @@
 
 // Ops-focused staff worklist. Remittance send/pay tasks are deliberately NOT
 // here — Michael handles those separately; this checklist is Carol's
-// operations view (pay approval, scheduling, invoice chasing/sending).
+// operations view (pay approval, scheduling).
+//
+// Money work (send drafts, bill finished jobs, chase overdue, check payments)
+// lives in Money → Accounts to-do (lib/accounts-tasks) — one list, shown on
+// the dashboard as its own card. Don't add money counts back here: two lists
+// drifted apart before and one of them said "all done" when it wasn't.
 export interface StaffTaskCounts {
   payApprovals: number
   unassignedJobs: number
-  /** Past jobs not done / not invoiced (lib/unbilled-jobs; drafts are counted in invoicesToSend). */
-  jobsNotBilled: number
-  invoicesOverdue: number
-  invoicesToSend: number
 }
 
 export interface StaffTask {
@@ -37,7 +38,7 @@ interface TaskDef {
   helper: string
 }
 
-// Order = ops priority: get pay approved, get jobs staffed, keep billing moving.
+// Order = ops priority: get pay approved, then get jobs staffed.
 const TASK_DEFS: TaskDef[] = [
   {
     key: 'payApprovals',
@@ -52,27 +53,6 @@ const TASK_DEFS: TaskDef[] = [
     href: '/portal/jobs?tab=needs_scheduling',
     helper:
       'These jobs don’t have a cleaner yet. Open each one and assign a contractor and a date so it shows up in their app.',
-  },
-  {
-    key: 'jobsNotBilled',
-    title: 'Bill past jobs',
-    href: '/portal/alerts#unbilled',
-    helper:
-      'These jobs’ dates have passed but they haven’t been billed. If the clean happened, mark the job done and create its invoice. If it was free (family, a re-clean, a test), open the job and tap No charge.',
-  },
-  {
-    key: 'invoicesOverdue',
-    title: 'Chase overdue invoices',
-    href: '/portal/alerts',
-    helper:
-      'These invoices are past their due date and still unpaid. Follow the client up — or mark the invoice paid if the money has already landed.',
-  },
-  {
-    key: 'invoicesToSend',
-    title: 'Send draft invoices',
-    href: '/portal/invoices',
-    helper:
-      'These invoices are still drafts. Open each one, check the details, and tap Send to email it to the client.',
   },
 ]
 

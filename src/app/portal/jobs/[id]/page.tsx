@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase-server'
+import { AccountsReturnBar } from '../../accounts/_components/AccountsReturnBar'
 import { resolveWorkerHours } from '@/lib/job-hours-split'
 import { isPayablePerOccurrence, isSetAmountPerVisit } from '@/lib/job-worker-pay-basis'
 import { notFound } from 'next/navigation'
@@ -76,7 +77,7 @@ export default async function JobDetailPage({
   searchParams,
 }: {
   params: { id: string }
-  searchParams?: { override?: string }
+  searchParams?: { override?: string; from?: string }
 }) {
   const supabase = createClient()
 
@@ -387,6 +388,7 @@ export default async function JobDetailPage({
           a remittance breakdown, the calendar), so Back should return to
           whichever one you came from rather than always the jobs list. Falls
           back to /portal/jobs on a fresh tab or direct link. */}
+      <AccountsReturnBar from={searchParams?.from} type="job" id={params.id} />
       <BackLink fallbackHref="/portal/jobs" label="Back" />
 
       {isAdmin && hasClientMismatch && (

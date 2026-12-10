@@ -120,5 +120,6 @@ export async function sendInvoiceReminder(input: SendReminderInput): Promise<{ o
 
   revalidatePath(`/portal/invoices/${invoice.id}`)
   revalidatePath('/portal/alerts')
+  revalidatePath('/portal/accounts', 'layout')
   return { ok: true, stage }
 }

@@ -138,5 +138,6 @@ export async function sendCustomerReminders(
 
   for (const i of withUrls) revalidatePath(`/portal/invoices/${i.invoiceId}`)
   revalidatePath('/portal/alerts')
+  revalidatePath('/portal/accounts', 'layout')
   return { ok: true, sent: withUrls.map((i) => i.invoiceNumber) }
 }

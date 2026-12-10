@@ -1,6 +1,7 @@
 import { classifyAccountsTasks, summariseTasks } from '@/lib/accounts-tasks/classify'
 import { toDraftTasks, type DraftInputRow } from '@/lib/accounts-tasks/drafts'
-import { taskPath } from '@/lib/accounts-tasks/links'
+import { findTaskForRecord, nextTask, parseTaskKey, taskPath, taskRecordPath } from '@/lib/accounts-tasks/links'
+import { describeTask, KIND_TITLES } from '@/lib/accounts-tasks/describe'
 import { OLD_TASK_DAYS, type DraftInvoice } from '@/lib/accounts-tasks/types'
 import type { UnbilledJob } from '@/lib/unbilled-jobs'
 import type { OverdueClientGroup } from '@/lib/overdue-chase'
@@ -113,15 +114,115 @@ describe('classifyAccountsTasks', () => {
     expect(s).toEqual({ total: 5, ready: 3, check: 1, old: 1, overdueTotal: 3695.5, overdueCustomers: 2 })
   })
 
-  it('links each task to its record', () => {
-    const paths = Object.fromEntries(
-      classify({ drafts: [draft()], unbilled: [job()], overdue: [customer()], paidNoMoney: [paid()] }).map((t) => [t.key, taskPath(t)]))
-    expect(paths).toEqual({
+  it('links each task to its task page, and knows the record behind it', () => {
+    const tasks = classify({ drafts: [draft()], unbilled: [job()], overdue: [customer()], paidNoMoney: [paid()] })
+    expect(Object.fromEntries(tasks.map((t) => [t.key, taskPath(t)]))).toEqual({
+      'customer:c1': '/portal/accounts/customer/c1',
+      'invoice:inv650': '/portal/accounts/invoice/inv650',
+      'invoice:i73': '/portal/accounts/invoice/i73',
+      'job:j1': '/portal/accounts/job/j1',
+    })
+    expect(Object.fromEntries(tasks.map((t) => [t.key, taskRecordPath(t)]))).toEqual({
       'customer:c1': '/portal/invoices/i527', // the customer's oldest overdue invoice
       'invoice:inv650': '/portal/invoices/inv650',
       'invoice:i73': '/portal/invoices/i73',
       'job:j1': '/portal/jobs/j1',
     })
+  })
+})
+
+describe('task links', () => {
+  it('parses task keys and rejects junk', () => {
+    expect(parseTaskKey('job:abc')).toEqual({ type: 'job', id: 'abc' })
+    expect(parseTaskKey('customer:c:1')).toEqual({ type: 'customer', id: 'c:1' })
+    expect(parseTaskKey('quote:abc')).toBeNull()
+    expect(parseTaskKey('job:')).toBeNull()
+    expect(parseTaskKey('nonsense')).toBeNull()
+  })
+
+  it('finds the live task for a record, following it when the work has moved on', () => {
+    const tasks = classify({
+      drafts: [draft({ invoiceId: 'inv650', jobId: 'j650' })],
+      unbilled: [job({ id: 'j1' })],
+      overdue: [customer({ invoices: [
+        { invoiceId: 'i527', invoiceNumber: 'INV-0527', amount: 1000, daysOverdue: 27 },
+        { invoiceId: 'i600', invoiceNumber: 'INV-0600', amount: 1005, daysOverdue: 5 },
+      ] })],
+    })
+    expect(findTaskForRecord(tasks, 'job', 'j1')).toMatchObject({ task: { key: 'job:j1' }, moved: false })
+    // An old "invoice this job" link, now the job's invoice is a draft:
+    expect(findTaskForRecord(tasks, 'job', 'j650')).toMatchObject({ task: { key: 'invoice:inv650', kind: 'send_draft' }, moved: true })
+    // An invoice that's part of a customer's overdue group:
+    expect(findTaskForRecord(tasks, 'invoice', 'i600')).toMatchObject({ task: { key: 'customer:c1' }, moved: true })
+    // Sorted → nothing (the page then says "already sorted"):
+    expect(findTaskForRecord(tasks, 'job', 'gone')).toBeNull()
+    expect(findTaskForRecord(tasks, 'customer', 'c2')).toBeNull()
+  })
+
+  it('next task: same type first, then anything else, old records last', () => {
+    const tasks = classify({
+      drafts: [draft({ invoiceId: 'd1' }), draft({ invoiceId: 'd2' })],
+      unbilled: [job({ id: 'old', stage: 'not_done', scheduledDate: '2026-01-01', daysPast: OLD_TASK_DAYS + 50 })],
+      overdue: [customer()],
+    })
+    const byKey = (k: string) => tasks.find((t) => t.key === k)!
+    expect(nextTask(tasks, byKey('invoice:d1'))?.key).toBe('invoice:d2')
+    expect(nextTask(tasks, byKey('invoice:d2'))?.key).toBe('invoice:d1')
+    expect(nextTask(tasks, byKey('customer:c1'))?.kind).toBe('send_draft')
+    expect(nextTask(tasks.filter((t) => t.key === 'job:old' || t.key === 'customer:c1'), byKey('customer:c1'))?.key).toBe('job:old')
+    expect(nextTask([byKey('invoice:d1')], byKey('invoice:d1'))).toBeNull()
+  })
+})
+
+describe('describeTask', () => {
+  const one = (over: Parameters<typeof classify>[0]) => classify(over)[0]
+
+  it('every task says what to do, why, and gives a primary step that returns to the list', () => {
+    const tasks = classify({
+      drafts: [draft()],
+      unbilled: [job({ id: 'a' }), job({ id: 'b', stage: 'not_done' }), job({ id: 'c', stage: 'check_archived' })],
+      overdue: [customer()],
+      paidNoMoney: [paid()],
+    })
+    for (const t of tasks) {
+      const d = describeTask(t)
+      expect(d.what.length).toBeGreaterThan(5)
+      expect(d.why.length).toBeGreaterThan(20)
+      expect(d.primary.href).toMatch(/^\/portal\//)
+      if (t.kind !== 'maybe_billed') expect(d.primary.href).toContain('from=accounts')
+      expect(KIND_TITLES[t.kind]).toBeTruthy()
+    }
+  })
+
+  it('a job with no price goes to the edit page first', () => {
+    const d = describeTask(one({ unbilled: [job({ jobPrice: null })] }))
+    expect(d.primary.href).toBe('/portal/jobs/j1/edit?from=accounts')
+    expect(d.amount).toBeNull()
+  })
+
+  it('overdue: one invoice → reminder on the invoice; several → one statement; a phone → a call option', () => {
+    const single = describeTask(one({ overdue: [customer({ callName: 'Jo', callPhone: '021 555 123' })] }))
+    expect(single.primary.href).toBe('/portal/invoices/i527?from=accounts')
+    expect(single.others).toContainEqual(expect.objectContaining({ label: 'Call Jo — 021 555 123', href: 'tel:021555123' }))
+
+    const many = describeTask(one({ overdue: [customer({ invoices: [
+      { invoiceId: 'i527', invoiceNumber: 'INV-0527', amount: 1000, daysOverdue: 27 },
+      { invoiceId: 'i600', invoiceNumber: 'INV-0600', amount: 1005, daysOverdue: 5 },
+    ] })] }))
+    expect(many.primary.href).toBe('/portal/clients/c1/statement?from=accounts')
+    expect(many.what).toBe('Chase these payments')
+  })
+
+  it('maybe billed: searches invoices by street before anything is invoiced', () => {
+    const d = describeTask(one({ unbilled: [job({ stage: 'check_archived', address: '107 Main Hwy, Ellerslie, Auckland' })] }))
+    expect(d.primary.href).toBe('/portal/invoices?q=107%20Main%20Hwy')
+  })
+
+  it('never tells Carol to just mark an overdue invoice paid', () => {
+    const d = describeTask(one({ overdue: [customer()] }))
+    const words = [d.what, d.why, d.primary.label, d.primary.hint, ...d.others.map((o) => `${o.label} ${o.hint ?? ''}`)].join(' ').toLowerCase()
+    expect(words).not.toContain('mark the invoice paid')
+    expect(words).not.toContain('mark as paid')
   })
 })
 
