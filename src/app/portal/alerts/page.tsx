@@ -10,6 +10,7 @@ import { computeComplianceStatus } from '@/lib/contractor-compliance'
 import { ComplianceBadge } from '../contractors/_components/ComplianceBadge'
 import clsx from 'clsx'
 import { loadUnbilledJobs, summariseUnbilled, STAGE_LABELS, STAGE_NEXT_STEP, type UnbilledStage } from '@/lib/unbilled-jobs'
+import { loadPaidWithoutMoney } from '@/lib/paid-without-money'
 
 function fmtDate(iso: string | null) {
   if (!iso) return '—'
@@ -144,7 +145,11 @@ export default async function AlertsPage() {
 
   // Unbilled work — past jobs with no SENT invoice (lib/unbilled-jobs). The
   // same rule drives the dashboard to-do and the daily email. Fail soft.
-  const unbilledJobs = await loadUnbilledJobs(supabase, today).catch(() => null)
+  const [unbilledJobs, paidNoMoney] = await Promise.all([
+    loadUnbilledJobs(supabase, today).catch(() => null),
+    // Marked paid with no bank/card payment behind it. Fail soft.
+    loadPaidWithoutMoney(supabase).catch(() => null),
+  ])
   const unbilledSummary = summariseUnbilled(unbilledJobs ?? [])
 
   // Calculate which tomorrow jobs haven't been reminded today
@@ -221,6 +226,37 @@ export default async function AlertsPage() {
           </div>
         )}
       </Section>
+
+      {/* ── 1c. Marked paid, but no money found in the bank ── */}
+      {paidNoMoney && paidNoMoney.length > 0 && (
+        <Section
+          id="paid-no-money"
+          title={`Marked Paid — No Money Found (${paidNoMoney.length})`}
+          icon={Receipt}
+          headerRight={<span className="text-sm font-semibold text-amber-700 tabular-nums">{fmtCurrency(paidNoMoney.reduce((s, p) => s + p.total, 0))}</span>}
+        >
+          <p className="text-xs text-sage-500 mb-2">
+            These say paid, but the money never reached the business bank account. Find out how they were paid, then on the invoice tap <strong>Paid outside the bank…</strong> or <strong>Mark as unpaid</strong>.
+          </p>
+          <div className="space-y-2">
+            {paidNoMoney.map((p) => (
+              <Link key={p.invoiceId} href={`/portal/invoices/${p.invoiceId}`}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 bg-amber-50 rounded-lg px-4 py-3 hover:bg-amber-100 transition-colors text-sm">
+                <div className="min-w-0">
+                  <span className="font-medium text-sage-800">{p.invoiceNumber}</span>
+                  <span className="text-sage-700 ml-2">{p.clientName}</span>
+                  {p.address && <span className="block sm:inline sm:ml-2 text-sage-500 truncate">{p.address}</span>}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs shrink-0">
+                  {p.neverIssued && <span className="px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-700">Never sent</span>}
+                  <span className="text-sage-500 whitespace-nowrap">Marked paid {fmtDate(p.datePaid)}</span>
+                  <span className="font-medium text-sage-800 tabular-nums whitespace-nowrap">{fmtCurrency(p.total)}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Section>
+      )}
 
       {/* ── 2. Unassigned jobs (recent/upcoming only; old drafts hidden) ── */}
       <Section title={`Unassigned Jobs (${unassignedCount})`} icon={AlertTriangle}>
@@ -398,6 +434,7 @@ const UNBILLED_STAGE_STYLES: Record<UnbilledStage, string> = {
   not_invoiced: 'bg-red-100 text-red-800',
   invoice_draft: 'bg-amber-100 text-amber-800',
   not_done: 'bg-sage-100 text-sage-700',
+  check_archived: 'bg-gray-100 text-gray-700',
 }
 
 function Section({ id, title, icon: Icon, children, headerRight }: { id?: string; title: string; icon: React.ElementType; children: React.ReactNode; headerRight?: React.ReactNode }) {

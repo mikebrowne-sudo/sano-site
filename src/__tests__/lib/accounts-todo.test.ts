@@ -1,0 +1,170 @@
+import { buildAccountsTodoEmail, ACCOUNTS_TODO_WEEKDAYS, ACCOUNTS_TODO_RECIPIENTS } from '@/lib/accounts-todo-email'
+import { isPaidWithoutMoney, BANK_LAG_DAYS, type PaidNoMoneyInput, type PaidNoMoney } from '@/lib/paid-without-money'
+import { groupOverdue, type OverdueRow, type OverdueClientGroup } from '@/lib/overdue-chase'
+import { EMAIL_MIN_DAYS, type UnbilledJob } from '@/lib/unbilled-jobs'
+
+const TODAY = '2026-12-14' // a Monday
+const SITE = 'https://sano.nz'
+
+const job = (over: Partial<UnbilledJob> = {}): UnbilledJob => ({
+  id: 'j1', jobNumber: 'JOB-0316', clientName: 'Barfoot & Thompson - Ellerslie', address: '107 Main Highway',
+  scheduledDate: '2026-08-19', daysPast: 117, stage: 'not_invoiced', jobPrice: 350,
+  invoiceId: null, invoiceNumber: null, recurring: false, ...over,
+})
+
+const paidNoMoney = (over: Partial<PaidNoMoney> = {}): PaidNoMoney => ({
+  invoiceId: 'i73', invoiceNumber: 'INV-0073', clientName: 'Inga Matiwane', clientPhone: '027 394 3318',
+  address: '5/30 Makora Rd', total: 350, datePaid: '2026-06-08', neverIssued: false, ...over,
+})
+
+const group = (over: Partial<OverdueClientGroup> = {}): OverdueClientGroup => ({
+  clientName: 'Barfoot & Thompson - Otahuhu', clientPhone: '09 276 4044', total: 1345, oldestDays: 24,
+  remindersSent: 0, callName: 'Deepika Gautam', callPhone: '09 276 4044',
+  invoices: [{ invoiceId: 'a', invoiceNumber: 'INV-0541', amount: 675, daysOverdue: 24 }, { invoiceId: 'b', invoiceNumber: 'INV-0552', amount: 670, daysOverdue: 24 }],
+  ...over,
+})
+
+describe('accounts to-do schedule', () => {
+  it('goes to Carol and Mike on Monday + Thursday', () => {
+    expect(ACCOUNTS_TODO_WEEKDAYS).toEqual([1, 4])
+    expect(new Date(`${TODAY}T12:00:00Z`).getUTCDay()).toBe(1)
+    expect(ACCOUNTS_TODO_RECIPIENTS).toEqual(['carol@sano.nz', 'michael@sano.nz'])
+  })
+})
+
+describe('buildAccountsTodoEmail', () => {
+  const empty = { overdue: [], unbilled: [], paidNoMoney: [], siteUrl: SITE, today: TODAY }
+
+  it('sends nothing when there is nothing to do', () => {
+    expect(buildAccountsTodoEmail(empty)).toBeNull()
+    // jobs under the email threshold don't count
+    expect(buildAccountsTodoEmail({ ...empty, unbilled: [job({ daysPast: EMAIL_MIN_DAYS - 1 })] })).toBeNull()
+  })
+
+  it('has every section, in money-first order, with plain steps', () => {
+    const e = buildAccountsTodoEmail({
+      ...empty,
+      overdue: [group()],
+      unbilled: [
+        job(),
+        job({ id: 'd', stage: 'invoice_draft', invoiceId: 'inv650', invoiceNumber: 'INV-0650', daysPast: 7 }),
+        job({ id: 'n', stage: 'not_done', jobNumber: 'JOB-0655', daysPast: 5 }),
+        job({ id: 'c', stage: 'check_archived', jobNumber: 'JOB-0321', daysPast: 112 }),
+      ],
+      paidNoMoney: [paidNoMoney()],
+    })!
+    expect(e.count).toBe(6)
+    expect(e.subject).toBe('Accounts to-do (Mon, 14 Dec): 6 things to sort')
+    const order = ['1. Chase overdue money', '2. Send these draft invoices', '3. Invoice these finished jobs',
+      '4. Check these jobs happened', '5. Check before invoicing', '6. Marked paid, but no money in the bank']
+    let last = -1
+    for (const h of order) {
+      const at = e.html.indexOf(h)
+      expect(at).toBeGreaterThan(last)
+      last = at
+    }
+    expect(e.html).toContain('What to do')
+    expect(e.html).toContain('Hi Carol')
+  })
+
+  it('never tells Carol to just invoice a check-first job', () => {
+    const e = buildAccountsTodoEmail({ ...empty, unbilled: [job({ stage: 'check_archived' })] })!
+    expect(e.text).toContain('Don’t create a new invoice straight away')
+    expect(e.text).toContain('search for the address')
+    expect(e.text).not.toContain('INVOICE THESE FINISHED JOBS')
+  })
+
+  it('says who to call for overdue money', () => {
+    const e = buildAccountsTodoEmail({ ...empty, overdue: [group()] })!
+    expect(e.text).toContain('Call Deepika Gautam 09 276 4044')
+    expect(e.text).toContain('INV-0541 $675.00 (24 days late)')
+    expect(e.text).not.toContain('office 09 276 4044') // same number isn't repeated
+    expect(e.html).toContain('$1,345.00')
+
+    // No named contact: just the number — it might be a mobile, not an office.
+    const solo = buildAccountsTodoEmail({ ...empty, overdue: [group({ clientName: 'Bella Masutti', clientPhone: '021 080 8320', callName: null, callPhone: null })] })!
+    expect(solo.text).toContain('Call 021 080 8320')
+    expect(solo.text).not.toContain('Call the office')
+  })
+
+  it('only says "cleaned" when the job was marked done', () => {
+    const e = buildAccountsTodoEmail({ ...empty, unbilled: [job({ stage: 'not_done', daysPast: 7 }), job({ id: 'x', jobNumber: 'JOB-0634' })] })!
+    expect(e.text).toMatch(/JOB-0316 — .*booked for Wed, 19 Aug/)
+    expect(e.text).toMatch(/JOB-0634 — .*cleaned Wed, 19 Aug/)
+  })
+
+  it('links drafts to the invoice, jobs to the job, and escapes text', () => {
+    const e = buildAccountsTodoEmail({
+      ...empty,
+      unbilled: [
+        job({ id: 'd', stage: 'invoice_draft', invoiceId: 'inv650', invoiceNumber: 'INV-0650', clientName: 'Smith & <Co>' }),
+        job({ id: 'j9' }),
+      ],
+    })!
+    expect(e.html).toContain(`${SITE}/portal/invoices/inv650`)
+    expect(e.html).toContain(`${SITE}/portal/jobs/j9`)
+    expect(e.html).toContain('Smith &amp; &lt;Co&gt;')
+    expect(e.html).not.toContain('<Co>')
+  })
+
+  it('flags never-sent paid invoices', () => {
+    const e = buildAccountsTodoEmail({ ...empty, paidNoMoney: [paidNoMoney({ invoiceNumber: 'INV-0372', neverIssued: true })] })!
+    expect(e.text).toContain('INV-0372')
+    expect(e.text).toContain('never sent to the customer')
+    expect(e.text).toContain('Paid outside the bank')
+    expect(e.text).toContain('Mark as unpaid')
+  })
+})
+
+describe('isPaidWithoutMoney', () => {
+  const base: PaidNoMoneyInput = {
+    status: 'paid', date_paid: '2026-10-05', stripe_payment_intent_id: null, autopay_status: null,
+    hasAllocation: false, confirmedOutsideBank: false,
+  }
+  const FEED = '2026-12-09'
+
+  it('flags a paid invoice with no bank or card payment (INV-0475)', () => {
+    expect(isPaidWithoutMoney(base, FEED)).toBe(true)
+  })
+
+  it('clears once a bank payment is matched, it was paid by card, or it was confirmed outside the bank', () => {
+    expect(isPaidWithoutMoney({ ...base, hasAllocation: true }, FEED)).toBe(false)
+    expect(isPaidWithoutMoney({ ...base, stripe_payment_intent_id: 'pi_1' }, FEED)).toBe(false)
+    expect(isPaidWithoutMoney({ ...base, autopay_status: 'succeeded' }, FEED)).toBe(false)
+    expect(isPaidWithoutMoney({ ...base, confirmedOutsideBank: true }, FEED)).toBe(false)
+  })
+
+  it('waits for the bank import to catch up', () => {
+    expect(isPaidWithoutMoney({ ...base, date_paid: '2026-12-08' }, FEED)).toBe(false)
+    const old = new Date(Date.parse(`${FEED}T00:00:00Z`) - BANK_LAG_DAYS * 86_400_000).toISOString().slice(0, 10)
+    expect(isPaidWithoutMoney({ ...base, date_paid: old }, FEED)).toBe(true)
+    expect(isPaidWithoutMoney(base, null)).toBe(false)
+  })
+
+  it('ignores invoices that are not paid', () => {
+    expect(isPaidWithoutMoney({ ...base, status: 'sent' }, FEED)).toBe(false)
+  })
+})
+
+describe('groupOverdue', () => {
+  const row = (over: Partial<OverdueRow>): OverdueRow => ({
+    invoiceId: 'x', invoiceNumber: 'INV-1', clientKey: 'c1', clientName: 'B&T Takapuna', clientPhone: '027 889 3560',
+    amount: 200, daysOverdue: 10, remindersSent: 0, contact: null, ...over,
+  })
+
+  it('one line per client, biggest total first, calling the oldest invoice’s contact', () => {
+    const groups = groupOverdue([
+      row({ invoiceId: 'a', invoiceNumber: 'INV-0419', amount: 400, daysOverdue: 55, contact: { name: 'Monique Baker', phone: '027 889 3560', email: null, source: 'job' } }),
+      row({ invoiceId: 'b', invoiceNumber: 'INV-0286', amount: 200, daysOverdue: 116, remindersSent: 2, contact: { name: 'Cathy Al-jawhar', phone: '021771215', email: null, source: 'job' } }),
+      row({ invoiceId: 'c', clientKey: 'c2', clientName: 'B&T Onehunga', clientPhone: '09 634 1662', amount: 2005, daysOverdue: 24 }),
+    ])
+    expect(groups.map((g) => g.clientName)).toEqual(['B&T Onehunga', 'B&T Takapuna'])
+    const tak = groups[1]
+    expect(tak.total).toBe(600)
+    expect(tak.oldestDays).toBe(116)
+    expect(tak.remindersSent).toBe(2)
+    expect(tak.callName).toBe('Cathy Al-jawhar')
+    expect(tak.invoices.map((i) => i.invoiceNumber)).toEqual(['INV-0286', 'INV-0419'])
+    expect(groups[0].callName).toBeNull()
+  })
+})

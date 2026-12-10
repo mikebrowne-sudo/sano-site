@@ -28,7 +28,13 @@ export async function createInvoiceFromJobCore(
   }
 
   if (job.invoice_id) {
-    return { error: 'This job already has an invoice.' }
+    // An ARCHIVED invoice (e.g. a duplicate that was removed) doesn't count:
+    // the job can be billed again and the new invoice replaces the link.
+    const { data: linked } = await supabase
+      .from('invoices').select('deleted_at').eq('id', job.invoice_id).maybeSingle()
+    if (!(linked as { deleted_at?: string | null } | null)?.deleted_at) {
+      return { error: 'This job already has an invoice.' }
+    }
   }
 
   if (job.job_price == null) {
