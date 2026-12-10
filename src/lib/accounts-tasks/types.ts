@@ -1,0 +1,79 @@
+// Accounts to-do tasks — the one shared shape behind the Accounts to-do page,
+// the Mon + Thu email, "Email it now" and the dashboard card.
+//
+// A task is keyed by the RECORD it's about, not by its type:
+//   job:<jobId>          a past job (confirm it happened / invoice it / may already be billed)
+//   invoice:<invoiceId>  a draft to send, or a paid invoice with no money found
+//   customer:<clientId>  overdue invoices for one customer
+// Each record is in at most one stage at a time, so it appears once; its type
+// moves as work happens (job → draft invoice → gone). Tasks are rebuilt from
+// live records every time — nothing is ticked off by hand.
+
+import type { UnbilledJob } from '../unbilled-jobs'
+import type { OverdueClientGroup } from '../overdue-chase'
+import type { PaidNoMoney } from '../paid-without-money'
+
+export type TaskKind =
+  | 'send_draft'         // ready: invoice made, never sent
+  | 'invoice_job'        // ready: job done, no invoice
+  | 'chase_overdue'      // ready: customer past due
+  | 'confirm_job'        // check: date passed, never marked done
+  | 'maybe_billed'       // check: its invoice was archived — may be billed elsewhere
+  | 'payment_not_found'  // check: marked paid, no bank/card payment found
+
+/** ready = Carol can act now · check = find something out first · old = check items over OLD_TASK_DAYS. */
+export type TaskGroup = 'ready' | 'check' | 'old'
+
+export interface DraftInvoice {
+  invoiceId: string
+  invoiceNumber: string
+  clientName: string
+  address: string | null
+  total: number
+  /** The work date: the linked job's date, else the invoice's clean date, else when it was made. */
+  workDate: string
+  daysPast: number
+  jobId: string | null
+  jobNumber: string | null
+  recurring: boolean
+}
+
+interface TaskBase { key: string; group: TaskGroup; ageDays: number }
+
+export type AccountsTask =
+  | (TaskBase & { kind: 'send_draft'; draft: DraftInvoice })
+  | (TaskBase & { kind: 'invoice_job' | 'confirm_job' | 'maybe_billed'; job: UnbilledJob })
+  | (TaskBase & { kind: 'chase_overdue'; customer: OverdueClientGroup })
+  | (TaskBase & { kind: 'payment_not_found'; payment: PaidNoMoney })
+
+export type TaskSection = 'access' | 'drafts' | 'jobs' | 'overdue' | 'payments'
+
+/** A part of the list that couldn't be loaded — shown, never silently dropped. */
+export interface LoadProblem {
+  section: TaskSection
+  /** Plain English for Carol. */
+  message: string
+  /** Technical detail for Mike / logs. */
+  detail?: string
+}
+
+export interface AccountsSummary {
+  total: number
+  ready: number
+  check: number
+  old: number
+  overdueTotal: number
+  overdueCustomers: number
+}
+
+export interface AccountsTaskList {
+  today: string
+  tasks: AccountsTask[]
+  problems: LoadProblem[]
+  /** False when the session can't see the accounts data at all (bad key, RLS) — never an all-clear. */
+  dataVisible: boolean
+  summary: AccountsSummary
+}
+
+/** Needs-checking items older than this go in "Old records to tidy up". */
+export const OLD_TASK_DAYS = 90

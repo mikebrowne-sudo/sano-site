@@ -1,15 +1,24 @@
-import { buildAccountsTodoEmail, ACCOUNTS_TODO_WEEKDAYS, ACCOUNTS_TODO_RECIPIENTS } from '@/lib/accounts-todo-email'
+import {
+  buildAccountsTodoEmail, ACCOUNTS_TODO_WEEKDAYS, ACCOUNTS_TODO_RECIPIENTS, ACCOUNTS_TODO_FAILURE_RECIPIENTS,
+} from '@/lib/accounts-todo-email'
 import { isPaidWithoutMoney, BANK_LAG_DAYS, type PaidNoMoneyInput, type PaidNoMoney } from '@/lib/paid-without-money'
 import { groupOverdue, type OverdueRow, type OverdueClientGroup } from '@/lib/overdue-chase'
 import { EMAIL_MIN_DAYS, type UnbilledJob } from '@/lib/unbilled-jobs'
+import { classifyAccountsTasks, summariseTasks, type ClassifyInput } from '@/lib/accounts-tasks/classify'
+import type { AccountsTaskList, DraftInvoice, LoadProblem } from '@/lib/accounts-tasks/types'
 
 const TODAY = '2026-12-14' // a Monday
 const SITE = 'https://sano.nz'
 
 const job = (over: Partial<UnbilledJob> = {}): UnbilledJob => ({
   id: 'j1', jobNumber: 'JOB-0316', clientName: 'Barfoot & Thompson - Ellerslie', address: '107 Main Highway',
-  scheduledDate: '2026-08-19', daysPast: 117, stage: 'not_invoiced', jobPrice: 350,
+  scheduledDate: '2026-08-19', daysPast: 60, stage: 'not_invoiced', jobPrice: 350,
   invoiceId: null, invoiceNumber: null, recurring: false, ...over,
+})
+
+const draft = (over: Partial<DraftInvoice> = {}): DraftInvoice => ({
+  invoiceId: 'inv650', invoiceNumber: 'INV-0650', clientName: 'Maria Booysens', address: 'G02/74 Anzac St',
+  total: 515, workDate: '2026-12-07', daysPast: 7, jobId: 'j650', jobNumber: 'JOB-0650', recurring: false, ...over,
 })
 
 const paidNoMoney = (over: Partial<PaidNoMoney> = {}): PaidNoMoney => ({
@@ -18,11 +27,18 @@ const paidNoMoney = (over: Partial<PaidNoMoney> = {}): PaidNoMoney => ({
 })
 
 const group = (over: Partial<OverdueClientGroup> = {}): OverdueClientGroup => ({
-  clientName: 'Barfoot & Thompson - Otahuhu', clientPhone: '09 276 4044', total: 1345, oldestDays: 24,
+  clientKey: 'otahuhu', clientName: 'Barfoot & Thompson - Otahuhu', clientPhone: '09 276 4044', total: 1345, oldestDays: 24,
   remindersSent: 0, callName: 'Deepika Gautam', callPhone: '09 276 4044',
   invoices: [{ invoiceId: 'a', invoiceNumber: 'INV-0541', amount: 675, daysOverdue: 24 }, { invoiceId: 'b', invoiceNumber: 'INV-0552', amount: 670, daysOverdue: 24 }],
   ...over,
 })
+
+function listOf(input: Partial<ClassifyInput> = {}, problems: LoadProblem[] = [], dataVisible = true): AccountsTaskList {
+  const tasks = classifyAccountsTasks({ today: TODAY, drafts: [], unbilled: [], overdue: [], paidNoMoney: [], ...input })
+  return { today: TODAY, tasks, problems, dataVisible, summary: summariseTasks(tasks) }
+}
+
+const email = (list: AccountsTaskList) => buildAccountsTodoEmail({ list, siteUrl: SITE })
 
 describe('accounts to-do schedule', () => {
   it('goes to Carol and Mike on Monday + Thursday', () => {
@@ -33,74 +49,74 @@ describe('accounts to-do schedule', () => {
 })
 
 describe('buildAccountsTodoEmail', () => {
-  const empty = { overdue: [], unbilled: [], paidNoMoney: [], siteUrl: SITE, today: TODAY }
-
-  it('sends nothing when there is nothing to do', () => {
-    expect(buildAccountsTodoEmail(empty)).toBeNull()
+  it('sends nothing only when the list really is empty', () => {
+    expect(email(listOf())).toBeNull()
     // jobs under the email threshold don't count
-    expect(buildAccountsTodoEmail({ ...empty, unbilled: [job({ daysPast: EMAIL_MIN_DAYS - 1 })] })).toBeNull()
+    expect(email(listOf({ unbilled: [job({ daysPast: EMAIL_MIN_DAYS - 1 })] }))).toBeNull()
   })
 
-  it('has every section, in money-first order, with plain steps', () => {
-    const e = buildAccountsTodoEmail({
-      ...empty,
-      overdue: [group()],
+  it('groups Ready to do then To check, numbered, with plain steps and a big link to the list', () => {
+    const e = email(listOf({
+      drafts: [draft()],
       unbilled: [
         job(),
-        job({ id: 'd', stage: 'invoice_draft', invoiceId: 'inv650', invoiceNumber: 'INV-0650', daysPast: 7 }),
         job({ id: 'n', stage: 'not_done', jobNumber: 'JOB-0655', daysPast: 5 }),
-        job({ id: 'c', stage: 'check_archived', jobNumber: 'JOB-0321', daysPast: 112 }),
+        job({ id: 'c', stage: 'check_archived', jobNumber: 'JOB-0324', daysPast: 88 }),
       ],
+      overdue: [group()],
       paidNoMoney: [paidNoMoney()],
-    })!
+    }))!
+    expect(e.failed).toBe(false)
+    expect(e.to).toEqual(ACCOUNTS_TODO_RECIPIENTS)
     expect(e.count).toBe(6)
-    expect(e.subject).toBe('Accounts to-do (Mon, 14 Dec): 6 things to sort')
-    const order = ['1. Chase overdue money', '2. Send these draft invoices', '3. Invoice these finished jobs',
-      '4. Check these jobs happened', '5. Check before invoicing', '6. Marked paid, but no money in the bank']
+    expect(e.subject).toBe('Accounts to-do (Mon, 14 Dec): 3 ready, 3 to check')
+    const order = ['Ready to do', '1. Send these draft invoices', '2. Invoice these finished jobs', '3. Chase overdue payments',
+      'To check', '4. Confirm these jobs happened', '5. Check before invoicing', '6. Marked paid, but no money in the bank']
     let last = -1
     for (const h of order) {
       const at = e.html.indexOf(h)
       expect(at).toBeGreaterThan(last)
       last = at
     }
+    expect(e.html).toContain('Open the accounts to-do list')
     expect(e.html).toContain('What to do')
-    expect(e.html).toContain('Hi Carol')
+    expect(e.text).toContain('3 ready to do · 3 to check · $1,345.00 overdue from 1 customer')
+  })
+
+  it('keeps old records out of the list — one line with a count', () => {
+    const e = email(listOf({ unbilled: [job({ id: 'o1', stage: 'not_done', daysPast: 198 }), job({ id: 'o2', stage: 'check_archived', daysPast: 245 })] }))!
+    expect(e.count).toBe(0)
+    expect(e.text).toContain('OLD RECORDS TO TIDY UP (2)')
+    expect(e.text).not.toContain('JOB-0316 —')
   })
 
   it('never tells Carol to just invoice a check-first job', () => {
-    const e = buildAccountsTodoEmail({ ...empty, unbilled: [job({ stage: 'check_archived' })] })!
+    const e = email(listOf({ unbilled: [job({ stage: 'check_archived', daysPast: 20 })] }))!
     expect(e.text).toContain('Don’t create a new invoice straight away')
     expect(e.text).toContain('search for the address')
     expect(e.text).not.toContain('INVOICE THESE FINISHED JOBS')
   })
 
   it('says who to call for overdue money', () => {
-    const e = buildAccountsTodoEmail({ ...empty, overdue: [group()] })!
+    const e = email(listOf({ overdue: [group()] }))!
     expect(e.text).toContain('Call Deepika Gautam 09 276 4044')
     expect(e.text).toContain('INV-0541 $675.00 (24 days late)')
     expect(e.text).not.toContain('office 09 276 4044') // same number isn't repeated
     expect(e.html).toContain('$1,345.00')
 
-    // No named contact: just the number — it might be a mobile, not an office.
-    const solo = buildAccountsTodoEmail({ ...empty, overdue: [group({ clientName: 'Bella Masutti', clientPhone: '021 080 8320', callName: null, callPhone: null })] })!
+    const solo = email(listOf({ overdue: [group({ clientName: 'Bella Masutti', clientPhone: '021 080 8320', callName: null, callPhone: null })] }))!
     expect(solo.text).toContain('Call 021 080 8320')
     expect(solo.text).not.toContain('Call the office')
   })
 
   it('only says "cleaned" when the job was marked done', () => {
-    const e = buildAccountsTodoEmail({ ...empty, unbilled: [job({ stage: 'not_done', daysPast: 7 }), job({ id: 'x', jobNumber: 'JOB-0634' })] })!
+    const e = email(listOf({ unbilled: [job({ stage: 'not_done', daysPast: 7 }), job({ id: 'x', jobNumber: 'JOB-0634', daysPast: 7 })] }))!
     expect(e.text).toMatch(/JOB-0316 — .*booked for Wed, 19 Aug/)
     expect(e.text).toMatch(/JOB-0634 — .*cleaned Wed, 19 Aug/)
   })
 
   it('links drafts to the invoice, jobs to the job, and escapes text', () => {
-    const e = buildAccountsTodoEmail({
-      ...empty,
-      unbilled: [
-        job({ id: 'd', stage: 'invoice_draft', invoiceId: 'inv650', invoiceNumber: 'INV-0650', clientName: 'Smith & <Co>' }),
-        job({ id: 'j9' }),
-      ],
-    })!
+    const e = email(listOf({ drafts: [draft({ clientName: 'Smith & <Co>' })], unbilled: [job({ id: 'j9' })] }))!
     expect(e.html).toContain(`${SITE}/portal/invoices/inv650`)
     expect(e.html).toContain(`${SITE}/portal/jobs/j9`)
     expect(e.html).toContain('Smith &amp; &lt;Co&gt;')
@@ -108,11 +124,33 @@ describe('buildAccountsTodoEmail', () => {
   })
 
   it('flags never-sent paid invoices', () => {
-    const e = buildAccountsTodoEmail({ ...empty, paidNoMoney: [paidNoMoney({ invoiceNumber: 'INV-0372', neverIssued: true })] })!
+    const e = email(listOf({ paidNoMoney: [paidNoMoney({ invoiceNumber: 'INV-0372', neverIssued: true })] }))!
     expect(e.text).toContain('INV-0372')
     expect(e.text).toContain('never sent to the customer')
     expect(e.text).toContain('Paid outside the bank')
     expect(e.text).toContain('Mark as unpaid')
+  })
+
+  it('warns when part of the list couldn’t load — even if what did load is empty', () => {
+    const e = email(listOf({ overdue: null }, [{ section: 'overdue', message: 'Couldn’t load overdue invoices', detail: 'timeout' }]))!
+    expect(e).not.toBeNull()
+    expect(e.failed).toBe(false)
+    expect(e.text).toContain('SOME OF THE LIST COULDN’T LOAD')
+    expect(e.text).toContain('Couldn’t load overdue invoices')
+  })
+
+  it('never sends an all-clear when the data can’t be seen — Mike gets a "couldn’t be built" email', () => {
+    const e = email(listOf({}, [{ section: 'access', message: 'Can’t see the accounts data', detail: 'no invoices visible' }], false))!
+    expect(e.failed).toBe(true)
+    expect(e.to).toEqual(ACCOUNTS_TODO_FAILURE_RECIPIENTS)
+    expect(e.subject).toContain('couldn’t be built')
+    expect(e.text).toContain('does NOT mean everything is sorted')
+  })
+
+  it('treats every section failing as a build failure', () => {
+    const problems: LoadProblem[] = (['drafts', 'jobs', 'overdue', 'payments'] as const).map((section) => ({ section, message: 'x' }))
+    const e = email(listOf({ drafts: null, unbilled: null, overdue: null, paidNoMoney: null }, problems))!
+    expect(e.failed).toBe(true)
   })
 })
 
@@ -159,6 +197,7 @@ describe('groupOverdue', () => {
       row({ invoiceId: 'c', clientKey: 'c2', clientName: 'B&T Onehunga', clientPhone: '09 634 1662', amount: 2005, daysOverdue: 24 }),
     ])
     expect(groups.map((g) => g.clientName)).toEqual(['B&T Onehunga', 'B&T Takapuna'])
+    expect(groups.map((g) => g.clientKey)).toEqual(['c2', 'c1'])
     const tak = groups[1]
     expect(tak.total).toBe(600)
     expect(tak.oldestDays).toBe(116)

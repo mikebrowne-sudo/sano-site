@@ -49,6 +49,11 @@ export function SendAccountsTodoButton() {
             : `Sent to ${result.to.join(' and ')} — ${result.count} thing${result.count === 1 ? '' : 's'} to sort.`}
         </span>
       )}
+      {result && 'warning' in result && result.warning && (
+        <span className="inline-flex items-center gap-1.5 text-sm text-amber-700 basis-full">
+          <AlertCircle size={14} /> {result.warning}
+        </span>
+      )}
     </div>
   )
 }
