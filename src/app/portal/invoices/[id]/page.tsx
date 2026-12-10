@@ -32,6 +32,8 @@ import { canTakeRealPayments } from '@/lib/stripe'
 import { nzToday } from '@/lib/nz-date'
 import { daysOverdue } from '@/lib/invoice-reminders'
 import { loadCallContacts, telHref } from '@/lib/invoice-call-contact'
+import { PAID_OUTSIDE_BANK_ACTION } from '@/lib/paid-without-money'
+import { PaidNoMoneyPanel } from './_components/PaidNoMoneyPanel'
 import { invoiceBalanceDue, invoicePaymentSummary, invoiceTotalInclGst, loadAllocatedByInvoice, loadBankPaidDateByInvoice, type InvoiceAmountFields } from '@/lib/invoice-balance'
 
 function fmt(dollars: number) {
@@ -222,6 +224,27 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
       const clientStatus = c?.autopay_status ?? 'none'
       if (clientStatus !== 'none' || ap.autopay_status) {
         autopay = { client: clientStatus, status: (ap.autopay_status as string | null) ?? null, error: (ap.autopay_error as string | null) ?? null, requestedAt: (ap.autopay_requested_at as string | null) ?? null }
+      }
+    }
+  }
+
+  // Paid, but no money found (lib/paid-without-money): marked paid with no
+  // bank or card payment behind it. Staff record what actually happened.
+  let paidNoMoney: { neverIssued: boolean; confirmed: { label: string; note: string | null; at: string } | null } | null = null
+  if (isAdmin && !invoice.deleted_at && invoice.status === 'paid' && allocatedHere === 0) {
+    const [{ data: cardRow }, { data: conf }] = await Promise.all([
+      supabase.from('invoices').select('stripe_payment_intent_id, autopay_status').eq('id', invoice.id).maybeSingle(),
+      supabase.from('audit_log').select('after, created_at')
+        .eq('action', PAID_OUTSIDE_BANK_ACTION).eq('entity_id', invoice.id)
+        .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    ])
+    const card = !!(cardRow as { stripe_payment_intent_id?: string | null } | null)?.stripe_payment_intent_id
+      || (cardRow as { autopay_status?: string | null } | null)?.autopay_status === 'succeeded'
+    if (!card) {
+      const a = (conf as { after?: { how_label?: string; note?: string | null } | null } | null)?.after ?? null
+      paidNoMoney = {
+        neverIssued: !invoice.date_issued,
+        confirmed: conf ? { label: a?.how_label ?? 'Paid outside the bank', note: a?.note ?? null, at: (conf as { created_at: string }).created_at } : null,
       }
     }
   }
@@ -419,6 +442,12 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
           <p className="text-xs text-amber-800 mt-0.5">
             This is a custom (legacy) invoice. Edits won&apos;t notify the customer automatically — confirm any wording changes are reflected in the next send.
           </p>
+        </div>
+      )}
+
+      {paidNoMoney && (
+        <div className="max-w-2xl">
+          <PaidNoMoneyPanel invoiceId={invoice.id as string} neverIssued={paidNoMoney.neverIssued} confirmed={paidNoMoney.confirmed} />
         </div>
       )}
 

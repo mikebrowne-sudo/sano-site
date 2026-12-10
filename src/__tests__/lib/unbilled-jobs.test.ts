@@ -1,8 +1,7 @@
 import {
   classifyUnbilledJob, daysBetween, sortUnbilled, summariseUnbilled,
-  RECURRING_GRACE_DAYS, EMAIL_MIN_DAYS, type UnbilledJob, type UnbilledJobInput,
+  RECURRING_GRACE_DAYS, type UnbilledJob, type UnbilledJobInput,
 } from '@/lib/unbilled-jobs'
-import { buildUnbilledDigestEmail } from '@/lib/unbilled-jobs-email'
 import { getJobAttention } from '@/lib/attention-rules'
 
 const TODAY = '2026-12-10'
@@ -40,8 +39,9 @@ describe('classifyUnbilledJob', () => {
     expect(classifyUnbilledJob(job({ status: 'invoiced', invoice: { status: 'paid', deleted_at: null } }), TODAY)).toBeNull()
   })
 
-  it('still flags a job whose invoice was archived', () => {
-    expect(classifyUnbilledJob(job({ status: 'invoiced', invoice: { status: 'paid', deleted_at: '2026-12-10T00:00:00Z' } }), TODAY)).toBe('not_invoiced')
+  it('flags a job whose invoice was archived as CHECK FIRST, never "create an invoice"', () => {
+    expect(classifyUnbilledJob(job({ status: 'invoiced', invoice: { status: 'paid', deleted_at: '2026-12-10T00:00:00Z' } }), TODAY)).toBe('check_archived')
+    expect(classifyUnbilledJob(job({ status: 'assigned', invoice: { status: 'draft', deleted_at: '2026-04-26T00:00:00Z' } }), TODAY)).toBe('check_archived')
   })
 
   it('ignores No charge jobs', () => {
@@ -82,50 +82,20 @@ const u = (over: Partial<UnbilledJob>): UnbilledJob => ({
 })
 
 describe('sortUnbilled / summariseUnbilled', () => {
-  it('puts money-ready work first, oldest first', () => {
+  it('puts money-ready work first, oldest first, check-first last', () => {
     const sorted = sortUnbilled([
+      u({ id: 'z', stage: 'check_archived', scheduledDate: '2026-04-01' }),
       u({ id: 'a', stage: 'not_done', scheduledDate: '2026-08-01' }),
       u({ id: 'b', stage: 'invoice_draft', scheduledDate: '2026-12-07' }),
       u({ id: 'c', stage: 'not_invoiced', scheduledDate: '2026-12-02' }),
       u({ id: 'd', stage: 'not_invoiced', scheduledDate: '2026-08-19' }),
     ])
-    expect(sorted.map((j) => j.id)).toEqual(['d', 'c', 'b', 'a'])
+    expect(sorted.map((j) => j.id)).toEqual(['d', 'c', 'b', 'a', 'z'])
   })
 
   it('totals known prices and counts unpriced jobs', () => {
     const s = summariseUnbilled([u({ jobPrice: 350 }), u({ jobPrice: 515, stage: 'invoice_draft' }), u({ jobPrice: null, stage: 'not_done' })])
-    expect(s).toEqual({ total: 3, byStage: { not_invoiced: 1, invoice_draft: 1, not_done: 1 }, knownValue: 865, missingPrice: 1 })
-  })
-})
-
-describe('buildUnbilledDigestEmail', () => {
-  it('sends nothing on a clean day', () => {
-    expect(buildUnbilledDigestEmail([], 'https://sano.nz')).toBeNull()
-  })
-
-  it(`only lists jobs ${EMAIL_MIN_DAYS}+ days past`, () => {
-    expect(buildUnbilledDigestEmail([u({ daysPast: EMAIL_MIN_DAYS - 1 })], 'https://sano.nz')).toBeNull()
-    const e = buildUnbilledDigestEmail([u({ daysPast: EMAIL_MIN_DAYS - 1 }), u({ id: 'old', jobNumber: 'JOB-0316', daysPast: 113, jobPrice: 350 })], 'https://sano.nz/')!
-    expect(e.count).toBe(1)
-    expect(e.subject).toBe('Unbilled work: 1 past job not invoiced ($350.00)')
-    expect(e.html).toContain('https://sano.nz/portal/jobs/old')
-    expect(e.text).toContain('JOB-0316')
-  })
-
-  it('links drafts to the invoice and escapes client text', () => {
-    const e = buildUnbilledDigestEmail([
-      u({ stage: 'invoice_draft', invoiceId: 'inv1', invoiceNumber: 'INV-0650', clientName: 'Smith & <Co>' }),
-    ], 'https://sano.nz')!
-    expect(e.html).toContain('https://sano.nz/portal/invoices/inv1')
-    expect(e.html).toContain('INV-0650')
-    expect(e.html).toContain('Smith &amp; &lt;Co&gt;')
-    expect(e.html).not.toContain('<Co>')
-  })
-
-  it('says "no price" rather than $0 for unpriced jobs', () => {
-    const e = buildUnbilledDigestEmail([u({ jobPrice: null, stage: 'not_done' })], 'https://sano.nz')!
-    expect(e.subject).toBe('Unbilled work: 1 past job not invoiced')
-    expect(e.text).toContain('no price')
+    expect(s).toEqual({ total: 3, byStage: { not_invoiced: 1, invoice_draft: 1, not_done: 1, check_archived: 0 }, knownValue: 865, missingPrice: 1 })
   })
 })
 

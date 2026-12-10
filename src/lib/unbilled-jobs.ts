@@ -11,6 +11,10 @@
 //                   (it may not have happened, or nobody tapped "Mark complete")
 //   not_invoiced  — done, but there's no live invoice
 //   invoice_draft — an invoice exists but it's still a draft (never sent)
+//   check_archived — its only invoice was ARCHIVED. Usually a duplicate job
+//                   whose clean was billed on another invoice — so the action
+//                   is "check first", never "create an invoice" (that risks
+//                   double-billing the client).
 //
 // NOT flagged:
 //   - no-charge jobs (payment_status 'not_required' — the job page's
@@ -24,7 +28,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { nzToday } from './nz-date'
 
-export type UnbilledStage = 'not_done' | 'not_invoiced' | 'invoice_draft'
+export type UnbilledStage = 'not_done' | 'not_invoiced' | 'invoice_draft' | 'check_archived'
 
 /** Recurring jobs get this long for their period invoice to pick them up. */
 export const RECURRING_GRACE_DAYS = 35
@@ -41,12 +45,14 @@ export const STAGE_LABELS: Record<UnbilledStage, string> = {
   not_done: 'Not marked done',
   not_invoiced: 'Done — no invoice',
   invoice_draft: 'Invoice not sent',
+  check_archived: 'Check first — invoice archived',
 }
 
 export const STAGE_NEXT_STEP: Record<UnbilledStage, string> = {
   not_done: 'Confirm it happened, then mark done',
   not_invoiced: 'Create the invoice',
   invoice_draft: 'Send the draft invoice',
+  check_archived: 'Check whether another invoice already covers it',
 }
 
 export interface UnbilledJobInput {
@@ -72,10 +78,8 @@ export function classifyUnbilledJob(j: UnbilledJobInput, today: string): Unbille
   if (j.payment_status === 'not_required') return null
   if (j.recurring_job_id && daysBetween(date, today) < RECURRING_GRACE_DAYS) return null
 
-  // An archived invoice doesn't count — the job still needs billing (or
-  // relinking to the invoice that replaced it).
-  const invoice = j.invoice && !j.invoice.deleted_at ? j.invoice : null
-  if (invoice) return invoice.status === 'draft' ? 'invoice_draft' : null
+  if (j.invoice?.deleted_at) return 'check_archived'
+  if (j.invoice) return j.invoice.status === 'draft' ? 'invoice_draft' : null
 
   const done = j.status === 'completed' || j.status === 'invoiced' || !!j.completed_at
   return done ? 'not_invoiced' : 'not_done'
@@ -95,16 +99,16 @@ export interface UnbilledJob {
   recurring: boolean
 }
 
-const STAGE_ORDER: Record<UnbilledStage, number> = { not_invoiced: 0, invoice_draft: 1, not_done: 2 }
+const STAGE_ORDER: Record<UnbilledStage, number> = { not_invoiced: 0, invoice_draft: 1, not_done: 2, check_archived: 3 }
 
-/** Money-first ordering: done-not-invoiced, then unsent drafts, then not-done; oldest first within each. */
+/** Money-first ordering: done-not-invoiced, unsent drafts, not-done, then check-first; oldest first within each. */
 export function sortUnbilled(list: UnbilledJob[]): UnbilledJob[] {
   return [...list].sort((a, b) =>
     STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage] || a.scheduledDate.localeCompare(b.scheduledDate))
 }
 
 export function summariseUnbilled(list: UnbilledJob[]) {
-  const byStage: Record<UnbilledStage, number> = { not_done: 0, not_invoiced: 0, invoice_draft: 0 }
+  const byStage: Record<UnbilledStage, number> = { not_done: 0, not_invoiced: 0, invoice_draft: 0, check_archived: 0 }
   let knownValue = 0
   let missingPrice = 0
   for (const j of list) {

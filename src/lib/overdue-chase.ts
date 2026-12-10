@@ -1,0 +1,93 @@
+// Overdue invoices grouped into one line per client, with who to ring —
+// the "chase overdue money" part of the Accounts to-do email. Builds on the
+// reminder candidates (balance net of part payments, reminders sent) and the
+// invoice call contact (lib/invoice-call-contact).
+
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { loadReminderCandidates } from './invoice-reminder-candidates'
+import { loadCallContacts, type CallContact, type InvoiceContactRow } from './invoice-call-contact'
+
+export interface OverdueRow {
+  invoiceId: string
+  invoiceNumber: string
+  clientKey: string
+  clientName: string
+  clientPhone: string | null
+  amount: number
+  daysOverdue: number
+  remindersSent: number
+  contact: CallContact | null
+}
+
+export interface OverdueClientGroup {
+  clientName: string
+  clientPhone: string | null
+  total: number
+  oldestDays: number
+  remindersSent: number
+  callName: string | null
+  callPhone: string | null
+  invoices: Array<{ invoiceId: string; invoiceNumber: string; amount: number; daysOverdue: number }>
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+/** Pure: group by client, biggest total first; call the oldest invoice's contact. */
+export function groupOverdue(rows: OverdueRow[]): OverdueClientGroup[] {
+  const by = new Map<string, OverdueRow[]>()
+  for (const r of rows) by.set(r.clientKey, [...(by.get(r.clientKey) ?? []), r])
+
+  const out: OverdueClientGroup[] = []
+  for (const list of Array.from(by.values())) {
+    const oldestFirst = [...list].sort((a, b) => b.daysOverdue - a.daysOverdue)
+    const caller = oldestFirst.find((r) => r.contact?.phone) ?? oldestFirst.find((r) => r.contact?.name) ?? null
+    out.push({
+      clientName: list[0].clientName,
+      clientPhone: list[0].clientPhone,
+      total: round2(list.reduce((s, r) => s + r.amount, 0)),
+      oldestDays: oldestFirst[0].daysOverdue,
+      remindersSent: Math.max(...list.map((r) => r.remindersSent)),
+      callName: caller?.contact?.name ?? null,
+      callPhone: caller?.contact?.phone ?? null,
+      invoices: oldestFirst.map((r) => ({ invoiceId: r.invoiceId, invoiceNumber: r.invoiceNumber, amount: r.amount, daysOverdue: r.daysOverdue })),
+    })
+  }
+  return out.sort((a, b) => b.total - a.total)
+}
+
+type Extra = InvoiceContactRow & {
+  client_id: string | null
+  is_test: boolean | null
+  clients: { name: string | null; phone: string | null } | Array<{ name: string | null; phone: string | null }> | null
+}
+
+export async function loadOverdueByClient(supabase: SupabaseClient, today: string): Promise<OverdueClientGroup[]> {
+  const candidates = await loadReminderCandidates(supabase, today)
+  if (candidates.length === 0) return []
+
+  const { data, error } = await supabase.from('invoices')
+    .select('id, client_id, job_id, quote_id, contact_name, contact_phone, contact_email, is_test, clients ( name, phone )')
+    .in('id', candidates.map((c) => c.invoiceId))
+  if (error) throw new Error(`Overdue chase: ${error.message}`)
+  const extra = new Map(((data ?? []) as unknown as Extra[]).map((r) => [r.id, r]))
+  const contacts = await loadCallContacts(supabase, Array.from(extra.values()))
+
+  const rows: OverdueRow[] = []
+  for (const c of candidates) {
+    const x = extra.get(c.invoiceId)
+    if (!x || x.is_test) continue
+    const client = Array.isArray(x.clients) ? x.clients[0] ?? null : x.clients
+    rows.push({
+      invoiceId: c.invoiceId,
+      invoiceNumber: c.invoiceNumber,
+      clientKey: x.client_id ?? c.clientName,
+      clientName: client?.name ?? c.clientName,
+      clientPhone: client?.phone?.trim() || null,
+      amount: c.amountDue,
+      daysOverdue: c.daysOverdue,
+      remindersSent: c.sentCount,
+      contact: contacts.get(c.invoiceId) ?? null,
+    })
+  }
+  return groupOverdue(rows)
+}

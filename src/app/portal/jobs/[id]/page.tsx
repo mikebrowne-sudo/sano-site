@@ -172,13 +172,14 @@ export default async function JobDetailPage({
     job.invoice_id
       ? supabase
           .from('invoices')
-          .select('invoice_number, status, base_price, discount, invoice_items ( price ), linked_jobs:jobs!jobs_invoice_id_fkey ( id )')
+          .select('invoice_number, status, deleted_at, base_price, discount, invoice_items ( price ), linked_jobs:jobs!jobs_invoice_id_fkey ( id )')
           .eq('id', job.invoice_id)
           .single()
       : Promise.resolve({
           data: null as {
             invoice_number: string | null
             status: string | null
+            deleted_at: string | null
             base_price: number | null
             discount: number | null
             invoice_items: { price: number | null }[] | null
@@ -310,6 +311,11 @@ export default async function JobDetailPage({
   const quoteClientId = (linkedQuoteRes.data as { client_id?: string } | null)?.client_id ?? null
   const invoiceNumber = linkedInvoiceRes.data?.invoice_number ?? null
   const linkedInvoiceStatus = linkedInvoiceRes.data?.status ?? null
+  // The job's invoice, unless it was ARCHIVED (e.g. a removed duplicate) — then
+  // the job can be billed again (Create invoice / No charge come back).
+  const liveInvoiceId = job.invoice_id && !(linkedInvoiceRes.data as { deleted_at?: string | null } | null)?.deleted_at
+    ? (job.invoice_id as string)
+    : null
   const hasContractorPhone = !!(contractorPhoneRes.data?.phone && String(contractorPhoneRes.data.phone).trim())
   const hasCustomerPhone   = !!(clientPhoneRes.data?.phone     && String(clientPhoneRes.data.phone).trim())
 
@@ -401,7 +407,7 @@ export default async function JobDetailPage({
       <JobNextStepCard
         jobId={job.id as string}
         jobPrice={(job.job_price as number | null) ?? null}
-        invoiceId={(job.invoice_id as string | null) ?? null}
+        invoiceId={liveInvoiceId}
         isCompleted={job.status === 'completed' || !!job.completed_at}
         isArchived={isArchived}
         isNoCharge={job.payment_status === 'not_required'}
@@ -474,7 +480,7 @@ export default async function JobDetailPage({
           })()}
           {/* No charge — stops a deliberately-free job showing as Unbilled
               work. Only offered while there's no invoice. */}
-          {isAdmin && !isArchived && (!job.invoice_id || job.payment_status === 'not_required') && (
+          {isAdmin && !isArchived && (!liveInvoiceId || job.payment_status === 'not_required') && (
             <JobNoChargeButton jobId={job.id as string} isNoCharge={job.payment_status === 'not_required'} />
           )}
           {job.reviewed_at && (
