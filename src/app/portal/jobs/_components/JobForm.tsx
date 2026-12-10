@@ -185,7 +185,7 @@ export function JobForm({
       <Section title="Job Details">
         <Input label="Title" value={title} onChange={setTitle} placeholder="e.g. Weekly clean — Smith residence" />
         {/* Phase 5B — description + address are material once invoiced. */}
-        <Textarea rows={3} label="Description" value={description} onChange={setDescription} className="mt-4" disabled={isLocked} />
+        <Textarea rows={3} label="Description" value={description} onChange={setDescription} className="mt-4" disabled={isLocked} ai="job_description" />
         <AddressField label="Address" value={address} onChange={setAddress} className="mt-4" disabled={isLocked} />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
           <Input label="Scheduled date" type="date" value={scheduledDate} onChange={setScheduledDate} />
@@ -235,9 +235,9 @@ export function JobForm({
 
       {/* Notes */}
       <Section title="Notes">
-        <Textarea rows={3} label="Internal notes" value={internalNotes} onChange={setInternalNotes} placeholder="Staff-only notes…" />
+        <Textarea rows={3} label="Internal notes" value={internalNotes} onChange={setInternalNotes} placeholder="Staff-only notes…" ai="internal_notes" />
         {isEdit && (
-          <Textarea rows={3} label="Contractor notes" value={contractorNotes} onChange={setContractorNotes} placeholder="Notes for or from contractor…" className="mt-4" />
+          <Textarea rows={3} label="Contractor notes" value={contractorNotes} onChange={setContractorNotes} placeholder="Notes for or from contractor…" className="mt-4" ai="staff_instructions" />
         )}
       </Section>
 

@@ -1,0 +1,134 @@
+// Sano AI — the only file that talks to the AI provider.
+//
+// Plain fetch (same approach as the Twilio wrapper) so there is no SDK
+// dependency. Server-side only: the key is read from the environment here
+// and never leaves the server.
+
+import {
+  OPENAI_BASE_URL, PROVIDER_TIMEOUT_MS, textModel, textReasoningEffort, transcribeModel,
+} from './config'
+
+export class AiProviderError extends Error {
+  code: string
+  constructor(code: string, message: string) {
+    super(message)
+    this.code = code
+  }
+}
+
+function key(): string {
+  const k = process.env.OPENAI_API_KEY?.trim()
+  if (!k) throw new AiProviderError('not_configured', 'AI is not set up.')
+  return k
+}
+
+async function call(path: string, init: RequestInit): Promise<unknown> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS)
+  let res: Response
+  try {
+    res = await fetch(`${OPENAI_BASE_URL}${path}`, {
+      ...init,
+      headers: { ...(init.headers ?? {}), Authorization: `Bearer ${key()}` },
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+  } catch (e) {
+    if (e instanceof AiProviderError) throw e
+    const aborted = e instanceof Error && e.name === 'AbortError'
+    throw new AiProviderError(aborted ? 'timeout' : 'network', 'The AI service did not respond.')
+  } finally {
+    clearTimeout(timer)
+  }
+  if (!res.ok) {
+    // Do not pass provider error text to the browser.
+    const code =
+      res.status === 401 || res.status === 403 ? 'provider_auth'
+      : res.status === 429 ? 'provider_rate_limited'
+      : res.status >= 500 ? 'provider_down'
+      : 'provider_rejected'
+    throw new AiProviderError(code, 'The AI service could not complete that.')
+  }
+  try {
+    return await res.json()
+  } catch {
+    throw new AiProviderError('bad_response', 'The AI service returned an unreadable reply.')
+  }
+}
+
+export interface TranscribeResult {
+  text: string
+  model: string
+  /** Seconds billed, when the provider reports it. */
+  seconds: number | null
+}
+
+export async function transcribeAudio(input: {
+  audio: Blob
+  filename: string
+  /** Vocabulary hint: place names, trade terms. Not an instruction. */
+  hint?: string
+}): Promise<TranscribeResult> {
+  const model = transcribeModel()
+  const form = new FormData()
+  form.append('file', input.audio, input.filename)
+  form.append('model', model)
+  form.append('language', 'en')
+  form.append('response_format', 'json')
+  if (input.hint) form.append('prompt', input.hint)
+
+  const json = (await call('/audio/transcriptions', { method: 'POST', body: form })) as {
+    text?: unknown
+    usage?: { type?: string; seconds?: number }
+  }
+  if (typeof json.text !== 'string') {
+    throw new AiProviderError('bad_response', 'The AI service returned an unreadable reply.')
+  }
+  const seconds = json.usage?.type === 'duration' && typeof json.usage.seconds === 'number'
+    ? json.usage.seconds
+    : null
+  return { text: json.text.trim(), model, seconds }
+}
+
+export interface ChatMessage {
+  role: 'system' | 'user'
+  content: string
+}
+
+export interface ChatResult {
+  text: string
+  model: string
+  inputTokens: number
+  outputTokens: number
+  /** True when the model stopped because it ran out of output room. */
+  truncated: boolean
+}
+
+export async function completeText(messages: ChatMessage[], maxOutputTokens: number): Promise<ChatResult> {
+  const model = textModel()
+  const body: Record<string, unknown> = {
+    model,
+    messages,
+    max_completion_tokens: maxOutputTokens,
+  }
+  const effort = textReasoningEffort()
+  if (effort) body.reasoning_effort = effort
+
+  const json = (await call('/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })) as {
+    choices?: { message?: { content?: unknown }; finish_reason?: string }[]
+    usage?: { prompt_tokens?: number; completion_tokens?: number }
+  }
+  const choice = json.choices?.[0]
+  const text = typeof choice?.message?.content === 'string' ? choice.message.content.trim() : ''
+  return {
+    text,
+    model,
+    inputTokens: json.usage?.prompt_tokens ?? 0,
+    outputTokens: json.usage?.completion_tokens ?? 0,
+    truncated: choice?.finish_reason === 'length',
+  }
+}

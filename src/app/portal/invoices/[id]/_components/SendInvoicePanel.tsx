@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { sendInvoiceEmail } from '../_actions'
 import { Send, X, CheckCircle } from 'lucide-react'
@@ -239,6 +240,7 @@ export function SendInvoicePanel({
           onChange={(e) => setMessage(e.target.value)}
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
         />
+        <AiFieldTools value={message} onChange={setMessage} purpose="customer_email" />
       </label>
 
       {error && (

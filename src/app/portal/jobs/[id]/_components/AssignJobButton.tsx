@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 // Phase D.1 — staff contractor assignment modal.
 //
 // Replaces the prior "contractor dropdown + single Assign button"
@@ -205,6 +206,7 @@ export function AssignJobButton({
           placeholder="Anything the contractor should be aware of…"
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm"
         />
+        <AiFieldTools value={internalNotes} onChange={setInternalNotes} purpose="staff_instructions" />
       </label>
 
       {error && <p className="text-red-600 text-xs">{error}</p>}

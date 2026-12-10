@@ -5,6 +5,9 @@ import { PortalSidebar } from './_components/PortalSidebar'
 import { PortalTopbar } from './_components/PortalTopbar'
 import { PortalScrollRestoration } from './_components/PortalScrollRestoration'
 import { mfaStep, enforcedStep, mfaEnrolmentRequired } from '@/lib/mfa-gate'
+import { AiProvider } from '@/components/ai/AiProvider'
+import { loadAiClientFlags } from '@/lib/ai/settings'
+import { AI_FLAGS_OFF } from '@/lib/ai/flags'
 
 export const metadata: Metadata = {
   title: 'Sano Portal',
@@ -30,6 +33,10 @@ export default async function PortalLayout({ children }: { children: React.React
   // Accountant (finance) logins are read-only and see only the finance area.
   const financeOnly = isAccountantUser(user) && !isAdminUser(user)
 
+  // Optional AI field tools (microphone + improve wording). Off unless an
+  // admin has switched them on; never offered to finance-only logins.
+  const aiFlags = !financeOnly && isAdminUser(user) ? await loadAiClientFlags('admin') : AI_FLAGS_OFF
+
   return (
     <div className="flex min-h-screen bg-[#FAFBFC] print:block print:min-h-0 print:bg-white">
       <PortalScrollRestoration />
@@ -37,7 +44,9 @@ export default async function PortalLayout({ children }: { children: React.React
       <div className="flex-1 flex flex-col min-w-0">
         <PortalTopbar email={user.email} financeOnly={financeOnly} />
         <main className="flex-1 p-4 md:p-10 print:p-0">
-          <div className="max-w-7xl mx-auto w-full print:max-w-none">{children}</div>
+          <div className="max-w-7xl mx-auto w-full print:max-w-none">
+            <AiProvider flags={aiFlags}>{children}</AiProvider>
+          </div>
         </main>
       </div>
     </div>

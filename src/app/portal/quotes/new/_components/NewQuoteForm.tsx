@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { createQuote, findRecentQuotesForClient, type RecentQuoteMatch } from '../_actions'
 import Link from 'next/link'
@@ -924,6 +925,7 @@ export function NewQuoteForm({
           placeholder="Anything else relevant to this quote…"
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
         />
+        <AiFieldTools value={notes} onChange={setNotes} purpose="general" />
         <p className="text-xs text-sage-500 mt-1">Notes are for additional information only and do not affect the quote total.</p>
         {noteLooksLikePrice(notes) && (
           <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">

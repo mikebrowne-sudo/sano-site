@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { contractorUpdateNotes } from '../_actions'
 import { CheckCircle } from 'lucide-react'
@@ -35,6 +36,7 @@ export function ContractorNotesForm({ jobId, currentNotes }: { jobId: string; cu
         placeholder="Add notes about this job…"
         className="w-full rounded-xl border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
       />
+      <AiFieldTools value={notes} onChange={(v) => { setNotes(v); setSaved(false) }} purpose="completion_notes" />
       <div className="flex items-center gap-3">
         <button
           onClick={handleSave}

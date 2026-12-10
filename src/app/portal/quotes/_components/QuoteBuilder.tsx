@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useEffect, useMemo } from 'react'
 import clsx from 'clsx'
 import {
@@ -450,6 +451,7 @@ export function QuoteBuilder({
             placeholder="Select a category and service type above to begin."
             className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm resize-y whitespace-pre-wrap"
           />
+          <AiFieldTools value={s.generated_scope} onChange={editScopeManually} purpose="quote_description" />
         </Block>
       )}
     </div>
