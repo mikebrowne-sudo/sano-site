@@ -32,7 +32,7 @@ import { hoursToConfirm, CONFIRMATION_START_DATE } from '@/lib/hours-confirmatio
 import { generateDueRecurringInvoices } from '@/app/portal/recurring-jobs/_lib/generate-recurring-invoice'
 import { generateDueRecurringJobs } from '@/app/portal/recurring-jobs/_lib/generate-due-recurring-jobs'
 import { autoApproveCompletedRecurringJobs } from '@/lib/recurring-pay-auto-approve'
-import { ACCOUNTS_TODO_RECIPIENTS, ACCOUNTS_TODO_WEEKDAYS } from '@/lib/accounts-todo-email'
+import { ACCOUNTS_TODO_WEEKDAYS } from '@/lib/accounts-todo-email'
 import { loadAccountsTodoEmail, ACCOUNTS_TODO_SENT_ACTION } from '@/lib/accounts-todo-send'
 import { sendInternalEmail } from '@/lib/resend'
 import { nzToday } from '@/lib/nz-date'
@@ -461,12 +461,15 @@ async function runDaily(request: NextRequest) {
   }
 
   // ════ Task G — Accounts to-do email (internal, Mon + Thu) ═════════
-  // Carol's twice-weekly list (lib/accounts-todo-email): overdue money to
-  // chase, past jobs not billed (lib/unbilled-jobs), and invoices marked paid
-  // with no money behind them (lib/paid-without-money). Built from live data,
-  // so sorted items drop off by themselves. Silent when there's nothing; at
-  // most once per ~day even if the cron is re-run by hand.
-  const todoSummary = { weekday: false, listed: 0, sent: false, skipped_reason: null as string | null }
+  // Carol's twice-weekly list, built from the shared task list
+  // (lib/accounts-tasks) so it matches the portal exactly. Silent only when
+  // the list is genuinely empty; if part of it couldn't load the email says
+  // so, and if none of it could, Mike gets a "couldn't be built" email rather
+  // than silence. At most once per ~day even if the cron is re-run by hand.
+  const todoSummary = {
+    weekday: false, listed: 0, sent: false, failed_build: false,
+    problems: [] as string[], skipped_reason: null as string | null,
+  }
   ;(summary as typeof summary & { accounts_todo?: unknown }).accounts_todo = todoSummary
   try {
     const today = nzToday()
@@ -475,11 +478,14 @@ async function runDaily(request: NextRequest) {
     if (!todoSummary.weekday) {
       todoSummary.skipped_reason = 'not a send day'
     } else {
-      const email = await loadAccountsTodoEmail(supabase, today)
+      const { list, email } = await loadAccountsTodoEmail(supabase, today)
+      todoSummary.problems = list.problems.map((p) => `${p.section}: ${p.detail ?? p.message}`)
+      if (list.problems.length > 0) summary.errors.push(`accounts_todo: ${todoSummary.problems.join('; ')}`)
       if (!email) {
         todoSummary.skipped_reason = 'nothing to do'
       } else {
         todoSummary.listed = email.count
+        todoSummary.failed_build = email.failed
         const since = new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString()
         const { count: alreadySent } = await supabase
           .from('audit_log')
@@ -489,7 +495,7 @@ async function runDaily(request: NextRequest) {
         if ((alreadySent ?? 0) > 0) {
           todoSummary.skipped_reason = 'already sent today'
         } else {
-          await sendInternalEmail({ to: ACCOUNTS_TODO_RECIPIENTS, subject: email.subject, html: email.html, text: email.text })
+          await sendInternalEmail({ to: email.to, subject: email.subject, html: email.html, text: email.text })
           todoSummary.sent = true
           await supabase.from('audit_log').insert({
             actor_id: null,
@@ -498,7 +504,7 @@ async function runDaily(request: NextRequest) {
             entity_table: 'invoices',
             entity_id: null,
             before: null,
-            after: { listed: email.count, to: ACCOUNTS_TODO_RECIPIENTS, subject: email.subject },
+            after: { listed: email.count, to: email.to, subject: email.subject, failed_build: email.failed, problems: todoSummary.problems },
           })
         }
       }

@@ -20,6 +20,8 @@ export interface OverdueRow {
 }
 
 export interface OverdueClientGroup {
+  /** Stable customer key (client_id) — the task key is `customer:<clientKey>`. */
+  clientKey: string
   clientName: string
   clientPhone: string | null
   total: number
@@ -42,6 +44,7 @@ export function groupOverdue(rows: OverdueRow[]): OverdueClientGroup[] {
     const oldestFirst = [...list].sort((a, b) => b.daysOverdue - a.daysOverdue)
     const caller = oldestFirst.find((r) => r.contact?.phone) ?? oldestFirst.find((r) => r.contact?.name) ?? null
     out.push({
+      clientKey: list[0].clientKey,
       clientName: list[0].clientName,
       clientPhone: list[0].clientPhone,
       total: round2(list.reduce((s, r) => s + r.amount, 0)),
