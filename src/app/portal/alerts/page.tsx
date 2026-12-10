@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { AlertTriangle, Briefcase, Receipt, BookOpen, CalendarDays, ShieldCheck, CalendarClock, FileWarning } from 'lucide-react'
 import { RunJobReminders, RunTrainingReminders } from './_components/ReminderButtons'
 import { OverdueRemindersList } from './_components/BulkRemindersPanel'
+import { SendAccountsTodoButton } from './_components/SendAccountsTodoButton'
 import { loadReminderCandidates } from '@/lib/invoice-reminder-candidates'
 import { computeComplianceStatus } from '@/lib/contractor-compliance'
 import { ComplianceBadge } from '../contractors/_components/ComplianceBadge'
@@ -159,6 +160,8 @@ export default async function AlertsPage() {
   return (
     <div>
       <h1 className="text-3xl tracking-tight font-bold text-sage-800 mb-8">Alerts & Reminders</h1>
+
+      <SendAccountsTodoButton />
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
