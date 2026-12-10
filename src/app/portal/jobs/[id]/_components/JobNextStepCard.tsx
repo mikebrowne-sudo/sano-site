@@ -23,10 +23,12 @@ interface Props {
   invoiceId: string | null
   isCompleted: boolean
   isArchived: boolean
+  /** Marked "No charge" — never invoiced on purpose, so don't prompt. */
+  isNoCharge?: boolean
 }
 
 export function JobNextStepCard({
-  jobId, jobPrice, invoiceId, isCompleted, isArchived,
+  jobId, jobPrice, invoiceId, isCompleted, isArchived, isNoCharge = false,
 }: Props) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -34,7 +36,7 @@ export function JobNextStepCard({
 
   // Hide entirely when the job isn't ready for invoicing or is archived
   // or already invoiced.
-  if (isArchived || !isCompleted || invoiceId) return null
+  if (isArchived || isNoCharge || !isCompleted || invoiceId) return null
 
   const canCreate = jobPrice != null && jobPrice > 0
 

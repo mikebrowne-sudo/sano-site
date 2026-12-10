@@ -3,6 +3,7 @@ import { buildStaffTasks, allTasksDone, type StaffTaskCounts } from '@/lib/staff
 const zero: StaffTaskCounts = {
   payApprovals: 0,
   unassignedJobs: 0,
+  jobsNotBilled: 0,
   invoicesOverdue: 0,
   invoicesToSend: 0,
 }
@@ -31,6 +32,7 @@ describe('buildStaffTasks', () => {
     expect(keys).toEqual([
       'payApprovals',
       'unassignedJobs',
+      'jobsNotBilled',
       'invoicesOverdue',
       'invoicesToSend',
     ])

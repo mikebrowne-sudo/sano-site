@@ -146,7 +146,7 @@ export default async function JobsPage({
 
   let query = supabase
     .from('jobs')
-    .select('id, job_number, title, address, status, scheduled_date, scheduled_time, assigned_to, contractor_id, quote_id, invoice_id, job_price, allowed_hours, completed_at, started_at, created_at, is_test, deleted_at, clients ( name, company_name ), source_quote:quotes!quote_id ( id, quote_number ), linked_invoice:invoices!invoice_id ( id, invoice_number, status )', { count: 'exact' })
+    .select('id, job_number, title, address, status, payment_status, scheduled_date, scheduled_time, assigned_to, contractor_id, quote_id, invoice_id, job_price, allowed_hours, completed_at, started_at, created_at, is_test, deleted_at, clients ( name, company_name ), source_quote:quotes!quote_id ( id, quote_number ), linked_invoice:invoices!invoice_id ( id, invoice_number, status )', { count: 'exact' })
 
   // Live record rule: deleted_at IS NULL AND is_test = false unless
   // the operator has explicitly enabled show-archived/test.
@@ -259,6 +259,7 @@ export default async function JobsPage({
       scheduled_date: j.scheduled_date as string | null,
       contractor_id: j.contractor_id as string | null,
       assigned_to: j.assigned_to as string | null,
+      payment_status: (j as { payment_status?: string | null }).payment_status ?? null,
     })
     // Phase list-view-uxp-2 PR-B: derived display status. The DB
     // continues to store low-level transitions ('draft' / 'assigned'

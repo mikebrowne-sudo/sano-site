@@ -12,6 +12,8 @@
 export interface StaffTaskCounts {
   payApprovals: number
   unassignedJobs: number
+  /** Past jobs not done / not invoiced (lib/unbilled-jobs; drafts are counted in invoicesToSend). */
+  jobsNotBilled: number
   invoicesOverdue: number
   invoicesToSend: number
 }
@@ -50,6 +52,13 @@ const TASK_DEFS: TaskDef[] = [
     href: '/portal/jobs?tab=needs_scheduling',
     helper:
       'These jobs don’t have a cleaner yet. Open each one and assign a contractor and a date so it shows up in their app.',
+  },
+  {
+    key: 'jobsNotBilled',
+    title: 'Bill past jobs',
+    href: '/portal/alerts#unbilled',
+    helper:
+      'These jobs’ dates have passed but they haven’t been billed. If the clean happened, mark the job done and create its invoice. If it was free (family, a re-clean, a test), open the job and tap No charge.',
   },
   {
     key: 'invoicesOverdue',

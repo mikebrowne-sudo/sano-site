@@ -15,6 +15,19 @@ function getResendClient() {
   return new Resend(process.env.RESEND_API_KEY)
 }
 
+/** Staff-only notification (e.g. the daily unbilled-work email). Throws on failure. */
+export async function sendInternalEmail(params: { to: string[]; subject: string; html: string; text: string }) {
+  const resend = getResendClient()
+  const { error } = await resend.emails.send({
+    from: 'Sano Portal <noreply@sano.nz>',
+    to: params.to,
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+  })
+  if (error) throw new Error(`Resend: ${error.message}`)
+}
+
 export interface QuoteEmailParams {
   name: string
   email: string

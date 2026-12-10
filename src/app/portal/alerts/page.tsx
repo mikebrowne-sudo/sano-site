@@ -2,13 +2,14 @@ import { invoiceBalanceDue, loadAllocatedByInvoice, type InvoiceAmountFields } f
 import { nzToday } from '@/lib/nz-date'
 import { createClient } from '@/lib/supabase-server'
 import Link from 'next/link'
-import { AlertTriangle, Briefcase, Receipt, BookOpen, CalendarDays, ShieldCheck, CalendarClock } from 'lucide-react'
+import { AlertTriangle, Briefcase, Receipt, BookOpen, CalendarDays, ShieldCheck, CalendarClock, FileWarning } from 'lucide-react'
 import { RunJobReminders, RunTrainingReminders } from './_components/ReminderButtons'
 import { OverdueRemindersList } from './_components/BulkRemindersPanel'
 import { loadReminderCandidates } from '@/lib/invoice-reminder-candidates'
 import { computeComplianceStatus } from '@/lib/contractor-compliance'
 import { ComplianceBadge } from '../contractors/_components/ComplianceBadge'
 import clsx from 'clsx'
+import { loadUnbilledJobs, summariseUnbilled, STAGE_LABELS, STAGE_NEXT_STEP, type UnbilledStage } from '@/lib/unbilled-jobs'
 
 function fmtDate(iso: string | null) {
   if (!iso) return '—'
@@ -141,6 +142,11 @@ export default async function AlertsPage() {
   const owedOf = (inv: { id: string }) => invoiceBalanceDue(inv as unknown as InvoiceAmountFields, allocatedById.get(inv.id) ?? 0)
   const overdueTotal = (overdueInvoices ?? []).reduce((sum, inv) => sum + owedOf(inv as { id: string }), 0)
 
+  // Unbilled work — past jobs with no SENT invoice (lib/unbilled-jobs). The
+  // same rule drives the dashboard to-do and the daily email. Fail soft.
+  const unbilledJobs = await loadUnbilledJobs(supabase, today).catch(() => null)
+  const unbilledSummary = summariseUnbilled(unbilledJobs ?? [])
+
   // Calculate which tomorrow jobs haven't been reminded today
   const todayStart = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toISOString()
   const unremindedJobs = (tomorrowJobs ?? []).filter((j) => !j.last_reminder_sent_at || j.last_reminder_sent_at < todayStart)
@@ -150,8 +156,9 @@ export default async function AlertsPage() {
       <h1 className="text-3xl tracking-tight font-bold text-sage-800 mb-8">Alerts & Reminders</h1>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
         <SummaryCard icon={Receipt} label="Overdue invoices" value={overdueInvCount ?? 0} accent={overdueInvCount ? 'red' : undefined} />
+        <SummaryCard icon={FileWarning} label="Unbilled jobs" value={unbilledSummary.total} accent={unbilledSummary.total ? 'red' : undefined} />
         <SummaryCard icon={Briefcase} label="Unassigned jobs" value={unassignedCount} accent={unassignedCount ? 'amber' : undefined} />
         <SummaryCard icon={CalendarDays} label="Today's jobs" value={todayCount ?? 0} />
         <SummaryCard icon={BookOpen} label="Overdue training" value={overdueTrainingCount ?? 0} accent={overdueTrainingCount ? 'amber' : undefined} />
@@ -168,6 +175,50 @@ export default async function AlertsPage() {
           <p className="text-sage-500 text-sm">No overdue invoices.</p>
         ) : (
           <OverdueRemindersList candidates={reminderCandidates} />
+        )}
+      </Section>
+
+      {/* ── 1b. Unbilled work — past jobs not billed (money leaking) ── */}
+      <Section
+        id="unbilled"
+        title={`Unbilled Work (${unbilledSummary.total})`}
+        icon={FileWarning}
+        headerRight={unbilledSummary.knownValue > 0
+          ? <span className="text-sm font-semibold text-red-600 tabular-nums">{fmtCurrency(unbilledSummary.knownValue)}{unbilledSummary.missingPrice > 0 ? ` + ${unbilledSummary.missingPrice} unpriced` : ''}</span>
+          : undefined}
+      >
+        {unbilledJobs === null ? (
+          <p className="text-red-600 text-sm">Couldn&apos;t load unbilled jobs — refresh to try again.</p>
+        ) : unbilledJobs.length === 0 ? (
+          <p className="text-sage-500 text-sm">Every past job has been billed.</p>
+        ) : (
+          <div className="space-y-2">
+            <p className="text-xs text-sage-500 mb-1">
+              Jobs dated before today with no sent invoice. Free job (family, re-clean, test)? Open it and tap <strong>No charge</strong>.
+            </p>
+            {unbilledJobs.map((j) => (
+              <Link
+                key={j.id}
+                href={j.stage === 'invoice_draft' && j.invoiceId ? `/portal/invoices/${j.invoiceId}` : `/portal/jobs/${j.id}`}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 bg-red-50/60 rounded-lg px-4 py-3 hover:bg-red-50 transition-colors text-sm"
+              >
+                <div className="min-w-0">
+                  <span className="font-medium text-sage-800">{j.invoiceNumber ?? j.jobNumber}</span>
+                  <span className="text-sage-700 ml-2">{j.clientName}</span>
+                  {j.address && <span className="block sm:inline sm:ml-2 text-sage-500 truncate">{j.address}</span>}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs shrink-0">
+                  <span className={clsx('px-2 py-0.5 rounded-full font-medium', UNBILLED_STAGE_STYLES[j.stage])} title={STAGE_NEXT_STEP[j.stage]}>
+                    {STAGE_LABELS[j.stage]}
+                  </span>
+                  <span className="text-sage-500 whitespace-nowrap">{fmtDate(j.scheduledDate)} · {j.daysPast}d ago</span>
+                  <span className="font-medium text-sage-800 tabular-nums whitespace-nowrap">
+                    {j.jobPrice != null ? fmtCurrency(j.jobPrice) : <span className="text-amber-700">No price</span>}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
         )}
       </Section>
 
@@ -343,9 +394,15 @@ export default async function AlertsPage() {
   )
 }
 
-function Section({ title, icon: Icon, children, headerRight }: { title: string; icon: React.ElementType; children: React.ReactNode; headerRight?: React.ReactNode }) {
+const UNBILLED_STAGE_STYLES: Record<UnbilledStage, string> = {
+  not_invoiced: 'bg-red-100 text-red-800',
+  invoice_draft: 'bg-amber-100 text-amber-800',
+  not_done: 'bg-sage-100 text-sage-700',
+}
+
+function Section({ id, title, icon: Icon, children, headerRight }: { id?: string; title: string; icon: React.ElementType; children: React.ReactNode; headerRight?: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 mb-6">
+    <div id={id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 mb-6 scroll-mt-20">
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <Icon size={16} className="text-sage-500" />

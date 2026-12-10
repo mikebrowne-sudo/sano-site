@@ -27,6 +27,7 @@ import { JobMismatchBanner } from './_components/JobMismatchBanner'
 import { LifecycleActions } from '../../_components/LifecycleActions'
 import { getCleanupAccess } from '@/lib/cleanup-mode'
 import { JobNextStepCard } from './_components/JobNextStepCard'
+import { JobNoChargeButton } from './_components/JobNoChargeButton'
 import { ScopeSnapshotPanel } from './_components/ScopeSnapshotPanel'
 import JobExtras, { ApproveExtraPay } from './_components/JobExtras'
 import { JobVersionHistoryPanel } from './_components/JobVersionHistoryPanel'
@@ -59,7 +60,7 @@ const PAYMENT_STATUS_STYLES: Record<string, string> = {
   paid:            'bg-emerald-50 text-emerald-700',
 }
 const PAYMENT_STATUS_LABELS: Record<string, string> = {
-  not_required:    'No payment required',
+  not_required:    'No charge',
   on_account:      'On account',
   invoice_sent:    'Invoice sent',
   payment_pending: 'Payment pending',
@@ -403,6 +404,7 @@ export default async function JobDetailPage({
         invoiceId={(job.invoice_id as string | null) ?? null}
         isCompleted={job.status === 'completed' || !!job.completed_at}
         isArchived={isArchived}
+        isNoCharge={job.payment_status === 'not_required'}
       />
 
       {lockedByInvoice && !overrideActive && invoiceNumber && (
@@ -470,6 +472,11 @@ export default async function JobDetailPage({
               </span>
             )
           })()}
+          {/* No charge — stops a deliberately-free job showing as Unbilled
+              work. Only offered while there's no invoice. */}
+          {isAdmin && !isArchived && (!job.invoice_id || job.payment_status === 'not_required') && (
+            <JobNoChargeButton jobId={job.id as string} isNoCharge={job.payment_status === 'not_required'} />
+          )}
           {job.reviewed_at && (
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-sage-50 text-sage-700">
               Reviewed
