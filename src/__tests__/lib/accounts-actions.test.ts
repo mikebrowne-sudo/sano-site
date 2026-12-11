@@ -201,6 +201,16 @@ describe('createInvoiceFromJobCore', () => {
     expect(inserts.find((i) => i.table === 'invoices')?.payload).toMatchObject({ job_id: 'j1', is_test: true })
   })
 
+  it('a prepaid client with no quote gets a cash-sale invoice (not the client-only "prepaid")', async () => {
+    const { client, inserts } = fakeSupabase({
+      ...baseHandlers(JOB),
+      clients: () => ({ data: { payment_type: 'prepaid', payment_terms: null }, error: null }),
+      invoices: (op) => (op.kind === 'insert' ? { data: { id: 'new-inv' }, error: null } : { data: null, error: null }),
+    })
+    await createInvoiceFromJobCore(client as never, 'j1')
+    expect(inserts.find((i) => i.table === 'invoices')?.payload).toMatchObject({ payment_type: 'cash_sale' })
+  })
+
   it('a live job still makes a live invoice', async () => {
     const { client, inserts } = fakeSupabase({
       ...baseHandlers(JOB),
