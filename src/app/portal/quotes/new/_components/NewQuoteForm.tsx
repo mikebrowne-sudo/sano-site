@@ -702,7 +702,7 @@ export function NewQuoteForm({
 
       {/* ── Section 3: Service ──────────────────────── */}
       <Section title="Service">
-        <QuoteBuilder value={builder} onChange={setBuilder} />
+        <QuoteBuilder value={builder} onChange={setBuilder} serviceDaysCount={isCommercial ? commercialDetails.service_days.length : 0} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
           <Field label="Preferred dates" value={preferredDates} onChange={setPreferredDates} placeholder="e.g. Mondays, or 21 April" />
           <Field label="Scheduled clean date" type="date" value={scheduledCleanDate} onChange={setScheduledCleanDate} />

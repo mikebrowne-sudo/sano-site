@@ -796,7 +796,7 @@ export function EditQuoteForm({
             Filling in the builder below will generate a new structured scope and replace the legacy description on save.
           </div>
         )}
-        <QuoteBuilder value={builder} onChange={setBuilder} />
+        <QuoteBuilder value={builder} onChange={setBuilder} serviceDaysCount={isCommercial ? commercialDetails.service_days.length : 0} />
         <AddressField label="Service address" value={serviceAddress} onChange={setServiceAddress} className="mt-6" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <Field label="Preferred dates" value={preferredDates} onChange={setPreferredDates} />

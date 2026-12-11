@@ -10,7 +10,6 @@ import {
   FREQUENCY_OPTIONS,
   AREA_OPTIONS,
   CONDITION_OPTIONS,
-  SUPPORT_LINE_OPTIONS,
   filterAddonsForServiceType,
   generateQuoteScope,
   supportsRecurring,
@@ -40,7 +39,6 @@ export interface QuoteBuilderState {
   areas_included: string[]
   condition_tags: string[]
   addons_wording: string[]
-  support_line: string
   generated_scope: string
   description_edited: boolean
   /** Structured Full Property Reset scope; null for every other service type
@@ -61,7 +59,6 @@ export function emptyBuilderState(): QuoteBuilderState {
     areas_included: [],
     condition_tags: [],
     addons_wording: [],
-    support_line: '',
     generated_scope: '',
     description_edited: false,
     structured_scope: null,
@@ -71,11 +68,20 @@ export function emptyBuilderState(): QuoteBuilderState {
 export function QuoteBuilder({
   value,
   onChange,
+  serviceDaysCount = 0,
 }: {
   value: QuoteBuilderState
   onChange: (next: QuoteBuilderState) => void
+  /**
+   * How many service days are ticked in Commercial details. That is the
+   * number of visits a week: the days are saved with the quote and are what
+   * pricing, the proposal and a recurring contract use, so the count survives
+   * every edit. (A separate typed number used to sit here and was never saved.)
+   */
+  serviceDaysCount?: number
 }) {
   const s = value
+  const visitsPerWeek: number | null = serviceDaysCount > 0 ? serviceDaysCount : null
   function patch(partial: Partial<QuoteBuilderState>) {
     onChange({ ...s, ...partial })
   }
@@ -112,11 +118,10 @@ export function QuoteBuilder({
       bathrooms: s.bathrooms ? parseInt(s.bathrooms, 10) : null,
       site_type: s.site_type || null,
       frequency: s.frequency || null,
-      x_per_week: s.x_per_week ? parseInt(s.x_per_week, 10) : null,
+      x_per_week: visitsPerWeek,
       areas_included: s.areas_included,
       condition_tags: s.condition_tags,
       addons_wording: s.addons_wording,
-      support_line: s.support_line || null,
     })
     if (generated !== s.generated_scope) {
       onChange({ ...s, generated_scope: generated })
@@ -130,10 +135,10 @@ export function QuoteBuilder({
     s.site_type,
     s.frequency,
     s.x_per_week,
+    serviceDaysCount,
     s.areas_included.join(','),
     s.condition_tags.join(','),
     s.addons_wording.join(','),
-    s.support_line,
     s.description_edited,
   ])
 
@@ -201,11 +206,10 @@ export function QuoteBuilder({
       bathrooms: s.bathrooms ? parseInt(s.bathrooms, 10) : null,
       site_type: s.site_type || null,
       frequency: s.frequency || null,
-      x_per_week: s.x_per_week ? parseInt(s.x_per_week, 10) : null,
+      x_per_week: visitsPerWeek,
       areas_included: s.areas_included,
       condition_tags: s.condition_tags,
       addons_wording: s.addons_wording,
-      support_line: s.support_line || null,
     })
     patch({ generated_scope: generated, description_edited: false })
   }
@@ -277,18 +281,16 @@ export function QuoteBuilder({
                 </Chip>
               ))}
             </ChipRow>
-            {s.frequency === 'x_per_week' && (
-              <div className="mt-3 max-w-[160px]">
-                <Label>Times per week</Label>
-                <input
-                  type="number"
-                  min="1"
-                  max="7"
-                  value={s.x_per_week}
-                  onChange={(e) => patch({ x_per_week: e.target.value })}
-                  className="w-full rounded-lg border border-sage-200 px-4 py-2.5 text-sage-800 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm"
-                />
-              </div>
+            {s.frequency === 'x_per_week' && serviceDaysCount > 0 && (
+              <p className="mt-3 text-sm text-sage-800">
+                <span className="font-semibold">{serviceDaysCount} {serviceDaysCount === 1 ? 'time' : 'times'} per week</span>
+                <span className="text-sage-500">, from the service days ticked in Commercial details below.</span>
+              </p>
+            )}
+            {s.frequency === 'x_per_week' && serviceDaysCount === 0 && (
+              <p className="mt-3 text-sm text-sage-600">
+                Tick the service days in Commercial details below. The number of visits a week is worked out from them and kept with the quote.
+              </p>
             )}
           </>
         )}
@@ -381,15 +383,6 @@ export function QuoteBuilder({
           <ChipRow>
             {conditionOptions.map((o) => (
               <Chip key={o.value} active={s.condition_tags.includes(o.value)} onClick={() => patch({ condition_tags: toggleInArray(s.condition_tags, o.value, 2) })}>
-                {o.label}
-              </Chip>
-            ))}
-          </ChipRow>
-          <Label className="mt-5">Optional support line</Label>
-          <ChipRow>
-            <Chip active={!s.support_line} onClick={() => patch({ support_line: '' })}>None</Chip>
-            {SUPPORT_LINE_OPTIONS.map((o) => (
-              <Chip key={o.value} active={s.support_line === o.value} onClick={() => patch({ support_line: o.value })}>
                 {o.label}
               </Chip>
             ))}
