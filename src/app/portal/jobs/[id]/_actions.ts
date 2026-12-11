@@ -398,7 +398,11 @@ export async function assignJob(input: AssignJobInput) {
     const effectiveTime     = scheduledTime       !== undefined ? scheduledTime       : job.scheduled_time
     const effectiveHours    = allowedHours        !== undefined ? allowedHours        : null
     const effectiveAccess   = accessInstructions  !== undefined ? accessInstructions  : null
-    const effectiveNotes    = internalNotes       !== undefined ? internalNotes       : null
+    // Internal notes are STAFF-ONLY and are never sent to the contractor.
+    // They are saved on the job (above) and shown only in the staff portal.
+    // Quote notes are copied into the same column at conversion and can
+    // contain prices. Anything meant for the contractor goes in the access
+    // and on-site instructions, which are emailed and shown in their portal.
 
     await notifyContractorAssigned(contractor, {
       id: jobId,
@@ -410,7 +414,7 @@ export async function assignJob(input: AssignJobInput) {
       duration_estimate: job.duration_estimate,
       allowed_hours: effectiveHours ?? null,
       access_instructions: effectiveAccess ?? null,
-      notes: effectiveNotes ?? null,
+      notes: null,
       scope_summary: job.description ?? null,
     })
 

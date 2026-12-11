@@ -187,26 +187,28 @@ export function AssignJobButton({
       </label>
 
       <label className="block">
-        <span className="block text-sm font-semibold text-sage-800 mb-1.5">Access instructions</span>
+        <span className="block text-sm font-semibold text-sage-800 mb-1.5">Access and on-site instructions</span>
+        <span className="block text-xs text-sage-500 -mt-1 mb-1.5">Sent to the contractor and shown in their portal.</span>
         <textarea
           value={accessInstructions}
           onChange={(e) => setAccessInstructions(e.target.value)}
           rows={2}
-          placeholder="Keys, alarm codes, parking, lockbox details…"
+          placeholder="Keys, alarm codes, parking, lockbox, pets, anything they need on site…"
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm"
         />
       </label>
 
       <label className="block">
         <span className="block text-sm font-semibold text-sage-800 mb-1.5">Internal notes</span>
+        <span className="block text-xs text-sage-500 -mt-1 mb-1.5">Staff only. Not sent to the contractor.</span>
         <textarea
           value={internalNotes}
           onChange={(e) => setInternalNotes(e.target.value)}
           rows={2}
-          placeholder="Anything the contractor should be aware of…"
+          placeholder="Staff-only notes…"
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm"
         />
-        <AiFieldTools value={internalNotes} onChange={setInternalNotes} purpose="staff_instructions" />
+        <AiFieldTools value={internalNotes} onChange={setInternalNotes} purpose="internal_notes" />
       </label>
 
       {error && <p className="text-red-600 text-xs">{error}</p>}
