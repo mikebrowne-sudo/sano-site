@@ -108,3 +108,37 @@ it.each(['draft', 'sent', 'viewed', 'declined'])(
     expect(spies.quotesUpdate).toHaveBeenCalled()
   },
 )
+
+describe('custom hours on edit', () => {
+  const draft = { ...input, status: 'draft', estimated_hours: 4 }
+  const saved = (spies: { quotesUpdate: jest.Mock }) => spies.quotesUpdate.mock.calls[0][0]
+
+  it('saves custom hours and makes them the hours a job will be allowed', async () => {
+    const { client, spies } = makeClient('draft')
+    mockedCreate.mockReturnValue(client)
+    await updateQuote({ ...draft, override_hours: 6.5 })
+    expect(saved(spies)).toMatchObject({ override_hours: 6.5, allowed_hours: 6.5, estimated_hours: 4 })
+  })
+
+  it('clearing custom hours falls back to the estimate', async () => {
+    const { client, spies } = makeClient('draft')
+    mockedCreate.mockReturnValue(client)
+    await updateQuote({ ...draft, override_hours: null })
+    expect(saved(spies)).toMatchObject({ override_hours: null, allowed_hours: 4 })
+  })
+
+  it('a changed estimate updates the allowed hours when there are no custom hours', async () => {
+    const { client, spies } = makeClient('draft')
+    mockedCreate.mockReturnValue(client)
+    await updateQuote({ ...draft, estimated_hours: 5.5, override_hours: null })
+    expect(saved(spies)).toMatchObject({ allowed_hours: 5.5 })
+  })
+
+  it('a caller that does not send the field leaves both saved values alone', async () => {
+    const { client, spies } = makeClient('draft')
+    mockedCreate.mockReturnValue(client)
+    await updateQuote(draft)
+    expect(saved(spies)).not.toHaveProperty('override_hours')
+    expect(saved(spies)).not.toHaveProperty('allowed_hours')
+  })
+})

@@ -120,6 +120,8 @@ interface Quote {
   structured_scope: unknown | null
   pricing_mode: string | null
   estimated_hours: number | null
+  /** Custom hours typed in the override panel; becomes the job's allowed hours. */
+  override_hours?: number | null
   pricing_breakdown: unknown | null
   is_price_overridden?: boolean
   override_price?: number | null
@@ -494,6 +496,7 @@ export function EditQuoteForm({
           override_reason: quote.override_reason ?? null,
           override_confirmed: quote.override_confirmed ?? false,
           calculated_price: quote.calculated_price ?? null,
+          override_hours: quote.override_hours ?? null,
         }
       : {
           is_price_overridden: override.is_price_overridden,
@@ -501,6 +504,11 @@ export function EditQuoteForm({
           override_reason: override.is_price_overridden ? override.override_reason.trim() : null,
           override_confirmed: override.override_confirmed,
           calculated_price: engineResult?.calculated_price ?? quote.calculated_price ?? null,
+          // Same rule as the new-quote form: custom hours only count while the
+          // price override is on. Blank means "use the estimated hours".
+          override_hours: override.is_price_overridden && override.override_hours.trim()
+            ? (Number.isFinite(parseFloat(override.override_hours)) ? parseFloat(override.override_hours) : null)
+            : null,
         }
 
     startTransition(async () => {

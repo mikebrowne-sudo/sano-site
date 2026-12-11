@@ -89,6 +89,8 @@ export default async function QuoteDetailPage({
       created_at,
       pricing_mode,
       estimated_hours,
+      override_hours,
+      allowed_hours,
       pricing_breakdown,
       is_price_overridden,
       override_price,
