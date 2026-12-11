@@ -147,6 +147,18 @@ export interface RecurringInvoiceResult {
   error?: string
 }
 
+/**
+ * invoices.payment_type only takes 'cash_sale' | 'on_account'; clients say
+ * 'prepaid' | 'on_account'. Passing 'prepaid' through made the insert fail
+ * (invoices_payment_type_check). A prepaid client billed IN ADVANCE keeps
+ * paying up front (cash sale, due on the bill date); billed IN ARREARS the
+ * work is already done, so it's on account like monthly visit invoices.
+ */
+export function recurringInvoicePaymentType(clientPaymentType: string | null | undefined, billInArrears: boolean): 'cash_sale' | 'on_account' {
+  if (clientPaymentType === 'prepaid') return billInArrears ? 'on_account' : 'cash_sale'
+  return 'on_account'
+}
+
 export async function generateFor(supabase: SupabaseClient, rec: RecurringRow): Promise<RecurringInvoiceResult> {
   if (!rec.client_id) return { skipped: 'no client' }
   if (rec.billing_mode === 'completed_visits') return generateCompletedVisits(supabase, rec)
@@ -176,7 +188,7 @@ export async function generateFor(supabase: SupabaseClient, rec: RecurringRow): 
       .select('payment_type, payment_terms')
       .eq('id', rec.client_id)
       .maybeSingle()
-    const paymentType = (client?.payment_type as string | null) ?? 'on_account'
+    const paymentType = recurringInvoicePaymentType(client?.payment_type as string | null, !!rec.bill_in_arrears)
     const dueDate = computeInvoiceDueDate({
       payment_type: paymentType,
       payment_terms: (client?.payment_terms as string | null) ?? null,
