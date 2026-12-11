@@ -43,6 +43,7 @@ jest.mock('puppeteer-core', () => {
   const mockPage = {
     setCookie: jest.fn().mockResolvedValue(undefined),
     emulateMediaType: jest.fn().mockResolvedValue(undefined),
+    setViewport: jest.fn().mockResolvedValue(undefined),
     goto: jest.fn(),
     evaluate: jest.fn().mockResolvedValue(undefined),
     pdf: jest.fn().mockResolvedValue(new Uint8Array([0x50, 0x44, 0x46])),
@@ -80,6 +81,7 @@ const __mocks = (puppeteer as any).__mocks
 beforeEach(() => {
   __mocks.mockPage.setCookie.mockClear()
   __mocks.mockPage.emulateMediaType.mockClear()
+  __mocks.mockPage.setViewport.mockClear()
   __mocks.mockPage.goto.mockReset()
   __mocks.mockPage.evaluate.mockClear()
   __mocks.mockPage.pdf.mockReset()
@@ -155,6 +157,19 @@ describe('renderPdfFromUrl', () => {
 
     expect(__mocks.mockPage.pdf).toHaveBeenCalledTimes(1)
     expect(__mocks.mockPage.evaluate).not.toHaveBeenCalled()
+    // Non-document PDFs keep the cautious wait and the default viewport.
+    expect(__mocks.mockPage.goto.mock.calls[0][1]).toMatchObject({ waitUntil: 'networkidle0' })
+    expect(__mocks.mockPage.setViewport).not.toHaveBeenCalled()
+  })
+
+  it('document PDFs (anchored) lay out at A4 width and wait for load, not network idle', async () => {
+    __mocks.mockPage.goto.mockResolvedValue({ ok: () => true, status: () => 200 })
+
+    await renderPdfFromUrl('https://sano.nz/share/invoice/t?pdf=1', { anchorClosingBlock: true })
+
+    expect(__mocks.mockPage.setViewport).toHaveBeenCalledWith({ width: 794, height: 1123 })
+    expect(__mocks.mockPage.goto.mock.calls[0][1]).toMatchObject({ waitUntil: 'load' })
+    expect(__mocks.mockBrowser.close).toHaveBeenCalledTimes(1)
   })
 
   describe('anchorClosingBlock', () => {

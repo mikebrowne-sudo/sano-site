@@ -1,14 +1,15 @@
 'use server'
 
 // Bulk overdue reminders from Alerts. The browser calls this ONCE PER CUSTOMER
-// (one recipient address), one after another, so each call renders at most a
-// handful of PDFs and stays well inside the function time limit — and one
-// customer's failure never stops the rest.
+// (one recipient address), one after another, so one customer's failure never
+// stops the rest.
 //
 // One email per customer: a single overdue invoice gets the normal reminder
-// wording; several get the combined email listing them all, every PDF
-// attached. Fail-fast like the single send: if any PDF can't be rendered,
-// nothing goes to that customer. Every invoice is re-checked here (still
+// wording with its PDF attached; several get the combined email listing them
+// all, each invoice LINKED (its share page views/downloads the PDF), not
+// attached. Every PDF takes ~18s and the page stops waiting at ~30s, so one
+// PDF is the most a call can make and still confirm on screen. Fail-fast like
+// the single send: if the PDF can't be rendered, nothing goes to that customer. Every invoice is re-checked here (still
 // sent, still owing, same recipient) — the list on screen is never trusted.
 
 import { createClient } from '@/lib/supabase-server'
@@ -65,9 +66,9 @@ export async function sendCustomerReminders(
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `https://${headers().get('host') ?? 'sano.nz'}`
   const withUrls = invoices.map((i) => ({ ...i, shareUrl: `${origin}/share/invoice/${i.shareToken}` }))
 
-  // PDFs one at a time (each render boots its own browser).
+  // One invoice: attach its PDF. Several: linked only — see the note at the top.
   const attachments: { filename: string; content: Buffer }[] = []
-  for (const i of withUrls) {
+  for (const i of withUrls.length === 1 ? withUrls : []) {
     try {
       attachments.push({
         filename: `${sanitizePdfFilename(`Sano Tax Invoice - ${i.invoiceNumber}`)}.pdf`,
@@ -116,7 +117,7 @@ export async function sendCustomerReminders(
     ...(cc.length > 0 ? { cc } : {}),
     subject,
     html,
-    attachments,
+    ...(attachments.length > 0 ? { attachments } : {}),
   })
   if (emailErr) return { error: `Failed to send to ${invoices[0].clientName}: ${emailErr.message}` }
 

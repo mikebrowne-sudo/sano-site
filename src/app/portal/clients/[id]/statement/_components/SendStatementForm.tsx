@@ -6,10 +6,12 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { CheckCircle, FileText, Send } from 'lucide-react'
 import clsx from 'clsx'
 import { sendStatement } from '../_actions'
 import { buildStatementEmail, fmtLongDate, fmtMoney, statementTotal, type StatementLine } from '@/lib/statements'
+import { CHASE_NEXT_STEP } from '@/lib/accounts-tasks/describe'
 
 const INPUT = 'w-full rounded-lg border border-sage-200 px-4 py-3 text-sm text-sage-800 placeholder:text-sage-300 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sage-500'
 
@@ -39,6 +41,7 @@ export function SendStatementForm({
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<{ statementNumber: string; to: string; cc: string[]; warning?: string } | null>(null)
   const [pending, start] = useTransition()
+  const router = useRouter()
 
   const chosen = useMemo(() => lines.filter((l) => picked.has(l.invoiceId)), [lines, picked])
   const total = statementTotal(chosen)
@@ -77,7 +80,7 @@ export function SendStatementForm({
         }
         if (!res) setError(noAnswer)
         else if ('error' in res) setError(res.error)
-        else setDone(res)
+        else { setDone(res); router.refresh() } // so the rest of the page shows it as sent
       } catch {
         setError(noAnswer)
       }
@@ -96,6 +99,7 @@ export function SendStatementForm({
           A payment referenced {done.statementNumber} is matched to these invoices automatically when you import the bank statement.
         </p>
         {done.warning && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">{done.warning}</p>}
+        {embedded && <p className="mt-2 text-sm font-medium text-emerald-800">{CHASE_NEXT_STEP}</p>}
         {!embedded && <Link href={`/portal/clients/${clientId}`} className="mt-3 inline-block text-sm font-medium text-sage-700 hover:text-sage-900">Back to the client</Link>}
       </div>
     )
@@ -173,7 +177,7 @@ export function SendStatementForm({
           <span className="mb-1.5 block text-sm font-semibold text-sage-800">Message</span>
           <textarea rows={9} value={message} onChange={(e) => { setMessage(e.target.value); setEdited(true) }} className={clsx(INPUT, 'resize-y leading-relaxed')} />
           <span className="mt-1 block text-[11px] text-sage-500">
-            Added underneath automatically: the invoice list and total, bank details with the statement number as the reference, a Pay online button (when card payment is allowed on every invoice), a link to view the statement, and the PDFs of the statement and each invoice.
+            Added underneath automatically: the invoice list and total, bank details with the statement number as the reference, a Pay online button (when card payment is allowed on every invoice), a link to view the statement, and the statement as a PDF. Each invoice is linked, not attached.
           </span>
         </label>
       </section>
@@ -184,7 +188,7 @@ export function SendStatementForm({
         <button type="button" onClick={send} disabled={pending || chosen.length === 0 || !to.trim()}
           className="inline-flex items-center gap-2 rounded-lg bg-sage-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-sage-700 disabled:opacity-50">
           <Send size={16} />
-          {pending ? 'Sending… (making the PDFs takes a moment)' : `Send statement (${fmtMoney(total)})`}
+          {pending ? 'Sending… (making the PDF takes a moment)' : `Send statement (${fmtMoney(total)})`}
         </button>
         {!embedded && <Link href={`/portal/clients/${clientId}`} className="text-sm text-sage-600 hover:text-sage-800">Cancel</Link>}
       </div>

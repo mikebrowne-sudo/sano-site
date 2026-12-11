@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import { notFound } from 'next/navigation'
 import { JobForm } from '../../_components/JobForm'
+import { AccountsReturnBar } from '@/app/portal/accounts/_components/AccountsReturnBar'
 import Link from 'next/link'
 import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import { isAdminUser } from '@/lib/is-admin'
@@ -12,7 +13,7 @@ export default async function EditJobPage({
   searchParams,
 }: {
   params: { id: string }
-  searchParams?: { override?: string }
+  searchParams?: { override?: string; from?: string }
 }) {
   const supabase = createClient()
 
@@ -48,6 +49,7 @@ export default async function EditJobPage({
 
   return (
     <div>
+      <AccountsReturnBar from={searchParams?.from} type="job" id={params.id} />
       <Link
         href={`/portal/jobs/${params.id}`}
         className="inline-flex items-center gap-1.5 text-sm text-sage-600 hover:text-sage-800 transition-colors mb-4"
@@ -97,6 +99,7 @@ export default async function EditJobPage({
         invoices={invoices ?? []}
         lockedByInvoice={lockedByInvoice}
         overrideActive={overrideActive}
+        from={searchParams?.from}
       />
     </div>
   )

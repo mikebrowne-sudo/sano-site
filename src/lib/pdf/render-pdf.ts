@@ -71,6 +71,15 @@ export interface RenderPdfOptions {
    * other PDF route is unaffected.
    */
   anchorClosingBlock?: boolean
+  /** Filled in with where the time went, when given (for a Server-Timing header). */
+  timings?: RenderPdfTimings
+}
+
+export interface RenderPdfTimings {
+  launchMs: number
+  gotoMs: number
+  captures: number
+  captureMs: number
 }
 
 // A4 page count from raw PDF bytes — the pages tree `/Count`, falling back to
@@ -104,29 +113,59 @@ function pdfPageCount(buf: Buffer): number {
  *   • Fallback: if no better-than-zero render is found, return the spacer-free
  *     render (closing block immediately after content — never a blank page,
  *     never clipped).
+ *
+ * Fast path (when `continuousHeight` is given): `pages × A4 height − the
+ * page's continuous height` is where the spacer should land. The spacer is an
+ * empty block that can split across a page break, so it fills the gap a pushed
+ * closing block leaves — the estimate is exact for one-page documents and
+ * multi-page ones alike, give or take sub-pixel rounding. It is only too high
+ * when a block ABOVE the spacer was pushed to a new page. So: try the estimate,
+ * step a pixel either way to land flush, and keep the best render that holds
+ * the page count — 3 captures instead of ~12. If even the pixel below spills,
+ * fall back to the binary search below it.
  */
-async function anchorClosingBlock(
+export async function anchorClosingBlock(
   page: Awaited<ReturnType<Awaited<ReturnType<typeof puppeteer.launch>>['newPage']>>,
   basePdf: (spacerPx: number) => Promise<Buffer>,
+  continuousHeight?: () => Promise<number | null>,
 ): Promise<Buffer> {
   const MAX_ITERS = 12
   const ONE_PAGE_PX = 1123 // A4 @ 96dpi; only the search upper bound, not a layout constant
+  const A4_PX = 297 * 96 / 25.4 // 1122.52 — for the fast-path estimate
 
   // Baseline render with no spacer — defines the natural page count and is the
   // safe fallback.
   const naturalPdf = await basePdf(0)
   const naturalPages = pdfPageCount(naturalPdf)
+  const fits = (pdf: Buffer) => pdfPageCount(pdf) <= naturalPages
 
   let lo = 0
   let hi = ONE_PAGE_PX
   let best = 0
   let bestPdf = naturalPdf
 
+  const height = continuousHeight ? await continuousHeight() : null
+  if (height && height > 0) {
+    const guess = Math.floor(naturalPages * A4_PX - height)
+    // Up to two pages: a closing block pushed onto a fresh last page needs the
+    // spacer to fill the rest of the page before it as well.
+    if (guess > 1 && guess < 2 * ONE_PAGE_PX) {
+      const atGuess = await basePdf(guess)
+      if (fits(atGuess)) {
+        const above = await basePdf(guess + 1)
+        return fits(above) ? above : atGuess
+      }
+      const below = await basePdf(guess - 1)
+      if (fits(below)) return below
+      hi = Math.min(ONE_PAGE_PX, guess - 2) // a block above was pushed — search below
+    }
+  }
+
   for (let i = 0; i < MAX_ITERS && lo <= hi; i++) {
     const mid = Math.floor((lo + hi) / 2)
     if (mid === 0) break
     const pdf = await basePdf(mid)
-    if (pdfPageCount(pdf) > naturalPages) {
+    if (!fits(pdf)) {
       hi = mid - 1 // this spacer spilled onto a new page — reduce
     } else {
       best = mid // fits — keep it and try to push further down
@@ -151,8 +190,12 @@ export async function renderPdfFromUrl(
   opts: RenderPdfOptions = {},
 ): Promise<Buffer> {
   let browser: Awaited<ReturnType<typeof puppeteer.launch>> | null = null
+  const t = opts.timings
+  let mark = Date.now()
+  const lap = () => { const now = Date.now(); const ms = now - mark; mark = now; return ms }
   try {
     browser = await resolveBrowser()
+    if (t) t.launchMs = lap()
     const page = await browser.newPage()
 
     if (opts.cookies && opts.cookies.length > 0) {
@@ -161,10 +204,35 @@ export async function renderPdfFromUrl(
 
     await page.emulateMediaType('print')
 
+    // Quote / invoice / statement documents (the anchored ones) are drawn
+    // entirely on the server. Lay them out at the A4 page width, and wait for
+    // the page plus its images and web fonts — not for the network to go idle
+    // (link prefetches, analytics, the preview toolbar), which cost ~3s a PDF.
+    // Every other PDF keeps the old, cautious wait.
+    const documentPage = !!opts.anchorClosingBlock
+    if (documentPage) await page.setViewport({ width: 794, height: 1123 })
+
     const navResponse = await page.goto(targetUrl, {
-      waitUntil: 'networkidle0',
+      waitUntil: documentPage ? 'load' : 'networkidle0',
       timeout: opts.navigationTimeoutMs ?? 30_000,
     })
+
+    if (documentPage && navResponse?.ok()) {
+      await page.evaluate(async () => {
+        const imgs = Array.from(document.images)
+        imgs.forEach((img) => { img.loading = 'eager' })
+        const ready = Promise.all([
+          ...imgs.map((img) => img.complete ? null : new Promise((done) => {
+            img.addEventListener('load', done, { once: true })
+            img.addEventListener('error', done, { once: true })
+          })),
+          document.fonts.ready,
+        ])
+        await Promise.race([ready, new Promise((done) => setTimeout(done, 5000))])
+      })
+    }
+
+    if (t) t.gotoMs = lap()
 
     if (!navResponse || !navResponse.ok()) {
       const status = navResponse?.status() ?? 0
@@ -172,12 +240,14 @@ export async function renderPdfFromUrl(
     }
 
     const capture = async (): Promise<Buffer> => {
+      const started = Date.now()
       const bytes = await page.pdf({
         format: 'A4',
         printBackground: true,
         preferCSSPageSize: true,
         margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' },
       })
+      if (t) { t.captures += 1; t.captureMs += Date.now() - started }
       return Buffer.from(bytes)
     }
 
@@ -197,7 +267,8 @@ export async function renderPdfFromUrl(
       }, spacerPx)
       return capture()
     }
-    return await anchorClosingBlock(page, renderAt)
+    const continuousHeight = () => page.evaluate(() => document.documentElement.scrollHeight)
+    return await anchorClosingBlock(page, renderAt, continuousHeight)
   } finally {
     if (browser) await browser.close()
   }

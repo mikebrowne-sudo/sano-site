@@ -5,6 +5,16 @@
 import type { AccountsTask, TaskKind } from './types'
 import { RETURN_PARAM, taskRecordPath } from './links'
 
+/** Shown once a reminder or statement is sent from a chase task. */
+export const CHASE_NEXT_STEP = 'Next: tap Follow up later below and pick a date. If they haven’t paid by then, it comes back to the list by itself.'
+
+/** "1 reminder", "2 statements", "1 reminder and 1 statement" — or null when nothing has been sent. */
+export function chasedSummary(reminders: number, statements = 0): string | null {
+  const part = (n: number, w: string) => (n > 0 ? `${n} ${w}${n === 1 ? '' : 's'}` : null)
+  const parts = [part(reminders, 'reminder'), part(statements, 'statement')].filter(Boolean)
+  return parts.length ? parts.join(' and ') : null
+}
+
 export interface TaskStep { label: string; href: string; hint?: string }
 
 export interface TaskDescription {
@@ -81,12 +91,13 @@ export function describeTask(t: AccountsTask): TaskDescription {
       if (call) others.push({ label: `Call ${c.callName ?? c.clientName} — ${call}`, href: `tel:${call.replace(/[^\d+]/g, '')}` })
       const statement = n > 1 && hasClientRecord(c.clientKey)
       if (statement) others.push({ label: 'Send a reminder for one invoice', href: withReturn(`/portal/invoices/${c.invoices[0].invoiceId}`) })
+      const chased = chasedSummary(c.remindersSent, c.statementsSent)
       return {
         title: c.clientName,
-        line: `${n} invoice${n === 1 ? '' : 's'} · oldest ${days(c.oldestDays)} late${c.remindersSent ? ` · ${c.remindersSent} reminder${c.remindersSent === 1 ? '' : 's'} sent` : ''}`,
+        line: `${n} invoice${n === 1 ? '' : 's'} · oldest ${days(c.oldestDays)} late${chased ? ` · ${chased} sent` : ''}`,
         amount: c.total,
         what: n === 1 ? 'Chase this payment' : 'Chase these payments',
-        why: `${n === 1 ? 'This invoice is' : `${n} invoices are`} past the due date — the oldest by ${days(c.oldestDays)}.${c.remindersSent ? '' : ' No reminder has been sent yet.'}`,
+        why: `${n === 1 ? 'This invoice is' : `${n} invoices are`} past the due date — the oldest by ${days(c.oldestDays)}.${chased ? '' : ' No reminder has been sent yet.'}`,
         primary: statement
           ? { label: 'Send one statement for all of them', href: withReturn(`/portal/clients/${c.clientKey}/statement`), hint: 'One email listing every invoice they owe, with a Pay Now link.' }
           : { label: n === 1 ? 'Send a reminder' : 'Send a reminder for the oldest invoice', href: withReturn(`/portal/invoices/${c.invoices[0].invoiceId}`), hint: 'The reminder wording steps up each time it’s sent.' },

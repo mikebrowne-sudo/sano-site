@@ -1,8 +1,10 @@
 'use server'
 
 // Send a customer statement: ONE email listing the chosen outstanding invoices,
-// each invoice's PDF + the statement PDF attached, one bank reference
-// (STM-YYMMNN) for paying them all.
+// the statement PDF attached, one bank reference (STM-YYMMNN) for paying them
+// all. Each invoice is LINKED (its share page views/downloads the PDF), not
+// attached: every PDF takes ~18s to render and the page stops waiting at ~30s,
+// so one PDF per email is the most a send can make and still confirm on screen.
 //
 // Draft invoices on the statement are sent by it: their dates are stamped on
 // first send (same rule as the Send panel), and they flip to 'sent' once the
@@ -138,19 +140,13 @@ export async function sendStatement(input: SendStatementInput): Promise<{ ok: tr
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `https://${headers().get('host') ?? 'sano.nz'}`
   const statementUrl = `${origin}/share/statement/${statement.share_token}`
 
-  // PDFs one at a time (each render boots its own browser).
+  // Just the statement PDF — see the note at the top.
   const attachments: { filename: string; content: Buffer }[] = []
   try {
     attachments.push({
       filename: `${sanitizePdfFilename(`Sano Statement - ${statement.statement_number}`)}.pdf`,
       content: await renderPdfFromUrl(`${statementUrl}?pdf=1`, { anchorClosingBlock: true }),
     })
-    for (const l of lines) {
-      attachments.push({
-        filename: `${sanitizePdfFilename(`Sano Tax Invoice - ${l.invoiceNumber}`)}.pdf`,
-        content: await renderPdfFromUrl(`${origin}/share/invoice/${l.shareToken}?pdf=1`, { anchorClosingBlock: true }),
-      })
-    }
   } catch {
     await discard()
     return { error: 'PDF generation failed, so the statement was not sent. Please try again.' }

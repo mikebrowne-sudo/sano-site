@@ -1,5 +1,6 @@
 // Customer statements: one email listing every outstanding invoice for a
-// client, each invoice's PDF attached, one bank reference for paying them all.
+// client, the statement PDF attached and each invoice linked, one bank
+// reference for paying them all.
 //
 // A statement is NOT a tax invoice. Each invoice stays its own document with
 // its own number, GST and due date; the statement only groups them. Payments
@@ -104,7 +105,7 @@ export function buildStatementEmail(i: {
     subject: `Your Sano statement: ${total} outstanding`,
     message:
       `${i.greeting}\n\nPlease find your statement below, showing ${what} currently outstanding on your account, totalling ${total}. ` +
-      `A copy of each invoice is attached.\n\n${how}\n\nIf you have any questions, just reply to this email.`,
+      `The statement is attached, and each invoice is linked below.\n\n${how}\n\nIf you have any questions, just reply to this email.`,
   }
 }
 
@@ -183,7 +184,7 @@ export function renderStatementEmailHtml(i: {
     <div style="margin-top:16px;">${buttons}</div>
     ${cardNote}
     ${autopay}
-    <p style="margin:16px 0 0;color:${MUTED};font-size:12px;">Tap an invoice number to view it. Copies of ${esc(i.lines.map((l) => l.invoiceNumber).join(', '))} and this statement are attached as PDFs.</p>
+    <p style="margin:16px 0 0;color:${MUTED};font-size:12px;">Tap an invoice number to view or download it. This statement is attached as a PDF.</p>
     <p style="margin:22px 0 0;">Kind regards,<br>The Sano team</p>
     <p style="margin:18px 0 0;color:#888888;font-size:12px;">Sano Property Services Limited</p>
   </div>`

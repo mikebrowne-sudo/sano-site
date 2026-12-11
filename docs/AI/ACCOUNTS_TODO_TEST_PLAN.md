@@ -6,15 +6,17 @@ Run this on a **deploy preview that shows the yellow TEST ENVIRONMENT banner** (
 
 ## What the seed gives you
 
+The list shows each customer by its client name, so two appear under a person: **Tui Dental = James Tane**, **Harbour Property Management = Aroha Pene**.
+
 | Customer / record | Task it should create | Use it to test |
 |---|---|---|
 | Harbour Property Management · Airbnb turnover ($240) | Ready → Invoice finished jobs | Create the invoice; double-tap guard |
 | Sarah Ngatai · Oven and windows (no price) | Ready → Invoice finished jobs | "Add the price first" |
 | Sarah Ngata · draft invoice ($550) | Ready → Send draft invoices | Review and send |
-| Tui Dental ($207, 20 days late) | Ready → Chase overdue | Follow-up **due today** → shows "Follow-up due" |
+| Tui Dental, listed as James Tane ($207, 20 days late) | Ready → Chase overdue | Follow-up **due today** → shows "Follow-up due" |
 | Kauri Cafe ($320 + $185.50) | Ready → Chase overdue | One statement; follow-up **back early** (new invoice overdue) |
 | Wiremu Hohaia ($230, 9 days late) | Ready → Chase overdue | "Possible payment found" → match the $230.00 bank line |
-| Harbour Property Management ($410) | Waiting to follow up | Parked until next week; Bring it back now |
+| Harbour Property Management, listed as Aroha Pene ($410) | Waiting to follow up | Parked until next week; Bring it back now |
 | Wiremu Hohaia · Regular clean (4 days ago) | To check → Confirm these jobs happened | "Yes, it happened" |
 | Rimu Lodge · Lodge turnover ($210) | To check → Might already be billed | Pick the covering invoice |
 | Lena Brooks · paid ($195), no money | To check → Marked paid, payment not found | Match the $195.00 bank line |

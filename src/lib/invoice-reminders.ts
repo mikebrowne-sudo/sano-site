@@ -206,7 +206,9 @@ export function buildCombinedReminderEmail(i: {
 }): { subject: string; message: string } {
   const total = fmtMoney(i.invoices.reduce((s, x) => s + x.amountDue, 0))
   const n = i.invoices.length
-  const below = 'The payment details and copies of the invoices are below.'
+  // Several invoices are linked, not attached (one PDF per email keeps the
+  // send inside the time limit).
+  const below = 'The payment details and a link to each invoice are below.'
 
   if (i.stage === 1) {
     return {
@@ -290,9 +292,8 @@ export function renderCombinedReminderEmailHtml(i: {
         </table>
       </td></tr>
     </table>
-    <p style="margin:14px 0 0;color:${MUTED};font-size:12px;">Paying them separately? Use each invoice number as the reference. Paying in one go? Use ${esc(numbers[0])} as the reference and we'll match the rest. Tap an invoice number to view it${i.cardAvailable ? ' or pay online' : ''}.</p>
+    <p style="margin:14px 0 0;color:${MUTED};font-size:12px;">Paying them separately? Use each invoice number as the reference. Paying in one go? Use ${esc(numbers[0])} as the reference and we'll match the rest. Tap an invoice number to view or download it${i.cardAvailable ? ', or pay online' : ''}.</p>
     ${cardNote}
-    <p style="margin:12px 0 0;color:${MUTED};font-size:12px;">Copies of ${esc(numbers.join(', '))} are attached as PDFs.</p>
     <p style="margin:22px 0 0;">Kind regards,<br>The Sano team</p>
     <p style="margin:18px 0 0;color:#888888;font-size:12px;">Sano Property Services Limited</p>
   </div>`
