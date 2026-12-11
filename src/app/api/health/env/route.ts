@@ -1,0 +1,68 @@
+// Which environment is this deploy actually running as?
+//
+// Reports, without revealing any key or any data: whether the test switch
+// is on, which database it is pointed at, whether both database keys work,
+// the Stripe mode, and what happens to emails and texts. Used to verify a
+// deploy preview is isolated from production, and that production is not.
+//
+// Separate from /api/health, which stays dependency-free for uptime checks.
+
+import { NextResponse } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
+import { getStripeMode } from '@/lib/stripe'
+import { isProductionDatabase, isTestEnv, supabaseUrl, TEST_SUPABASE_REF } from '@/lib/test-env'
+
+export const dynamic = 'force-dynamic'
+
+async function keyWorks(url: string, key: string | undefined): Promise<boolean> {
+  if (!key) return false
+  try {
+    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+    // Asks for no rows; an invalid key is rejected, a valid one returns cleanly.
+    const { error } = await client.from('clients').select('id', { head: true, count: 'exact' }).limit(1)
+    return !error
+  } catch {
+    return false
+  }
+}
+
+export async function GET() {
+  const test = isTestEnv()
+  let url: string | null = null
+  let refused: string | null = null
+  try {
+    url = supabaseUrl()
+  } catch (e) {
+    refused = e instanceof Error ? e.message : 'refused'
+  }
+  const database = refused ? 'refused'
+    : isProductionDatabase(url) ? 'production'
+    : url && url.includes(TEST_SUPABASE_REF) ? 'test'
+    : 'other'
+
+  const [publicKeyWorks, serverKeyWorks] = url
+    ? await Promise.all([
+        keyWorks(url, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+        keyWorks(url, process.env.SUPABASE_SERVICE_ROLE_KEY),
+      ])
+    : [false, false]
+
+  const inbox = !!process.env.SANO_TEST_INBOX?.trim() && !!process.env.RESEND_API_KEY?.trim()
+
+  return NextResponse.json(
+    {
+      ok: true,
+      environment: test ? 'test' : 'production',
+      database,
+      database_refused_reason: refused,
+      database_public_key_works: publicKeyWorks,
+      database_server_key_works: serverKeyWorks,
+      stripe: getStripeMode(),
+      email: test ? (inbox ? 'test inbox only' : 'not sent') : 'live',
+      sms: test ? 'not sent' : 'live',
+      site_url: process.env.NEXT_PUBLIC_SITE_URL ?? null,
+      commit: process.env.BUILD_COMMIT || null,
+    },
+    { status: 200, headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } },
+  )
+}
