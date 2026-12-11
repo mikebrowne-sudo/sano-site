@@ -1,0 +1,55 @@
+name: CI
+
+# Lint, typecheck and the full test suite on every pull request to main, and
+# on main itself after a merge.
+#
+# This is the check GitHub can REQUIRE before a pull request may be merged
+# (Settings > Branches > main, or a ruleset), so protection does not depend
+# on anyone's local hooks. The job name "checks" is what the rule refers to:
+# rename it and the rule must be updated too.
+#
+# No secrets are used. Pull requests from forks run with a read-only token.
+# The test baseline is zero failing suites (since 2026-12-11).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# A new push to the same pull request cancels its older run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Same major as netlify.toml (NODE_VERSION = "22").
+          node-version: '22'
+          cache: npm
+
+      - name: Install (exactly as locked)
+        run: npm ci
+
+      - name: Lint (Netlify fails the build on ESLint errors)
+        run: npx next lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Tests (zero failing suites)
+        run: npx jest --ci
