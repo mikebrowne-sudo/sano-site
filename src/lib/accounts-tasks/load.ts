@@ -15,7 +15,7 @@ import { loadOverdueByClient } from '../overdue-chase'
 import { loadPaidWithoutMoney } from '../paid-without-money'
 import { loadDraftInvoices } from './drafts'
 import { classifyAccountsTasks, summariseTasks } from './classify'
-import { applyFollowUps, canFollowUp, loadOpenFollowUps } from './followups'
+import { applyFollowUps, canFollowUp, loadOpenFollowUps, parkRecentlyChased } from './followups'
 import type { AccountsTaskList, LoadProblem, RecordScope, TaskSection } from './types'
 
 const SECTION_MESSAGE: Record<Exclude<TaskSection, 'access'>, string> = {
@@ -73,7 +73,7 @@ export async function loadAccountsTasks(
   // nothing is hidden — every task stays on the list, with a warning.
   const keys = all.filter((t) => canFollowUp(t.kind)).map((t) => t.key)
   const followUps = await guard('followups', () => loadOpenFollowUps(supabase, keys))
-  const { tasks, waiting } = applyFollowUps(all, followUps ?? [], today)
+  const { tasks, waiting } = parkRecentlyChased(applyFollowUps(all, followUps ?? [], today), today)
 
   return { today, tasks, waiting, problems, dataVisible: true, summary: summariseTasks(tasks, waiting) }
 }

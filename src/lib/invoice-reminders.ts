@@ -7,9 +7,16 @@
 //
 // After the third, the invoice is flagged for a phone call instead. The
 // schedule only drives the "Reminder due" hint; staff can send any time.
+//
+// Whatever the schedule says, chases of one invoice — reminder emails,
+// statements listing it, overdue texts — go at least 7 days apart
+// (MIN_DAYS_BETWEEN_REMINDERS). A reminder sent late (day 30) pushes the next
+// one to day 37, not straight away. Chase history: lib/recent-chase.
 // Every reminder quotes the BALANCE still owed (part payments deducted).
 
 export const REMINDER_SCHEDULE_DAYS = [3, 10, 21] as const
+/** Chases of the same invoice (reminder, statement, text) go at least this many days apart. */
+export const MIN_DAYS_BETWEEN_REMINDERS = 7
 export type ReminderStage = 1 | 2 | 3
 
 /** Whole days between the due date and today (NZ dates, 'YYYY-MM-DD'). */
@@ -31,14 +38,20 @@ export type ReminderStatus =
   | { kind: 'waiting'; stage: ReminderStage; dueInDays: number }
   | { kind: 'call' } // all three sent — follow up by phone
 
-/** Where an unpaid invoice sits on the 3 / 10 / 21-day schedule. */
-export function reminderStatus(days: number, sentCount: number): ReminderStatus {
+/**
+ * Where an unpaid invoice sits on the 3 / 10 / 21-day schedule.
+ * `daysSinceLastChase` — whole NZ days since its last reminder, statement or
+ * text (null = never chased) — holds the next reminder back until
+ * MIN_DAYS_BETWEEN_REMINDERS have passed, however overdue it is.
+ */
+export function reminderStatus(days: number, sentCount: number, daysSinceLastChase: number | null = null): ReminderStatus {
   if (sentCount >= REMINDER_SCHEDULE_DAYS.length) return { kind: 'call' }
   const threshold = REMINDER_SCHEDULE_DAYS[sentCount]
   const stage = nextReminderStage(sentCount)
-  if (days >= threshold) return { kind: 'due', stage }
-  if (sentCount === 0 && days < 1) return { kind: 'not_due' }
-  return { kind: 'waiting', stage, dueInDays: threshold - days }
+  const gapWait = daysSinceLastChase === null ? 0 : Math.max(0, MIN_DAYS_BETWEEN_REMINDERS - daysSinceLastChase)
+  if (days >= threshold && gapWait === 0) return { kind: 'due', stage }
+  if (sentCount === 0 && days < 1 && gapWait === 0) return { kind: 'not_due' }
+  return { kind: 'waiting', stage, dueInDays: Math.max(threshold - days, gapWait) }
 }
 
 export const REMINDER_LABEL: Record<ReminderStage, string> = {

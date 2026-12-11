@@ -17,7 +17,7 @@ import { MakeLiveBanner } from '../../_components/MakeLiveBanner'
 import { getCleanupAccess } from '@/lib/cleanup-mode'
 import { isAdminUser } from '@/lib/is-admin'
 import { Panel } from '../../_components/Panel'
-import { resolveGreeting } from '@/lib/email-greeting'
+import { customerGreeting, loadPrimaryContactNames } from '@/lib/email-greeting'
 import { StatusBadge } from '../../_components/StatusBadge'
 import { computeInvoiceDisplayStatus } from '@/lib/quote-status'
 import { CustomInvoiceBadge } from '../_components/CustomInvoiceBadge'
@@ -31,6 +31,7 @@ import { InvoiceEmailHistory } from './_components/InvoiceEmailHistory'
 import { loadInvoiceEmailHistory } from '@/lib/invoice-email-history'
 import { canTakeRealPayments } from '@/lib/stripe'
 import { nzToday } from '@/lib/nz-date'
+import { daysSinceChase, loadChases } from '@/lib/recent-chase'
 import { daysOverdue } from '@/lib/invoice-reminders'
 import { loadCallContacts, telHref } from '@/lib/invoice-call-contact'
 import { PAID_OUTSIDE_BANK_ACTION } from '@/lib/paid-without-money'
@@ -99,7 +100,7 @@ export default async function InvoiceDetailPage({ params, searchParams }: { para
   const [{ data: clientRecord }, { data: linkedJob }, { data: linkedQuote }, { data: candidateJobs }, callContacts] = await Promise.all([
     supabase
       .from('clients')
-      .select('name, email, phone, accounts_email, invoice_cc_emails')
+      .select('name, company_name, client_type, email, phone, accounts_email, invoice_cc_emails')
       .eq('id', invoice.client_id)
       .single(),
     supabase
@@ -157,20 +158,19 @@ export default async function InvoiceDetailPage({ params, searchParams }: { para
 
   // Email greeting — greet the contact PERSON, never the company/account
   // name. Prefer the linked contact, then the invoice's snapshot contact,
-  // then the accounts contact; fall back to "Hi there,". (Recipient
-  // routing is unchanged.)
-  let linkedContactName: string | null = null
-  if (invoice.contact_id) {
-    const { data: linkedContact } = await supabase
-      .from('contacts')
-      .select('full_name')
-      .eq('id', invoice.contact_id as string)
-      .maybeSingle()
-    linkedContactName = (linkedContact?.full_name as string | null) ?? null
-  }
-  const greeting = resolveGreeting(
-    [linkedContactName, invoice.contact_name as string | null, invoice.accounts_contact_name as string | null],
-    clientRecord?.name ?? null,
+  // then the accounts contact, then the client's primary contact, then the
+  // client's own name when it's a person; fall back to "Hi there,".
+  // (Recipient routing is unchanged.)
+  const [linkedContactName, primaryNames] = await Promise.all([
+    invoice.contact_id
+      ? supabase.from('contacts').select('full_name').eq('id', invoice.contact_id as string).maybeSingle()
+          .then(({ data }) => (data?.full_name as string | null) ?? null)
+      : Promise.resolve(null),
+    loadPrimaryContactNames(supabase, [invoice.client_id as string | null]),
+  ])
+  const greeting = customerGreeting(
+    [linkedContactName, invoice.contact_name as string | null, invoice.accounts_contact_name as string | null, primaryNames.get(invoice.client_id as string)],
+    clientRecord,
   )
 
   const serviceLines: { label: string; value: string }[] = []
@@ -186,12 +186,15 @@ export default async function InvoiceDetailPage({ params, searchParams }: { para
   const canChase = invoice.status === 'sent' && !invoice.deleted_at
   let reminderHistory: ReminderHistoryRow[] = []
   let amountOwed = 0
+  let daysSinceLastChase: number | null = null
   if (canChase) {
-    const [{ data: rem }, allocated] = await Promise.all([
+    const [{ data: rem }, allocated, chases] = await Promise.all([
       supabase.from('invoice_reminders').select('stage, sent_at, to_email').eq('invoice_id', invoice.id).order('sent_at'),
       loadAllocatedByInvoice(supabase, [invoice.id as string]),
+      loadChases(supabase, [invoice.id as string]),
     ])
     reminderHistory = (rem ?? []) as ReminderHistoryRow[]
+    daysSinceLastChase = chases[0] ? daysSinceChase(chases[0].at, nzToday()) : null
     amountOwed = invoiceBalanceDue({ ...(invoice as InvoiceAmountFields), invoice_items: items ?? [] }, allocated.get(invoice.id as string) ?? 0)
   }
 
@@ -412,6 +415,7 @@ export default async function InvoiceDetailPage({ params, searchParams }: { para
           cardAvailable={canTakeRealPayments() && invoiceOffersCard({ ...invoice, client_allow_card_payment: clientCardSetting(invoice.clients) })}
           clientReference={(invoice.client_reference as string | null) ?? null}
           history={reminderHistory}
+          daysSinceLastChase={daysSinceLastChase}
           shareUrl={shareUrl}
         />
       )}

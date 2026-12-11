@@ -6,7 +6,7 @@ import { QuoteCustomerDetails } from './_components/QuoteCustomerDetails'
 import Link from 'next/link'
 import { ArrowLeft, Printer, FileText } from 'lucide-react'
 import { RegenerateShareLink } from '../../_components/RegenerateShareLink'
-import { resolveGreeting } from '@/lib/email-greeting'
+import { customerGreeting, loadPrimaryContactNames } from '@/lib/email-greeting'
 import { loadPricingSettings } from '@/lib/pricingSettings'
 import { loadResidentialPricingSettings } from '@/lib/residentialPricingSettings'
 import { loadVersionChain } from '../_actions-versioning'
@@ -151,7 +151,7 @@ export default async function QuoteDetailPage({
       .order('name'),
     supabase
       .from('clients')
-      .select('name, phone, email')
+      .select('name, company_name, client_type, phone, email')
       .eq('id', quote.client_id)
       .single(),
     supabase
@@ -240,20 +240,19 @@ export default async function QuoteDetailPage({
   const overrideActive = lockedByInvoice && isAdmin && overrideRequested
 
   // Email greeting — greet the contact PERSON, never the company/account
-  // name. Prefer the linked contact, then the quote's snapshot contact;
-  // fall back to "Hi there,". (Recipient routing is unchanged.)
-  let linkedContactName: string | null = null
-  if (quote.contact_id) {
-    const { data: linkedContact } = await supabase
-      .from('contacts')
-      .select('full_name')
-      .eq('id', quote.contact_id as string)
-      .maybeSingle()
-    linkedContactName = (linkedContact?.full_name as string | null) ?? null
-  }
-  const greeting = resolveGreeting(
-    [linkedContactName, quote.contact_name as string | null],
-    currentClient?.name ?? null,
+  // name. Prefer the linked contact, then the quote's snapshot contact,
+  // then the client's primary contact, then the client's own name when
+  // it's a person; fall back to "Hi there,". (Recipient routing is unchanged.)
+  const [linkedContactName, primaryNames] = await Promise.all([
+    quote.contact_id
+      ? supabase.from('contacts').select('full_name').eq('id', quote.contact_id as string).maybeSingle()
+          .then(({ data }) => (data?.full_name as string | null) ?? null)
+      : Promise.resolve(null),
+    loadPrimaryContactNames(supabase, [quote.client_id as string | null]),
+  ])
+  const greeting = customerGreeting(
+    [linkedContactName, quote.contact_name as string | null, quote.client_id ? primaryNames.get(quote.client_id as string) : null],
+    currentClient,
   )
 
   // Stage 2A — account contacts for the contact picker on the edit form.

@@ -11,7 +11,7 @@ import { Resend } from '@/lib/resend-client'
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
 import { autopayLinkUrl, renderAutopaySetupEmail } from '@/lib/autopay'
-import { resolveGreeting } from '@/lib/email-greeting'
+import { customerGreeting, loadPrimaryContactNames } from '@/lib/email-greeting'
 import { getCustomerReplyToEmail } from '@/lib/email-reply-to'
 
 function siteOrigin(): string {
@@ -34,20 +34,15 @@ export async function emailClientAutopaySetup(clientId: string): Promise<{ ok: t
 
   const { data: client } = await supabase
     .from('clients')
-    .select('id, name, email, accounts_email')
+    .select('id, name, company_name, client_type, email, accounts_email')
     .eq('id', clientId)
     .maybeSingle()
   if (!client) return { error: 'Customer not found.' }
   const to = ((client.accounts_email || client.email) as string | null)?.trim()
   if (!to) return { error: 'This customer has no email address on file.' }
 
-  const { data: contact } = await supabase
-    .from('contacts')
-    .select('full_name')
-    .eq('client_id', clientId)
-    .eq('contact_type', 'primary')
-    .maybeSingle()
-  const greeting = resolveGreeting([(contact?.full_name as string | null) ?? null, client.name as string | null], null)
+  const primaryNames = await loadPrimaryContactNames(supabase, [clientId])
+  const greeting = customerGreeting([primaryNames.get(clientId)], client)
 
   const { subject, html } = renderAutopaySetupEmail({ greeting, url: autopayLinkUrl(siteOrigin(), clientId) })
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({

@@ -10,7 +10,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { BellRing, CheckCircle, Eye, Phone, X } from 'lucide-react'
 import { sendInvoiceReminder } from '../_actions-reminder'
-import { buildReminderEmail, nextReminderStage, reminderStatus, REMINDER_LABEL, renderReminderEmailHtml } from '@/lib/invoice-reminders'
+import { buildReminderEmail, nextReminderStage, reminderStatus, MIN_DAYS_BETWEEN_REMINDERS, REMINDER_LABEL, renderReminderEmailHtml } from '@/lib/invoice-reminders'
 import { SANO_ACCOUNT_NAME, SANO_ACCOUNT_NUMBER } from '@/lib/sano-bank-details'
 import { invoiceCcList, parseCcEmails } from '@/lib/invoice-cc'
 
@@ -37,6 +37,7 @@ export function SendReminderPanel({
   cardAvailable,
   clientReference,
   history,
+  daysSinceLastChase = null,
   shareUrl,
   nextStep,
 }: {
@@ -53,13 +54,18 @@ export function SendReminderPanel({
   cardAvailable: boolean
   clientReference: string | null
   history: ReminderHistoryRow[]
+  /** Whole days since its last reminder, statement or text (null = never) — reminders go 7+ days apart. */
+  daysSinceLastChase?: number | null
   /** Customer link to the invoice (shown in the email's button). */
   shareUrl: string
   /** What to do once it's sent (the Accounts to-do task page says: follow up later). */
   nextStep?: string
 }) {
   const stage = nextReminderStage(history.length)
-  const status = reminderStatus(daysOverdue, history.length)
+  const status = reminderStatus(daysOverdue, history.length, daysSinceLastChase)
+  const chasedLately = daysSinceLastChase !== null && daysSinceLastChase < MIN_DAYS_BETWEEN_REMINDERS
+    ? ` · last chased ${daysSinceLastChase === 0 ? 'today' : daysSinceLastChase === 1 ? 'yesterday' : `${daysSinceLastChase} days ago`}`
+    : ''
   const draft = buildReminderEmail({ stage, greeting, invoiceNumber, amountDue, dueDate, daysOverdue, cardAvailable, clientReference })
 
   const [open, setOpen] = useState(false)
@@ -116,7 +122,7 @@ export function SendReminderPanel({
 
   const hint =
     status.kind === 'due' ? { tone: 'amber', text: `${REMINDER_LABEL[status.stage]} due — ${daysOverdue} days overdue` }
-    : status.kind === 'waiting' ? { tone: 'sage', text: `${REMINDER_LABEL[status.stage]} suggested in ${status.dueInDays} day${status.dueInDays === 1 ? '' : 's'}` }
+    : status.kind === 'waiting' ? { tone: 'sage', text: `${REMINDER_LABEL[status.stage]} suggested in ${status.dueInDays} day${status.dueInDays === 1 ? '' : 's'}${chasedLately}` }
     : status.kind === 'call' ? { tone: 'red', text: 'All three reminders sent — time for a phone call' }
     : null
 

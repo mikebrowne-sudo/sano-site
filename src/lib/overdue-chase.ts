@@ -5,6 +5,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadReminderCandidates } from './invoice-reminder-candidates'
+import { MIN_DAYS_BETWEEN_REMINDERS } from './invoice-reminders'
 import { loadCallContacts, type CallContact, type InvoiceContactRow } from './invoice-call-contact'
 
 export interface OverdueRow {
@@ -18,6 +19,9 @@ export interface OverdueRow {
   remindersSent: number
   /** Sent statements that listed this invoice — a chase as much as a reminder. */
   statementsSent?: number
+  /** NZ date of its last reminder, statement or text; null = never chased. */
+  lastChasedOn?: string | null
+  daysSinceLastChase?: number | null
   contact: CallContact | null
 }
 
@@ -30,6 +34,13 @@ export interface OverdueClientGroup {
   oldestDays: number
   remindersSent: number
   statementsSent?: number
+  /** Most recent chase of any of their invoices (NZ date). */
+  lastChasedOn?: string | null
+  /**
+   * Every invoice was chased in the last 7 days: days until the first one can
+   * be chased again (the to-do parks them till then). Null = chase now.
+   */
+  waitDays?: number | null
   callName: string | null
   callPhone: string | null
   invoices: Array<{ invoiceId: string; invoiceNumber: string; amount: number; daysOverdue: number }>
@@ -46,6 +57,9 @@ export function groupOverdue(rows: OverdueRow[]): OverdueClientGroup[] {
   for (const list of Array.from(by.values())) {
     const oldestFirst = [...list].sort((a, b) => b.daysOverdue - a.daysOverdue)
     const caller = oldestFirst.find((r) => r.contact?.phone) ?? oldestFirst.find((r) => r.contact?.name) ?? null
+    const since = list.map((r) => r.daysSinceLastChase ?? null)
+    const allRecent = since.every((d) => d !== null && d < MIN_DAYS_BETWEEN_REMINDERS)
+    const chasedOn = list.map((r) => r.lastChasedOn ?? null).filter((d): d is string => !!d).sort()
     out.push({
       clientKey: list[0].clientKey,
       clientName: list[0].clientName,
@@ -54,6 +68,8 @@ export function groupOverdue(rows: OverdueRow[]): OverdueClientGroup[] {
       oldestDays: oldestFirst[0].daysOverdue,
       remindersSent: Math.max(...list.map((r) => r.remindersSent)),
       statementsSent: Math.max(...list.map((r) => r.statementsSent ?? 0)),
+      lastChasedOn: chasedOn[chasedOn.length - 1] ?? null,
+      waitDays: allRecent ? MIN_DAYS_BETWEEN_REMINDERS - Math.max(...(since as number[])) : null,
       callName: caller?.contact?.name ?? null,
       callPhone: caller?.contact?.phone ?? null,
       invoices: oldestFirst.map((r) => ({ invoiceId: r.invoiceId, invoiceNumber: r.invoiceNumber, amount: r.amount, daysOverdue: r.daysOverdue })),
@@ -103,6 +119,8 @@ export async function loadOverdueByClient(supabase: SupabaseClient, today: strin
       daysOverdue: c.daysOverdue,
       remindersSent: c.sentCount,
       statementsSent: statementsSent.get(c.invoiceId) ?? 0,
+      lastChasedOn: c.lastChasedOn,
+      daysSinceLastChase: c.daysSinceLastChase,
       contact: contacts.get(c.invoiceId) ?? null,
     })
   }

@@ -108,6 +108,42 @@ export function applyFollowUps(tasks: AccountsTask[], followUps: FollowUp[], tod
   return { tasks: out, waiting }
 }
 
+/**
+ * Reminders go at least 7 days apart, so a customer whose overdue invoices
+ * were ALL chased (reminder, statement or text) in the last 7 days has nothing
+ * to do yet: it waits by itself and comes back when the first can be chased
+ * again. One new, never-chased overdue invoice keeps it on the list.
+ *
+ * A follow-up Carol set wins while it's waiting. Once it's back, a chase
+ * sent since then parks it again: back on its date → chased on or after that
+ * date (a reminder sent BEFORE a "promised Friday" date doesn't hide the
+ * Friday check); back early → every invoice, the new one included, has been
+ * chased in the last 7 days.
+ */
+export function parkRecentlyChased(
+  r: { tasks: AccountsTask[]; waiting: WaitingTask[] },
+  today: string,
+): { tasks: AccountsTask[]; waiting: WaitingTask[] } {
+  const tasks: AccountsTask[] = []
+  const waiting = [...r.waiting]
+  for (const t of r.tasks) {
+    const wait = t.kind === 'chase_overdue' ? t.customer.waitDays ?? null : null
+    const back = t.kind === 'chase_overdue' ? t.followUp : undefined
+    const chasedSinceBack = !back || back.returned !== 'due'
+      || (t.kind === 'chase_overdue' && (t.customer.lastChasedOn ?? '') >= back.on)
+    if (t.kind !== 'chase_overdue' || !wait || wait <= 0 || !chasedSinceBack) { tasks.push(t); continue }
+    waiting.push({
+      task: t,
+      followUp: {
+        id: `auto:${t.key}`, taskKey: t.key, followUpOn: addDays(today, wait), note: null, covers: null,
+        createdBy: null, createdAt: t.customer.lastChasedOn ?? today, auto: 'recent_chase',
+      },
+    })
+  }
+  waiting.sort((a, b) => a.followUp.followUpOn.localeCompare(b.followUp.followUpOn))
+  return { tasks, waiting }
+}
+
 /** Why a task is back on the list, for its row and task page. */
 export function returnedNote(f: { on: string; returned: FollowUpReturn }, fmt: (iso: string) => string): string {
   switch (f.returned) {

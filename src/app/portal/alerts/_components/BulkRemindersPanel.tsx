@@ -16,7 +16,7 @@ import { useRouter } from 'next/navigation'
 import { BellRing, CheckCircle, Loader2, AlertTriangle } from 'lucide-react'
 import clsx from 'clsx'
 import type { ReminderCandidate } from '@/lib/invoice-reminder-candidates'
-import { reminderGroupKey, REMINDER_LABEL } from '@/lib/invoice-reminders'
+import { reminderGroupKey, MIN_DAYS_BETWEEN_REMINDERS, REMINDER_LABEL } from '@/lib/invoice-reminders'
 import { sendCustomerReminders } from '../_actions-bulk-reminders'
 
 type Quick = 'due' | 1 | 2 | 3
@@ -145,6 +145,8 @@ export function OverdueRemindersList({ candidates }: { candidates: ReminderCandi
                   {rowState ? <RowState state={rowState} />
                     : c.status.kind === 'due' ? <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800">{REMINDER_LABEL[c.status.stage]} due</span>
                     : c.status.kind === 'call' ? <span className="rounded-full bg-red-100 px-2 py-0.5 font-medium text-red-700">3 sent · call</span>
+                    : c.daysSinceLastChase !== null && c.daysSinceLastChase < MIN_DAYS_BETWEEN_REMINDERS
+                      ? <span className="rounded-full bg-white px-2 py-0.5 text-sage-600 ring-1 ring-sage-100">Chased {c.daysSinceLastChase === 0 ? 'today' : c.daysSinceLastChase === 1 ? 'yesterday' : `${c.daysSinceLastChase} days ago`} · next in {c.status.kind === 'waiting' ? c.status.dueInDays : MIN_DAYS_BETWEEN_REMINDERS - c.daysSinceLastChase}d</span>
                     : c.sentCount > 0 ? <span className="rounded-full bg-white px-2 py-0.5 text-sage-600 ring-1 ring-sage-100">{c.sentCount} reminder{c.sentCount === 1 ? '' : 's'} sent</span>
                     : null}
                   <span className="font-medium text-red-600">Due {fmtDate(c.dueDate)}{c.daysOverdue > 0 ? ` · ${c.daysOverdue}d over` : ''}</span>

@@ -1,18 +1,21 @@
 // Overdue invoices that can be chased, with everything the bulk "Send
 // reminders" needs per invoice: who it goes to, the greeting, the balance and
-// where it sits on the 3 / 10 / 21-day schedule. One source for the Alerts
+// where it sits on the 3 / 10 / 21-day schedule (held back until 7 days after
+// its last reminder, statement or text — lib/recent-chase). One source for the Alerts
 // list AND the send action (which re-loads, so nothing stale is trusted).
 //
 // Recipient + greeting follow the single-invoice reminder exactly:
 //   to       = invoice accounts email → client accounts email → invoice contact → client email
-//   greeting = linked contact → invoice contact → accounts contact → "Hi there,"
+//   greeting = linked contact → invoice contact → accounts contact → primary
+//              contact → the client when it's a person → "Hi there," (lib/email-greeting)
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { invoiceBalanceDue, loadAllocatedByInvoice, type InvoiceAmountFields } from './invoice-balance'
 import { daysOverdue, reminderStatus, nextReminderStage, type ReminderStage, type ReminderStatus } from './invoice-reminders'
-import { resolveGreeting } from './email-greeting'
+import { customerGreeting, loadPrimaryContactNames } from './email-greeting'
 import { clientCardSetting, invoiceOffersCard } from './card-payments'
 import { canTakeRealPayments } from './stripe'
+import { daysSinceChase, lastChaseByInvoice, loadChases, nzDateOf } from './recent-chase'
 
 export interface ReminderCandidate {
   invoiceId: string
@@ -26,6 +29,10 @@ export interface ReminderCandidate {
   dueDate: string | null
   daysOverdue: number
   sentCount: number
+  /** NZ date of the last reminder email, statement or text for this invoice; null = never chased. */
+  lastChasedOn: string | null
+  /** Whole days since then (null = never) — under 7 holds the next reminder back. */
+  daysSinceLastChase: number | null
   /** Stage the next reminder would be. */
   stage: ReminderStage
   status: ReminderStatus
@@ -37,6 +44,7 @@ export interface ReminderCandidate {
 type Row = InvoiceAmountFields & {
   id: string
   invoice_number: string
+  client_id: string | null
   due_date: string | null
   share_token: string
   client_reference: string | null
@@ -47,7 +55,7 @@ type Row = InvoiceAmountFields & {
   contact_email: string | null
   accounts_contact_name: string | null
   accounts_email: string | null
-  clients: { name: string | null; email: string | null; accounts_email: string | null; allow_card_payment: boolean | null; invoice_cc_emails: string[] | null } | null
+  clients: { name: string | null; company_name: string | null; client_type: string | null; email: string | null; accounts_email: string | null; allow_card_payment: boolean | null; invoice_cc_emails: string[] | null } | null
 }
 
 export async function loadReminderCandidates(
@@ -60,10 +68,10 @@ export async function loadReminderCandidates(
   let q = supabase
     .from('invoices')
     .select(`
-      id, invoice_number, due_date, share_token, client_reference, payment_type, allow_card_payment,
+      id, invoice_number, client_id, due_date, share_token, client_reference, payment_type, allow_card_payment,
       base_price, discount, gst_included, invoice_items ( price ),
       contact_id, contact_name, contact_email, accounts_contact_name, accounts_email,
-      clients ( name, email, accounts_email, allow_card_payment, invoice_cc_emails )
+      clients ( name, company_name, client_type, email, accounts_email, allow_card_payment, invoice_cc_emails )
     `)
     .is('deleted_at', null)
     .eq('is_test', scope === 'test')
@@ -77,12 +85,13 @@ export async function loadReminderCandidates(
 
   const ids = rows.map((r) => r.id)
   const contactIds = Array.from(new Set(rows.map((r) => r.contact_id).filter((x): x is string => !!x)))
-  const [allocated, { data: reminderRows }, { data: contacts }] = await Promise.all([
+  const [allocated, chases, { data: contacts }, primaryNames] = await Promise.all([
     loadAllocatedByInvoice(supabase, ids),
-    supabase.from('invoice_reminders').select('invoice_id').in('invoice_id', ids),
+    loadChases(supabase, ids),
     contactIds.length
       ? supabase.from('contacts').select('id, full_name').in('id', contactIds)
       : Promise.resolve({ data: [] as { id: string; full_name: string | null }[] }),
+    loadPrimaryContactNames(supabase, rows.map((r) => r.client_id)),
   ])
   // Being collected by direct debit right now: don't chase it. Read on its own
   // and ignored if the autopay columns aren't there yet (hand-run migration).
@@ -90,7 +99,8 @@ export async function loadReminderCandidates(
   const beingDebited = new Set(debitErr ? [] : ((debiting ?? []) as { id: string }[]).map((r) => r.id))
 
   const sent = new Map<string, number>()
-  for (const r of (reminderRows ?? []) as { invoice_id: string }[]) sent.set(r.invoice_id, (sent.get(r.invoice_id) ?? 0) + 1)
+  for (const c of chases) if (c.kind === 'reminder') sent.set(c.invoiceId, (sent.get(c.invoiceId) ?? 0) + 1)
+  const lastChase = lastChaseByInvoice(chases)
   const contactName = new Map(((contacts ?? []) as { id: string; full_name: string | null }[]).map((c) => [c.id, c.full_name]))
   const liveCard = canTakeRealPayments()
 
@@ -102,22 +112,26 @@ export async function loadReminderCandidates(
     const client = Array.isArray(r.clients) ? (r.clients[0] ?? null) : r.clients
     const days = Math.max(0, daysOverdue(r.due_date, today))
     const count = sent.get(r.id) ?? 0
+    const last = lastChase.get(r.id) ?? null
+    const since = last ? daysSinceChase(last.at, today) : null
     out.push({
       invoiceId: r.id,
       invoiceNumber: r.invoice_number,
       clientName: client?.name ?? '—',
       to: (r.accounts_email || client?.accounts_email || r.contact_email || client?.email || '').trim(),
       cc: client?.invoice_cc_emails ?? [],
-      greeting: resolveGreeting(
-        [r.contact_id ? contactName.get(r.contact_id) : null, r.contact_name, r.accounts_contact_name],
-        client?.name ?? null,
+      greeting: customerGreeting(
+        [r.contact_id ? contactName.get(r.contact_id) : null, r.contact_name, r.accounts_contact_name, r.client_id ? primaryNames.get(r.client_id) : null],
+        client,
       ),
       amountDue,
       dueDate: r.due_date,
       daysOverdue: days,
       sentCount: count,
+      lastChasedOn: last ? nzDateOf(last.at) : null,
+      daysSinceLastChase: since,
       stage: nextReminderStage(count),
-      status: reminderStatus(days, count),
+      status: reminderStatus(days, count, since),
       cardAvailable: liveCard && invoiceOffersCard({ ...r, client_allow_card_payment: clientCardSetting(client) }),
       clientReference: r.client_reference,
       shareToken: r.share_token,
