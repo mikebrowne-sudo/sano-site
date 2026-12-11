@@ -157,7 +157,7 @@ async function recordDetails(args: Record<string, unknown>, ctx: ToolRunContext)
       data: {
         type: 'job', number: r.job_number, title: r.title, description: String(r.description ?? '').slice(0, 600) || null,
         customer: clientName(one(r.clients as never)), address: r.address, date: r.scheduled_date, time: r.scheduled_time || 'time not set',
-        status: r.status, payment_status: r.payment_status, hours_allowed: r.allowed_hours, price_ex_extras: r.job_price,
+        status: r.status, payment_status: r.payment_status, hours_allowed: r.allowed_hours, job_price_dollars: r.job_price,
         assigned_to: one(r.contractors as { full_name: string | null } | null)?.full_name || r.assigned_to || 'nobody assigned',
         completed_at: r.completed_at, has_invoice: !!r.invoice_id, from_quote: !!r.quote_id,
       },
