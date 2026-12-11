@@ -216,9 +216,29 @@ const POLICIES: Policy[] = [
           </p>
         </div>
 
+        <div>
+          <p className="text-[13px] font-semibold text-sage-700 uppercase tracking-wide mb-2">
+            AI-assisted tools
+          </p>
+          <p>
+            Our office team uses AI tools to help with everyday admin, such as turning spoken notes
+            into text, tidying the wording of quotes and messages, and looking up job and invoice
+            details. When these tools are used, limited information such as your name, property
+            address, or job and invoice details is sent to OpenAI, a service provider that processes
+            it in the United States. OpenAI does not use this information to train its AI models.
+          </p>
+          <p className="mt-2">
+            We don&apos;t use AI to make decisions about you. AI only suggests wording: a member of our
+            team reviews it and decides what is saved or sent.
+          </p>
+        </div>
+
         <p>
-          We do not sell or share your information with third parties, except where required to
-          deliver the service or by law.
+          We do not sell your information. We share it only with the people and service providers
+          we use to deliver our services (such as the cleaners who attend your property, our
+          accountants, and providers of hosting, email, text messaging, card payments and the AI
+          tools above), and where required by law. Some of these providers store or process
+          information outside New Zealand.
         </p>
         <p>
           You can request access to or removal of your information at any time by getting in touch.
