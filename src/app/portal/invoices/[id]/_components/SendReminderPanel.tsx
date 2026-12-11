@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 // "Send reminder" for a sent, unpaid invoice. The wording steps up with each
 // reminder (friendly → second → final) and is fully editable before sending.
 // Shows the reminder history and where the invoice sits on the 3/10/21-day
@@ -202,6 +203,7 @@ export function SendReminderPanel({
               rows={11}
               className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sm leading-relaxed text-sage-800 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sage-500"
             />
+            <AiFieldTools value={message} onChange={setMessage} purpose="customer_email" />
             <span className="mt-1 block text-[11px] text-sage-500">
               Added underneath automatically: amount outstanding, due date, our bank details with the invoice
               number as reference, a link to the invoice{cardAvailable ? ' (card optional, 2.5% fee)' : ''}, and the PDF.

@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { createClientAction, updateClientAction } from '../_actions'
 import { AddressField } from '../../_components/AddressField'
@@ -160,6 +161,7 @@ export function ClientForm({ client }: { client?: ClientData }) {
           placeholder="Any extra details about this client…"
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
         />
+        <AiFieldTools value={notes} onChange={setNotes} purpose="client_notes" />
       </Section>
 
       {/* ── Error / Success + Submit ─────────────── */}

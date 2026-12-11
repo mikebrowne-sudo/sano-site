@@ -12,6 +12,8 @@
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import { ChevronDown, Check, AlertCircle, Info } from 'lucide-react'
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
+import type { AiPurpose } from '@/lib/ai/improve'
 
 const controlBase =
   'w-full rounded-lg border px-4 py-3 text-sm text-sage-800 placeholder:text-sage-300 bg-white ' +
@@ -86,7 +88,7 @@ export function Input({
 }
 
 export function Textarea({
-  label, required, hint, error, className, value, onChange, rows = 4, placeholder, name, disabled,
+  label, required, hint, error, className, value, onChange, rows = 4, placeholder, name, disabled, ai,
 }: Labelled & {
   className?: string
   value: string
@@ -95,6 +97,8 @@ export function Textarea({
   placeholder?: string
   name?: string
   disabled?: boolean
+  /** Opt in to the optional AI field tools; says what the field is for. */
+  ai?: AiPurpose
 }) {
   return (
     <FieldShell label={label} required={required} hint={hint} error={error} className={className}>
@@ -108,6 +112,7 @@ export function Textarea({
         disabled={disabled}
         className={clsx(controlBase, 'resize-y', error ? borderErr : borderOk)}
       />
+      {ai && <AiFieldTools value={value} onChange={onChange} purpose={ai} disabled={disabled} />}
     </FieldShell>
   )
 }

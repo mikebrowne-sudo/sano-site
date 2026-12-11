@@ -4,6 +4,8 @@ import { ContractorTopbar } from './_components/ContractorTopbar'
 import { ContractorBottomNav } from './_components/ContractorBottomNav'
 import { InstallPrompt } from './_components/InstallPrompt'
 import { loadWorkforceSettings } from '@/lib/workforce-settings'
+import { AiProvider } from '@/components/ai/AiProvider'
+import { loadAiClientFlags } from '@/lib/ai/settings'
 
 export const metadata: Metadata = {
   title: 'Sano — Contractor Portal',
@@ -38,6 +40,8 @@ export default async function ContractorLayout({ children }: { children: React.R
   }
 
   const settings = await loadWorkforceSettings(supabase)
+  // Optional AI field tools. Off for contractors unless an admin enables it.
+  const aiFlags = await loadAiClientFlags('contractor')
 
   return (
     <div className="min-h-screen bg-sage-50">
@@ -45,7 +49,9 @@ export default async function ContractorLayout({ children }: { children: React.R
       {/* pb-24 reserves space for the mobile bottom nav so content
           doesn't sit beneath it. md+ falls back to py-6 since the nav
           is hidden. */}
-      <main className="max-w-3xl mx-auto px-4 pt-6 pb-24 md:pb-6">{children}</main>
+      <main className="max-w-3xl mx-auto px-4 pt-6 pb-24 md:pb-6">
+        <AiProvider flags={aiFlags}>{children}</AiProvider>
+      </main>
       {settings.contractor_mobile_bottom_nav_enabled && <ContractorBottomNav />}
       {settings.enable_pwa_prompt && <InstallPrompt />}
     </div>

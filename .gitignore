@@ -60,3 +60,6 @@ _shot.js
 # Codex agent config + local design previews (machine-local)
 .codex/
 .preview/
+
+# Sano AI live-test output
+ai-live-report.json

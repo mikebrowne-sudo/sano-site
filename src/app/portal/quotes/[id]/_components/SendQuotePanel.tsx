@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { sendQuoteEmail, sendQuoteTestEmail } from '../_actions'
 import { Send, X, CheckCircle, FlaskConical, AlertTriangle } from 'lucide-react'
@@ -322,6 +323,7 @@ Payment is required before the clean. Once you are happy to go ahead, please pay
           onChange={(e) => setMessage(e.target.value)}
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
         />
+        <AiFieldTools value={message} onChange={setMessage} purpose="customer_email" />
       </label>
 
       <label className="flex items-start gap-2.5 text-sm text-sage-800 cursor-pointer bg-sage-50 border border-sage-200 rounded-lg px-3 py-2.5">
