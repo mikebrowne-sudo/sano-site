@@ -30,7 +30,9 @@ describe('combined overdue reminder', () => {
     expect(html).toContain('href="https://sano.nz/share/invoice/b"')
     expect(html).toContain('$450.50')
     expect(html).toContain('Use INV-0401 as the reference')
-    expect(html).toContain('Copies of INV-0401, INV-0412')
+    // Several invoices are linked, not attached (one PDF per email keeps the send inside the time limit).
+    expect(html).toContain('view or download it')
+    expect(html).not.toContain('attached')
     expect(html).toContain('Your ref PO 77')
     expect(html).toContain('Hi &lt;Jo&gt;,')
     expect(html).not.toContain('card fee')

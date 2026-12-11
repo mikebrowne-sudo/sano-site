@@ -51,6 +51,7 @@ describe('statement lines + email', () => {
     expect(a.subject).toBe('Your Sano statement: $540.00 outstanding')
     expect(a.message).toContain('the 3 invoices currently outstanding')
     expect(a.message).toContain('statement number shown below as the reference')
+    expect(a.message).toContain('The statement is attached, and each invoice is linked below.')
     const b = buildStatementEmail({ greeting: 'Hi Bella,', total: 180, count: 1, autopayActive: true })
     expect(b.message).toContain('collected from your nominated account by direct debit')
   })
@@ -68,6 +69,9 @@ describe('statement lines + email', () => {
     expect(html).toContain('https://sano.nz/share/invoice/a')
     expect(html).toContain('STM-261101')
     expect(html).toContain('$360.00')
+    // Only the statement PDF is attached; invoices are linked.
+    expect(html).toContain('This statement is attached as a PDF.')
+    expect(html).not.toContain('Copies of')
     expect(html).not.toContain('Set up automatic payments')
     expect(renderStatementEmailHtml({ ...base, autopayUrl: 'https://sano.nz/api/autopay/x' })).toContain('Set up automatic payments')
     // On automatic payments: no bank details, no invite.

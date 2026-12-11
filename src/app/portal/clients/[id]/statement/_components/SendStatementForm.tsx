@@ -173,7 +173,7 @@ export function SendStatementForm({
           <span className="mb-1.5 block text-sm font-semibold text-sage-800">Message</span>
           <textarea rows={9} value={message} onChange={(e) => { setMessage(e.target.value); setEdited(true) }} className={clsx(INPUT, 'resize-y leading-relaxed')} />
           <span className="mt-1 block text-[11px] text-sage-500">
-            Added underneath automatically: the invoice list and total, bank details with the statement number as the reference, a Pay online button (when card payment is allowed on every invoice), a link to view the statement, and the PDFs of the statement and each invoice.
+            Added underneath automatically: the invoice list and total, bank details with the statement number as the reference, a Pay online button (when card payment is allowed on every invoice), a link to view the statement, and the statement as a PDF. Each invoice is linked, not attached.
           </span>
         </label>
       </section>
@@ -184,7 +184,7 @@ export function SendStatementForm({
         <button type="button" onClick={send} disabled={pending || chosen.length === 0 || !to.trim()}
           className="inline-flex items-center gap-2 rounded-lg bg-sage-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-sage-700 disabled:opacity-50">
           <Send size={16} />
-          {pending ? 'Sending… (making the PDFs takes a moment)' : `Send statement (${fmtMoney(total)})`}
+          {pending ? 'Sending… (making the PDF takes a moment)' : `Send statement (${fmtMoney(total)})`}
         </button>
         {!embedded && <Link href={`/portal/clients/${clientId}`} className="text-sm text-sage-600 hover:text-sage-800">Cancel</Link>}
       </div>
