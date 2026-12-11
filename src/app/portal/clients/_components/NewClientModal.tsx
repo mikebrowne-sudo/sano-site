@@ -279,7 +279,7 @@ export function NewClientModal({ inline = false, onCancel, onCreated }: Props) {
           rows={3}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Any extra context — billing quirks, preferred days, gate codes, etc."
+          placeholder="Any extra context — billing quirks, preferred days, etc. (Keep gate and alarm codes in the job's access instructions.)"
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
         />
         <AiFieldTools value={notes} onChange={setNotes} purpose="client_notes" />
