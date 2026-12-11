@@ -5,7 +5,7 @@
 // and never leaves the server.
 
 import {
-  openAiBaseUrl, providerTimeoutMs, textModel, textReasoningEffort, transcribeModel,
+  aiAllowedHere, openAiBaseUrl, providerTimeoutMs, textModel, textReasoningEffort, transcribeModel,
 } from './config'
 
 export class AiProviderError extends Error {
@@ -23,6 +23,8 @@ export class AiProviderError extends Error {
 }
 
 function key(): string {
+  // Defence in depth: never read the key in an environment not allowed to use it.
+  if (!aiAllowedHere()) throw new AiProviderError('not_configured', 'AI is not set up.')
   const k = process.env.OPENAI_API_KEY?.trim()
   if (!k) throw new AiProviderError('not_configured', 'AI is not set up.')
   return k

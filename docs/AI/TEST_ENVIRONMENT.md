@@ -58,3 +58,9 @@ The workflow refuses to run if the destination is the production project, or if 
 - Supabase project settings (auth settings, redirect allow-list) are not copied. Password-reset links in the test environment need the preview address added under Authentication → URL configuration if that flow is being tested.
 - Files in storage are not copied. Buckets and their access rules are.
 - A preview built before the Netlify variables were set keeps its old settings until it is rebuilt.
+
+## Checking an environment
+
+Signed in as an administrator, open `/api/health/env` on the live site or on a preview. It reports the environment, which database, Stripe mode, what happens to emails and texts, whether an AI key is visible, whether AI is usable and switched on, and any preview-only setting that is visible to that site. It is not available to anyone else. `/api/health` is the public uptime check and says nothing about configuration.
+
+A setting saved for Deploy Previews only can still be visible to the live site's code (found with `OPENAI_API_KEY` on 2026-12-11). Do not rely on Netlify's contexts alone to keep a test credential out of production: anything that must never be used live needs a check in the code, as email, texts, Stripe and AI have.

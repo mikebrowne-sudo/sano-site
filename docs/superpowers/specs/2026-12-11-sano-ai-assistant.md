@@ -264,7 +264,7 @@ One-tap wording fix: met by design. Dictating a short note in under 20 seconds: 
 
 1. Review and merge the PR. With no key set, production is unchanged.
 2. Run `docs/db/2026-12-11-ai-usage.sql` in Supabase.
-3. Add `OPENAI_API_KEY` in Netlify and redeploy.
+3. Add a production `OPENAI_API_KEY` in Netlify, and add `AI_PRODUCTION_ENABLED` = `true` for the Production context. The live site ignores any AI key until that second variable is set. Redeploy.
 4. Portal → Settings → AI assistant → turn on **AI features**. Leave **Contractors** off.
 5. Run the manual checks in section 8.
 
@@ -389,3 +389,15 @@ The meaning check now counts each item under "Not included", "Do not" or "Not ne
 Faults found and fixed during the rounds: a five-task quote came back as a paragraph; hours per visit was listed as an included item; "no need to do the deck" became "Do not clean the deck"; "don't let him out" was flipped to "Keep Milo inside"; a one-item quote was given a list.
 
 Typical time is unchanged at 2 to 3 seconds.
+
+---
+
+## 15. Key isolation finding (2026-12-11)
+
+After PR #718 merged, the live site was found to have a non-empty `OPENAI_API_KEY` visible to its code, although Netlify's settings (API and CLI) show the variable set for Deploy Previews only and empty for Production. The mechanism inside Netlify is not known.
+
+AI could not run in production at any point: the master switch was off, no usage table exists there, and signed-in requests were refused with "This AI feature is switched off".
+
+The portal no longer relies on the hosting platform to keep the key out of production. Outside a test environment the application ignores any AI key unless `AI_PRODUCTION_ENABLED` is exactly `true`, and the provider client refuses to read the key at all without it. Going live therefore takes four deliberate steps: the usage table, a production key, `AI_PRODUCTION_ENABLED=true`, and the master switch.
+
+The detailed status page `/api/health/env` is now for signed-in administrators only. It lists any preview-only setting that is visible to the running site, so a leak shows up there. `/api/health` remains public and reports availability only.

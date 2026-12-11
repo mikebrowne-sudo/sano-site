@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { AI_SETTINGS_DEFAULTS, flagsForRole, parseAiSettings } from '@/lib/ai/settings'
 import { checkLimits, nzMonthStartIso } from '@/lib/ai/usage'
-import { estimateTextCostUsd, estimateTranscribeCostUsd, RATE_LIMIT_PER_MINUTE } from '@/lib/ai/config'
+import { aiConfigured, aiKeyPresent, estimateTextCostUsd, estimateTranscribeCostUsd, RATE_LIMIT_PER_MINUTE } from '@/lib/ai/config'
 
 describe('AI settings', () => {
   it('defaults to everything off', () => {
@@ -93,4 +93,28 @@ describe('nzMonthStartIso', () => {
     // 31 Dec 20:00 UTC is already 1 Jan in NZ.
     expect(nzMonthStartIso(new Date('2026-12-31T20:00:00Z'))).toBe('2026-12-31T11:00:00.000Z')
   })
+})
+
+describe('AI key and environment', () => {
+  const withEnv = (vars: Record<string, string | undefined>, fn: () => void) => () => {
+    const before: Record<string, string | undefined> = {}
+    for (const k of Object.keys(vars)) { before[k] = process.env[k]; if (vars[k] === undefined) delete process.env[k]; else process.env[k] = vars[k] }
+    try { fn() } finally { for (const k of Object.keys(before)) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k] } }
+  }
+  it('the live site ignores a key unless production AI was deliberately enabled', withEnv({ OPENAI_API_KEY: 'sk-x', NEXT_PUBLIC_SANO_ENV: undefined, AI_PRODUCTION_ENABLED: undefined }, () => {
+    expect(aiKeyPresent()).toBe(true)
+    expect(aiConfigured()).toBe(false)
+  }))
+  it('a test environment may use its key', withEnv({ OPENAI_API_KEY: 'sk-x', NEXT_PUBLIC_SANO_ENV: 'test', AI_PRODUCTION_ENABLED: undefined }, () => {
+    expect(aiConfigured()).toBe(true)
+  }))
+  it('the live site may use a key once enabled', withEnv({ OPENAI_API_KEY: 'sk-x', NEXT_PUBLIC_SANO_ENV: undefined, AI_PRODUCTION_ENABLED: 'true' }, () => {
+    expect(aiConfigured()).toBe(true)
+  }))
+  it('anything other than exactly "true" does not enable it', withEnv({ OPENAI_API_KEY: 'sk-x', NEXT_PUBLIC_SANO_ENV: undefined, AI_PRODUCTION_ENABLED: 'yes' }, () => {
+    expect(aiConfigured()).toBe(false)
+  }))
+  it('no key means not usable anywhere', withEnv({ OPENAI_API_KEY: undefined, NEXT_PUBLIC_SANO_ENV: 'test' }, () => {
+    expect(aiConfigured()).toBe(false)
+  }))
 })

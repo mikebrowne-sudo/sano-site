@@ -16,6 +16,9 @@ import { AiProviderError, completeText, transcribeAudio } from '@/lib/ai/openai'
 import { TRANSCRIBE_HINT } from '@/lib/ai/transcribe-hint'
 import { textModel, transcribeModel } from '@/lib/ai/config'
 
+// The provider client only reads a key in an environment allowed to use AI.
+process.env.NEXT_PUBLIC_SANO_ENV = 'test'
+
 const LIVE = process.env.AI_LIVE === '1'
 const REAL_KEY = process.env.OPENAI_API_KEY?.trim() || ''
 const live = LIVE ? describe : describe.skip
