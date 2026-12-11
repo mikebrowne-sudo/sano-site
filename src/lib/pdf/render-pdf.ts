@@ -71,6 +71,15 @@ export interface RenderPdfOptions {
    * other PDF route is unaffected.
    */
   anchorClosingBlock?: boolean
+  /** Filled in with where the time went, when given (for a Server-Timing header). */
+  timings?: RenderPdfTimings
+}
+
+export interface RenderPdfTimings {
+  launchMs: number
+  gotoMs: number
+  captures: number
+  captureMs: number
 }
 
 // A4 page count from raw PDF bytes — the pages tree `/Count`, falling back to
@@ -105,12 +114,16 @@ function pdfPageCount(buf: Buffer): number {
  *     render (closing block immediately after content — never a blank page,
  *     never clipped).
  */
-async function anchorClosingBlock(
+export async function anchorClosingBlock(
   page: Awaited<ReturnType<Awaited<ReturnType<typeof puppeteer.launch>>['newPage']>>,
   basePdf: (spacerPx: number) => Promise<Buffer>,
 ): Promise<Buffer> {
   const MAX_ITERS = 12
   const ONE_PAGE_PX = 1123 // A4 @ 96dpi; only the search upper bound, not a layout constant
+  // Stop once the window is narrower than this. A gap this small under the
+  // closing block is invisible (~4mm), and each probe is a full PDF capture
+  // (~1s on Netlify), which is what pushed sends past the time limit.
+  const TOLERANCE_PX = 16
 
   // Baseline render with no spacer — defines the natural page count and is the
   // safe fallback.
@@ -122,7 +135,7 @@ async function anchorClosingBlock(
   let best = 0
   let bestPdf = naturalPdf
 
-  for (let i = 0; i < MAX_ITERS && lo <= hi; i++) {
+  for (let i = 0; i < MAX_ITERS && hi - lo >= TOLERANCE_PX; i++) {
     const mid = Math.floor((lo + hi) / 2)
     if (mid === 0) break
     const pdf = await basePdf(mid)
@@ -151,8 +164,12 @@ export async function renderPdfFromUrl(
   opts: RenderPdfOptions = {},
 ): Promise<Buffer> {
   let browser: Awaited<ReturnType<typeof puppeteer.launch>> | null = null
+  const t = opts.timings
+  let mark = Date.now()
+  const lap = () => { const now = Date.now(); const ms = now - mark; mark = now; return ms }
   try {
     browser = await resolveBrowser()
+    if (t) t.launchMs = lap()
     const page = await browser.newPage()
 
     if (opts.cookies && opts.cookies.length > 0) {
@@ -166,18 +183,22 @@ export async function renderPdfFromUrl(
       timeout: opts.navigationTimeoutMs ?? 30_000,
     })
 
+    if (t) t.gotoMs = lap()
+
     if (!navResponse || !navResponse.ok()) {
       const status = navResponse?.status() ?? 0
       throw new RenderPdfError(`Print route returned ${status}`, 502)
     }
 
     const capture = async (): Promise<Buffer> => {
+      const started = Date.now()
       const bytes = await page.pdf({
         format: 'A4',
         printBackground: true,
         preferCSSPageSize: true,
         margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' },
       })
+      if (t) { t.captures += 1; t.captureMs += Date.now() - started }
       return Buffer.from(bytes)
     }
 
