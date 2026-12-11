@@ -37,7 +37,7 @@ import { loadAccountsTodoEmail, ACCOUNTS_TODO_SENT_ACTION } from '@/lib/accounts
 import { sendInternalEmail } from '@/lib/resend'
 import { nzToday } from '@/lib/nz-date'
 import { loadReminderCandidates } from '@/lib/invoice-reminder-candidates'
-import { smsAmountsOwing } from '@/lib/payment-reminder-sms'
+import { firstTextDue, smsAmountsOwing } from '@/lib/payment-reminder-sms'
 import { daysSinceChase, lastChaseByInvoice, loadChases } from '@/lib/recent-chase'
 import { MIN_DAYS_BETWEEN_REMINDERS } from '@/lib/invoice-reminders'
 // Contractor statement reminder imports removed with Task D (Phase 2,
@@ -412,7 +412,8 @@ async function runDaily(request: NextRequest) {
 
         let shouldSend = false
         if (priorCount === 0) {
-          shouldSend = daysOverdue >= 3
+          // 3+ days overdue, but under 30 — see FIRST_TEXT_MAX_DAYS_OVERDUE.
+          shouldSend = firstTextDue(daysOverdue)
         } else {
           const lastSent = priors?.[0]?.sent_at
           if (lastSent) {
