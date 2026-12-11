@@ -1,5 +1,5 @@
 'use server'
-import { nzToday } from '@/lib/nz-date'
+import { contractorInsuranceBlock } from '@/lib/contractor-insurance'
 
 import { assertAdminAction } from '@/lib/require-admin'
 
@@ -45,27 +45,6 @@ async function loadNewWorkerRates(
   return map
 }
 
-// Returns an error message if the contractor's insurance is missing or expired; null otherwise.
-async function checkContractorInsurance(
-  supabase: ReturnType<typeof createClient>,
-  contractorId: string,
-): Promise<string | null> {
-  const { data } = await supabase
-    .from('contractors')
-    .select('full_name, insurance_expiry')
-    .eq('id', contractorId)
-    .single()
-  if (!data) return 'Contractor not found.'
-  const today = nzToday()
-  if (!data.insurance_expiry) {
-    return `Cannot assign — ${data.full_name} has no insurance expiry on file. Update the contractor's insurance details first.`
-  }
-  if ((data.insurance_expiry as string) < today) {
-    return `Cannot assign — ${data.full_name}'s insurance expired on ${data.insurance_expiry}. Update the contractor's insurance details first.`
-  }
-  return null
-}
-
 interface JobInput {
   client_id: string
   quote_id?: string
@@ -94,7 +73,7 @@ export async function createJob(input: JobInput) {
   }
 
   if (input.contractor_id) {
-    const insuranceError = await checkContractorInsurance(supabase, input.contractor_id)
+    const insuranceError = await contractorInsuranceBlock(supabase, input.contractor_id)
     if (insuranceError) return { error: insuranceError }
   }
 
@@ -304,6 +283,13 @@ export async function updateJob(input: UpdateJobInput) {
       effectivePrimary = null // explicit clear
     } else if (finalCids.includes(requested)) {
       effectivePrimary = requested
+    } else if (requested === currentPrimary && !existingCids.includes(requested)) {
+      // An older job whose lead was set without a worker row (made from a
+      // quote or duplicated before that was fixed). The form re-sends the lead
+      // unchanged on every save: leave it exactly as it is rather than block
+      // the edit. Changing the lead, or removing the lead's own worker row,
+      // still needs them assigned first.
+      effectivePrimary = undefined
     } else {
       const nm = existingRows.find((r) => r.contractor_id === requested)?.contractors?.full_name
       return {
@@ -329,7 +315,7 @@ export async function updateJob(input: UpdateJobInput) {
     || previousScheduledTime !== nextScheduledTime
 
   if (contractorChanged) {
-    const insuranceError = await checkContractorInsurance(supabase, newPrimary!)
+    const insuranceError = await contractorInsuranceBlock(supabase, newPrimary!)
     if (insuranceError) return { error: insuranceError }
   }
 
@@ -643,7 +629,7 @@ export async function duplicateJob(jobId: string) {
 
   const { data: source, error: loadErr } = await supabase
     .from('jobs')
-    .select('client_id, title, description, address, scheduled_time, duration_estimate, contractor_id, assigned_to, contractor_price')
+    .select('client_id, title, description, address, scheduled_time, duration_estimate, contractor_price')
     .eq('id', jobId)
     .single()
 
@@ -660,8 +646,8 @@ export async function duplicateJob(jobId: string) {
       address: source.address,
       scheduled_time: source.scheduled_time,
       duration_estimate: source.duration_estimate,
-      contractor_id: source.contractor_id,
-      assigned_to: source.assigned_to,
+      // The cleaner is NOT copied: a lead without a worker row can't be paid
+      // and blocks the edit. Pick who does it on the edit form that opens next.
       contractor_price: source.contractor_price,
       status: 'draft',
     })
