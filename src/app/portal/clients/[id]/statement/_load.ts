@@ -22,29 +22,41 @@ export interface StatementFormProps {
 }
 
 /** The client's name and the form's inputs; null if there's no such client. */
+/**
+ * Greet a person, never the business ("Hi Kauri,"). Candidates: the primary
+ * contact, then the client name (often the person, even on company accounts).
+ * Anything that is the business name, or a short form of it ("Kauri Cafe" for
+ * "Kauri Cafe Ltd", "Barfoot & Thompson" for a branch), is skipped.
+ */
+export function statementGreeting(
+  contactName: string | null | undefined, clientName: string | null | undefined, companyName: string | null | undefined,
+): string {
+  const business = (companyName ?? '').trim().toLowerCase()
+  const isBusiness = (n: string | null | undefined) => {
+    const v = (n ?? '').trim().toLowerCase()
+    return !!v && !!business && (v === business || business.startsWith(`${v} `) || v.startsWith(`${business} `))
+  }
+  return resolveGreeting([contactName, clientName].filter((n) => !isBusiness(n)), null)
+}
+
 export async function loadStatementFormProps(
   supabase: SupabaseClient, clientId: string,
 ): Promise<{ clientName: string; props: StatementFormProps } | null> {
   const { data: client } = await supabase
     .from('clients')
-    .select('id, name, email, accounts_email, invoice_cc_emails, autopay_status, client_type')
+    .select('id, name, email, accounts_email, invoice_cc_emails, autopay_status, company_name')
     .eq('id', clientId)
     .maybeSingle()
   if (!client) return null
 
-  const [lines, { data: contact }, { data: past }] = await Promise.all([
+  const [lines, { data: contacts }, { data: past }] = await Promise.all([
     loadOutstandingStatementLines(supabase, clientId),
-    supabase.from('contacts').select('full_name').eq('client_id', clientId).eq('contact_type', 'primary').maybeSingle(),
+    // Some clients have several primary contacts — take the first, not none.
+    supabase.from('contacts').select('full_name').eq('client_id', clientId).eq('contact_type', 'primary').order('created_at', { ascending: true }).limit(1),
     supabase.from('statements').select('statement_number, sent_at, total, share_token').eq('client_id', clientId).not('sent_at', 'is', null).order('sent_at', { ascending: false }).limit(5),
   ])
 
-  // Greet a person, never the business ("Hi Kauri,"): the primary contact,
-  // then the client name only when the client is a person, not a company.
-  const isCompany = client.client_type === 'company'
-  const greeting = resolveGreeting(
-    [(contact?.full_name as string | null) ?? null, isCompany ? null : (client.name as string | null)],
-    isCompany ? (client.name as string | null) : null,
-  )
+  const greeting = statementGreeting(contacts?.[0]?.full_name as string | null | undefined, client.name as string | null, client.company_name as string | null)
   const autopayActive = client.autopay_status === 'active'
   const draft = buildStatementEmail({ greeting, total: statementTotal(lines), count: lines.length, autopayActive })
 
