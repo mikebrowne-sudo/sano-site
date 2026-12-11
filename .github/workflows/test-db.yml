@@ -116,9 +116,27 @@ jobs:
           set -e
           # 1. Structure of `public`, with grants, no ownership, no data.
           $PG pg_dump "$SRC" --schema-only --schema=public --no-owner --no-comments --file=schema.sql
-          # 2. Configuration rows only.
-          args=""; for t in $CONFIG_TABLES; do args="$args --table=public.$t"; done
-          $PG pg_dump "$SRC" --data-only --no-owner $args --file=config.sql
+          # 2. Configuration rows only. Columns that point at a login
+          #    ("updated_by" and the like) are emptied: production's logins do
+          #    not exist in the test project.
+          for t in $CONFIG_TABLES; do
+            cols=$($PG psql "$SRC" -X -q -t -A -v ON_ERROR_STOP=1 -c "select string_agg(quote_ident(column_name), ', ' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='$t' and is_generated='NEVER'")
+            sel=$($PG psql "$SRC" -X -q -t -A -v ON_ERROR_STOP=1 -c "select string_agg(case when exists (select 1 from pg_constraint c join pg_attribute a on a.attrelid=c.conrelid and a.attnum=any(c.conkey) where c.contype='f' and c.conrelid=format('public.%I','$t')::regclass and c.confrelid='auth.users'::regclass and a.attname=col.column_name) then 'null::uuid' else quote_ident(col.column_name) end, ', ' order by col.ordinal_position) from information_schema.columns col where col.table_schema='public' and col.table_name='$t' and col.is_generated='NEVER'")
+            [ -n "$cols" ] || { echo "::error::Config table $t was not found in production."; exit 1; }
+            $PG psql "$SRC" -X -q -v ON_ERROR_STOP=1 -c "\\copy (select $sel from public.$t) to 'cfg_$t.copy'"
+            echo "\\copy public.$t ($cols) from 'cfg_$t.copy'" >> work/config.sql
+          done
+          # Serial counters on those tables continue after the copied rows.
+          cat >> work/config.sql <<'SQL'
+          do $$ declare r record; m bigint; begin
+            for r in select c.table_name, c.column_name, pg_get_serial_sequence(format('public.%I', c.table_name), c.column_name) as seq
+                     from information_schema.columns c
+                     where c.table_schema='public' and pg_get_serial_sequence(format('public.%I', c.table_name), c.column_name) is not null loop
+              execute format('select max(%I) from public.%I', r.column_name, r.table_name) into m;
+              if m is not null then perform setval(r.seq, m); end if;
+            end loop;
+          end $$;
+          SQL
           # 3. Pieces that live outside `public`: the trigger on auth.users,
           #    storage buckets and storage policies.
           cat > work/extras-gen.sql <<'SQL'
@@ -152,10 +170,22 @@ jobs:
           $PG psql "$DEST" -X -q -f extras.sql  2> work/extras.err  || true
           $PG psql "$DEST" -X -q -f seed.sql    2> work/seed.err    || true
           $PG psql "$DEST" -X -q -c "notify pgrst, 'reload schema'"
+          # The only expected errors: production's dump tries to set default
+          # privileges for a Supabase-internal role, which a project owner may
+          # not do (the test project has its own). Anything else fails the run.
+          failed=0
           for f in schema config extras seed; do
-            n=$(grep -c 'ERROR' work/$f.err || true)
-            echo "$f: $n errors"
-            [ "$n" -eq 0 ] || { echo "::warning::$f step reported $n errors"; grep -A2 'ERROR' work/$f.err | head -60; }
+            n=$(grep 'ERROR' work/$f.err | grep -vc 'permission denied to change default privileges' || true)
+            echo "$f: $n unexpected errors"
+            if [ "$n" -ne 0 ]; then
+              failed=1
+              echo "::error::$f step reported $n unexpected errors"
+              grep -A2 'ERROR' work/$f.err | grep -v 'permission denied to change default privileges' | head -60
+            fi
+          done
+          [ "$failed" -eq 0 ] || exit 1
+          for t in $CONFIG_TABLES; do
+            echo "config rows in $t: $($PG psql "$DEST" -X -q -t -A -c "select count(*) from public.$t")"
           done
 
       - name: Compare TEST with production

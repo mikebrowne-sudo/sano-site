@@ -1,9 +1,9 @@
 /** @jest-environment node */
-import { isProductionDatabase, isTestEnv, PRODUCTION_SUPABASE_REF, supabaseUrl } from '@/lib/test-env'
+import { isProductionDatabase, isTestEnv, PRODUCTION_SUPABASE_REF, TEST_SUPABASE_REF, supabaseUrl } from '@/lib/test-env'
 import { redirectForTest } from '@/lib/resend-client'
 
 const PROD = `https://${PRODUCTION_SUPABASE_REF}.supabase.co`
-const TEST = 'https://abcdefghijklmnopqrst.supabase.co'
+const TEST = `https://${TEST_SUPABASE_REF}.supabase.co`
 
 const withEnv = (vars: Record<string, string | undefined>, fn: () => void | Promise<void>) => async () => {
   const before: Record<string, string | undefined> = {}
@@ -29,6 +29,12 @@ describe('test environment switch', () => {
   it('a test environment REFUSES the production database', withEnv({ NEXT_PUBLIC_SANO_ENV: 'test', NEXT_PUBLIC_SUPABASE_URL: PROD }, () => {
     expect(() => supabaseUrl()).toThrow(/PRODUCTION database/)
     expect(isProductionDatabase(PROD)).toBe(true)
+  }))
+})
+
+describe('the live site', () => {
+  it('REFUSES the test database', withEnv({ NEXT_PUBLIC_SANO_ENV: undefined, NEXT_PUBLIC_SUPABASE_URL: TEST }, () => {
+    expect(() => supabaseUrl()).toThrow(/NOT a test environment/)
   }))
 })
 
