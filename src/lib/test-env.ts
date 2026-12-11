@@ -15,6 +15,9 @@
 /** The production Supabase project. Project refs are public, not secret. */
 export const PRODUCTION_SUPABASE_REF = 'rcfzlvablzehyawmrdqs'
 
+/** The test Supabase project (sano-test, in the free Sano Development org). */
+export const TEST_SUPABASE_REF = 'sfwxsnfvryuaxkczcikw'
+
 export function isTestEnv(): boolean {
   return process.env.NEXT_PUBLIC_SANO_ENV === 'test'
 }
@@ -33,6 +36,14 @@ export function supabaseUrl(): string {
     throw new Error(
       'Refusing to connect: this is a test environment but it is configured with the PRODUCTION database. ' +
       'Set the deploy-preview Supabase variables to the test project.',
+    )
+  }
+  // And the other way round: the live site must never run on the test
+  // database (for example if a preview value were saved against Production).
+  if (!isTestEnv() && url && url.includes(TEST_SUPABASE_REF)) {
+    throw new Error(
+      'Refusing to connect: this is NOT a test environment but it is configured with the TEST database. ' +
+      'Check the Supabase variables for this deploy context.',
     )
   }
   return url

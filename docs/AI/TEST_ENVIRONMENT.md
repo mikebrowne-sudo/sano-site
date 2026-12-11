@@ -7,7 +7,7 @@ Netlify deploy previews can run as a **test environment**: a separate, free Supa
 | Concern | What happens in a test environment |
 |---|---|
 | Switch | `NEXT_PUBLIC_SANO_ENV=test`, set in Netlify for the **Deploy Previews** context only. Production never sets it. |
-| Database | The preview uses the test project's URL and keys. If a test environment is ever pointed at the production database, every page fails with a clear error (`src/lib/test-env.ts`). |
+| Database | The preview uses the test project (`sfwxsnfvryuaxkczcikw`). If a test environment is ever pointed at the production database, or the live site at the test database, every page fails with a clear error (`src/lib/test-env.ts`). |
 | Email | No email reaches its real recipient (`src/lib/resend-client.ts`). With `SANO_TEST_INBOX` set, each email is delivered to that one inbox with the intended recipients shown in the subject. Without it, nothing is sent and the portal carries on as if it had. |
 | Text messages | Never sent. The portal records them as sent with a made-up id (`src/lib/notifications/twilio.ts`). |
 | Payments | A live Stripe key is refused outright (`src/lib/stripe.ts`). Use a Stripe test-mode key; only Stripe's test cards work. |
