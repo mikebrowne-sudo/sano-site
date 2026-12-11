@@ -100,6 +100,11 @@ insert into public.invoices (id, client_id, job_id, status, service_address, ser
   -- Harbour PM: overdue, parked until next week → "Waiting to follow up".
   ('00000000-0000-4000-e000-000000000009', '00000000-0000-4000-a000-000000000004', null, 'sent', '5 Pohutukawa Lane, Devonport, Auckland', 'TEST. Property clean.',       410.00, 0, true, 'on_account', current_date - 20, current_date - 20, current_date - 11, null, null);
 
+-- Sarah Ngata's draft ($550) is the "Send draft invoices" task. A draft only
+-- counts once its work date has passed, and with no job or clean date the
+-- work date is the day it was created (the rebuild day), so give it one.
+update public.invoices set scheduled_clean_date = current_date - 3 where id = '00000000-0000-4000-e000-000000000002';
+
 update public.jobs set invoice_id = '00000000-0000-4000-e000-000000000007'
 where id = '00000000-0000-4000-d000-000000000006';
 
