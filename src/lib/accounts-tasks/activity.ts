@@ -21,6 +21,8 @@ const LABELS: Record<string, string> = {
   'invoice.restored': 'Invoice restored',
   'invoice.details_amended': 'Invoice details changed',
   'client.statement_sent': 'Statement sent',
+  'accounts.follow_up_set': 'Parked to follow up later',
+  'accounts.follow_up_cleared': 'Brought back to the list',
 }
 
 export interface ActivityRow { action: string; at: string; by: string | null; reason: string | null }

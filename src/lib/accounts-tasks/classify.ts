@@ -7,7 +7,7 @@ import type { OverdueClientGroup } from '../overdue-chase'
 import type { PaidNoMoney } from '../paid-without-money'
 import {
   OLD_TASK_DAYS,
-  type AccountsSummary, type AccountsTask, type DraftInvoice, type TaskGroup, type TaskKind,
+  type AccountsSummary, type AccountsTask, type DraftInvoice, type TaskGroup, type TaskKind, type WaitingTask,
 } from './types'
 
 export interface ClassifyInput {
@@ -97,9 +97,12 @@ export function sortTasks(tasks: AccountsTask[]): AccountsTask[] {
       : b.ageDays - a.ageDays))
 }
 
-export function summariseTasks(tasks: AccountsTask[]): AccountsSummary {
-  const overdue = tasks.filter((t): t is Extract<AccountsTask, { kind: 'chase_overdue' }> => t.kind === 'chase_overdue')
+/** `waiting` = tasks parked with "Follow up later": counted, and their overdue money still counts as overdue. */
+export function summariseTasks(tasks: AccountsTask[], waiting: WaitingTask[] = []): AccountsSummary {
+  const overdue = [...tasks, ...waiting.map((w) => w.task)]
+    .filter((t): t is Extract<AccountsTask, { kind: 'chase_overdue' }> => t.kind === 'chase_overdue')
   return {
+    waiting: waiting.length,
     total: tasks.length,
     ready: tasks.filter((t) => t.group === 'ready').length,
     check: tasks.filter((t) => t.group === 'check').length,
