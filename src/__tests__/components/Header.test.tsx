@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import { Header } from '@/components/Header'
 
 // Mock IntersectionObserver — not available in jsdom
@@ -19,6 +19,9 @@ jest.mock('next/link', () => {
     return <a href={href} {...(props as object)}>{children}</a>
   }
 })
+
+beforeEach(() => { jest.useFakeTimers() })
+afterEach(() => { jest.useRealTimers() })
 
 describe('Header — top bar', () => {
   it('renders the phone label', () => {
@@ -73,6 +76,9 @@ describe('Header — Services dropdown', () => {
     const btn = screen.getByRole('button', { name: /services/i })
     fireEvent.mouseEnter(btn.closest('div')!)
     fireEvent.mouseLeave(btn.closest('div')!)
+    // The menu closes after a short delay so it does not vanish when the
+    // pointer crosses the gap between the button and the list.
+    act(() => { jest.advanceTimersByTime(250) })
     expect(screen.queryByText('All Services')).not.toBeInTheDocument()
   })
 })
@@ -99,6 +105,7 @@ describe('Header — About dropdown', () => {
     const btn = screen.getByRole('button', { name: /about/i })
     fireEvent.mouseEnter(btn.closest('div')!)
     fireEvent.mouseLeave(btn.closest('div')!)
+    act(() => { jest.advanceTimersByTime(250) })
     expect(screen.queryByText('About Us')).not.toBeInTheDocument()
   })
 })

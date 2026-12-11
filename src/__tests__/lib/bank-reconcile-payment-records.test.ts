@@ -1,4 +1,5 @@
-import { reconcile, type BankTxn, type ReconPaymentRecord, type ReconExpense } from '@/lib/bank-reconcile'
+import { reconcile, type ReconPaymentRecord, type ReconExpense } from '@/lib/bank-reconcile'
+import type { BankTxn } from '@/lib/asb-import'
 
 // A bank debit. `uniqueId` and `tranType` are required by BankTxn but
 // irrelevant to debit matching.
@@ -11,7 +12,7 @@ function debit(date: string, amount: number, payee = 'PMT TO FC06-0878-0765722-0
     memo: '',
     amount: -Math.abs(amount),
     direction: 'out',
-  } as BankTxn
+  } as unknown as BankTxn
 }
 
 const NO_INVOICES: never[] = []
