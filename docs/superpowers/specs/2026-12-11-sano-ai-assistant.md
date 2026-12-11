@@ -346,7 +346,7 @@ About 73 wording requests and 1 dictation: **estimated NZ$0.01** in the portal's
 - **Real microphone on real devices** (iPhone Safari, iPhone home-screen app, Android Chrome, desktop). Needs a person and a phone. The browser side (permission prompt, recording, stop, cancel) has only been exercised up to the permission prompt.
 - **Accountant and contractor logins.** No test logins exist for those roles. The rules are covered by automated tests only.
 - **Māori place names by voice.** The synthetic voice cannot pronounce them, so this needs a real speaker.
-- **Carol's login** was confirmed by the Accounts session, not here.
+- **Carol's login.** Not checked in this session.
 
 ### Known limits after testing
 - Wording can shift the strength of an instruction slightly ("no need to do the deck" became "Do not clean the deck"; "your cleaner Emma" became "Emma"). The checks do not catch changes of emphasis. The user still reviews before saving.
