@@ -304,6 +304,13 @@ export async function updateJob(input: UpdateJobInput) {
       effectivePrimary = null // explicit clear
     } else if (finalCids.includes(requested)) {
       effectivePrimary = requested
+    } else if (requested === currentPrimary && !existingCids.includes(requested)) {
+      // An older job whose lead was set without a worker row (made from a
+      // quote or duplicated before that was fixed). The form re-sends the lead
+      // unchanged on every save: leave it exactly as it is rather than block
+      // the edit. Changing the lead, or removing the lead's own worker row,
+      // still needs them assigned first.
+      effectivePrimary = undefined
     } else {
       const nm = existingRows.find((r) => r.contractor_id === requested)?.contractors?.full_name
       return {
@@ -643,7 +650,7 @@ export async function duplicateJob(jobId: string) {
 
   const { data: source, error: loadErr } = await supabase
     .from('jobs')
-    .select('client_id, title, description, address, scheduled_time, duration_estimate, contractor_id, assigned_to, contractor_price')
+    .select('client_id, title, description, address, scheduled_time, duration_estimate, contractor_price')
     .eq('id', jobId)
     .single()
 
@@ -660,8 +667,8 @@ export async function duplicateJob(jobId: string) {
       address: source.address,
       scheduled_time: source.scheduled_time,
       duration_estimate: source.duration_estimate,
-      contractor_id: source.contractor_id,
-      assigned_to: source.assigned_to,
+      // The cleaner is NOT copied: a lead without a worker row can't be paid
+      // and blocks the edit. Pick who does it on the edit form that opens next.
       contractor_price: source.contractor_price,
       status: 'draft',
     })

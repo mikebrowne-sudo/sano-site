@@ -199,6 +199,25 @@ describe('updateJob — primary-pointer invariant (jobs.contractor_id ↔ job_wo
     expect(spies.jwInsert).not.toHaveBeenCalled()
   })
 
+  it('6. older job whose lead was never a worker: saving with the lead unchanged goes through, lead untouched', async () => {
+    const { client, spies } = makeClient({ existing: [] }) // CURRENT.contractor_id = A, no worker rows
+    mockedCreate.mockReturnValue(client)
+    const res = await updateJob({ ...baseInput, worker_ids: [], contractor_id: 'A' })
+    expect(res).toBeUndefined() // redirect, no error
+    expect(spies.jwInsert).not.toHaveBeenCalled()
+    expect(spies.jwDelete).not.toHaveBeenCalled()
+    const written = spies.jobsUpdate.mock.calls[0]?.[0] as Record<string, unknown> | undefined
+    expect(written?.contractor_id ?? 'A').toBe('A')
+  })
+
+  it('7. removing the lead’s own worker row while keeping them as lead is still refused', async () => {
+    const { client, spies } = makeClient({ existing: [{ contractor_id: 'A' }, { contractor_id: 'B' }] })
+    mockedCreate.mockReturnValue(client)
+    const res = await updateJob({ ...baseInput, worker_ids: ['B'], contractor_id: 'A' })
+    expect(res).toMatchObject({ error: expect.stringContaining("isn’t assigned to this job") })
+    expect(spies.jobsUpdate).not.toHaveBeenCalled()
+  })
+
   it('5. changing allocated hours leaves the kept worker (and its rate) untouched', async () => {
     const { client, spies } = makeClient({ existing: [{ contractor_id: 'A', pay_status: 'pending' }] })
     mockedCreate.mockReturnValue(client)

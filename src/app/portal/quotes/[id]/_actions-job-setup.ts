@@ -24,6 +24,8 @@ import { assertQuoteConvertible } from '@/lib/quote-conversion-guard'
 import { computeQuoteTotal } from '@/lib/quote-total'
 import type { JobSetupInput, ReadyContractor, ConvertActionError } from './_lib-job-setup'
 import { copyQuoteItemsToJob } from '@/lib/job-items-from-quote'
+import { resolveWorkerRate } from '@/lib/contractor-client-rate'
+import { loadRateCandidates, todayIso } from '@/lib/contractor-client-rate-data'
 
 type ResidentialItemRow = {
   label: string | null
@@ -266,6 +268,28 @@ export async function createJobFromQuoteWithSetup(
 
   if (jErr || !job) {
     return { error: `Failed to create job: ${jErr?.message ?? 'insert returned no row'}` }
+  }
+
+  // The lead cleaner must also be a worker on the job — job_workers is what
+  // pay, hours confirmation and labour cost read. Same row as creating a job by
+  // hand: the job's hours, the agreed per-client rate (else their profile
+  // rate), hourly. If it can't be added, remove the job rather than leave one
+  // that can never be paid or edited.
+  if (setup.contractor_id) {
+    const serviceDate = setup.scheduled_date ?? quote.scheduled_clean_date ?? todayIso()
+    const candidates = await loadRateCandidates(supabase as never, [setup.contractor_id], quote.client_id, serviceDate)
+    const c = candidates[setup.contractor_id]
+    const { error: wErr } = await supabase.from('job_workers').insert({
+      job_id: job.id,
+      contractor_id: setup.contractor_id,
+      hours_allocated: allowedHours ?? null,
+      pay_rate: c ? resolveWorkerRate(null, c.clientRate, c.contractorRate).rate : null,
+      pay_type: 'hourly',
+    })
+    if (wErr) {
+      await supabase.from('jobs').delete().eq('id', job.id as string)
+      return { error: `Couldn’t add the cleaner to the job (${wErr.message}), so no job was created. Please try again.` }
+    }
   }
 
   // Carry the quote's add-ons onto the job as job_items (source = 'quote').
