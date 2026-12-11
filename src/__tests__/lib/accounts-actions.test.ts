@@ -10,7 +10,7 @@ jest.mock('@/lib/card-payments', () => ({ applyQuoteCardPayment: jest.fn().mockR
 import { bankWindow, rankBankCandidates, rankCoverCandidates, streetKey, type BankLineInput, type CoverInvoiceInput } from '@/lib/accounts-tasks/candidates'
 import { ARCHIVE_REASONS, NO_CHARGE_REASONS, reasonText } from '@/lib/accounts-tasks/reasons'
 import { recentChaseNote } from '@/lib/recent-chase'
-import { activityLabel, dropStatementEchoes } from '@/lib/accounts-tasks/activity'
+import { activityLabel, activityText, collapseRepeats, dropStatementEchoes } from '@/lib/accounts-tasks/activity'
 import { staffNameFromEmail } from '@/lib/staff-names'
 import { taskPath } from '@/lib/accounts-tasks/links'
 import { createInvoiceFromJobCore } from '@/lib/invoice-from-job'
@@ -115,6 +115,14 @@ describe('activity + names', () => {
     const old = { ...echo, at: '2026-12-01T00:00:00Z' }
     expect(dropStatementEchoes([st, echo, echo, own, old])).toEqual([st, own, old])
     expect(dropStatementEchoes([echo, own])).toEqual([echo, own])
+  })
+  it('shows a combined reminder once, with the invoice count', () => {
+    const a = { action: 'invoice.reminder_sent', at: '2026-12-11T04:54:02Z', by: 'u', reason: null }
+    const b = { ...a, at: '2026-12-11T04:54:01Z' }
+    const later = { ...a, at: '2026-12-11T05:30:00Z' }
+    const st = { action: 'client.statement_sent', at: '2026-12-11T04:19:30Z', by: 'u', reason: null }
+    const rows = collapseRepeats([later, a, b, st, st])
+    expect(rows.map(activityText)).toEqual(['Reminder sent', 'Reminder sent (2 invoices)', 'Statement sent', 'Statement sent'])
   })
   it('turns staff emails into first names', () => {
     expect(staffNameFromEmail('michael@sano.nz')).toBe('Mike')

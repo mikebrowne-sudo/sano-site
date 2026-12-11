@@ -22,7 +22,7 @@ import { describeTask, CHASE_NEXT_STEP, type TaskDescription } from '@/lib/accou
 import { ACCOUNTS_LIST_PATH, findTaskForRecord, nextTask, taskPath, type RecordType } from '@/lib/accounts-tasks/links'
 import type { AccountsTask, TaskSection } from '@/lib/accounts-tasks/types'
 import { bankWindow, loadBankCandidates, loadCoverCandidates, shiftDays, type BankCandidate, type CoverCandidate } from '@/lib/accounts-tasks/candidates'
-import { activityLabel, loadActivity } from '@/lib/accounts-tasks/activity'
+import { activityText, loadActivity } from '@/lib/accounts-tasks/activity'
 import { loadStaffNames } from '@/lib/staff-names'
 import { REMINDER_LABEL, type ReminderStage } from '@/lib/invoice-reminders'
 import { PaidNoMoneyPanel } from '@/app/portal/invoices/[id]/_components/PaidNoMoneyPanel'
@@ -332,7 +332,7 @@ async function loadActivityWithNames(supabase: Supabase, ids: string[], myId: st
   const rows = await loadActivity(supabase as never, ids)
   const names = await loadStaffNames(rows.map((r) => r.by))
   return rows.map((r) => ({
-    label: activityLabel(r.action, r.reason, r.source),
+    label: activityText(r),
     at: r.at,
     who: r.by && r.by === myId ? 'you' : r.by ? names.get(r.by) ?? null : null,
   }))

@@ -26,7 +26,7 @@ const LABELS: Record<string, string> = {
   'accounts.follow_up_cleared': 'Brought back to the list',
 }
 
-export interface ActivityRow { action: string; at: string; by: string | null; reason: string | null; source?: string | null }
+export interface ActivityRow { action: string; at: string; by: string | null; reason: string | null; source?: string | null; count?: number }
 
 /** "Marked No charge — Family or friends"; unknown actions get a tidy fallback. */
 export function activityLabel(action: string, reason: string | null, source?: string | null): string {
@@ -34,6 +34,32 @@ export function activityLabel(action: string, reason: string | null, source?: st
     : action === 'invoice.sent' && source === 'recurring_auto' ? 'Invoice auto-sent (recurring)'
     : LABELS[action] ?? action.split('.').pop()!.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
   return reason ? `${base} — ${reason}` : base
+}
+
+/**
+ * One email about several invoices (a combined reminder) logs a row per
+ * invoice. Show it once: "Reminder sent (2 invoices)". Rows are newest first;
+ * repeats = same invoice action, person and reason within 2 minutes.
+ */
+export function collapseRepeats(rows: ActivityRow[]): ActivityRow[] {
+  const out: ActivityRow[] = []
+  for (const r of rows) {
+    const prev = out[out.length - 1]
+    if (prev && r.action.startsWith('invoice.') && prev.action === r.action && prev.by === r.by
+      && prev.reason === r.reason && prev.source === r.source
+      && Math.abs(Date.parse(prev.at) - Date.parse(r.at)) <= 2 * 60_000) {
+      prev.count = (prev.count ?? 1) + 1
+      continue
+    }
+    out.push({ ...r })
+  }
+  return out
+}
+
+/** "Reminder sent" → "Reminder sent (2 invoices)" when collapsed. */
+export function activityText(r: ActivityRow): string {
+  const base = activityLabel(r.action, r.reason, r.source)
+  return r.count && r.count > 1 ? `${base} (${r.count} invoices)` : base
 }
 
 /**
@@ -65,5 +91,5 @@ export async function loadActivity(supabase: SupabaseClient, entityIds: string[]
       reason: typeof r.after?.reason === 'string' ? (r.after.reason as string) : null,
       source: typeof r.after?.source === 'string' ? (r.after.source as string) : null,
     }))
-  return dropStatementEchoes(rows).slice(0, limit)
+  return collapseRepeats(dropStatementEchoes(rows)).slice(0, limit)
 }
