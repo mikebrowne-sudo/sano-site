@@ -563,6 +563,7 @@ export function CommercialDetailsSection({
                       rows={4}
                       placeholder={'Degrease kitchen extraction filters\nSteam clean upholstered seating\nWash internal glass, both sides'}
                       disabled={disabled}
+                      ai="customer_list"
                     />
                   </div>
                   <button
@@ -767,7 +768,7 @@ export function CommercialDetailsSection({
           label="Assumptions"
           value={value.assumptions}
           onChange={(v) => set('assumptions', v)}
-          ai="general"
+          ai="customer_list"
           rows={3}
           placeholder="e.g. Bin liners supplied by client. No window cleaning above 2 m."
           disabled={disabled}
@@ -777,7 +778,7 @@ export function CommercialDetailsSection({
             label="Exclusions"
             value={value.exclusions}
             onChange={(v) => set('exclusions', v)}
-            ai="general"
+            ai="customer_list"
             rows={3}
             placeholder="e.g. Exterior glass, carpet deep clean, specialist surfaces."
             disabled={disabled}
@@ -788,7 +789,7 @@ export function CommercialDetailsSection({
             label="Compliance notes"
             value={value.compliance_notes}
             onChange={(v) => set('compliance_notes', v)}
-            ai="internal_notes"
+            ai="customer_paragraph"
             rows={2}
             placeholder="e.g. Site induction required. HACCP protocol applies in kitchen."
             disabled={disabled}
