@@ -1,6 +1,6 @@
 'use server'
 
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
 import { getServiceSupabase } from '@/lib/supabase-service'
 import { getCustomerReplyToEmail } from '@/lib/email-reply-to'

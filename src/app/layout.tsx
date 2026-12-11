@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { TestEnvBanner } from '@/components/TestEnvBanner'
 import { Suspense } from 'react'
 import { poppins, notoSerif } from '@/lib/fonts'
 import { Analytics } from '@/components/Analytics'
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${poppins.variable} ${notoSerif.variable}`}>
       <body>
+        <TestEnvBanner />
         {children}
         <Suspense fallback={null}>
           <Analytics />

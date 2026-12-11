@@ -33,7 +33,9 @@ export function Analytics() {
     setAutomated(isAutomatedBrowser(typeof navigator === 'undefined' ? undefined : navigator))
   }, [])
   const excluded = isInternalPath(pathname)
-  const enabled = !!GA_ID && !excluded && automated === false
+  // Never count a test environment in the real analytics property.
+  const testEnv = process.env.NEXT_PUBLIC_SANO_ENV === 'test'
+  const enabled = !!GA_ID && !excluded && automated === false && !testEnv
 
   // Page views on navigation.
   useEffect(() => {

@@ -6,7 +6,7 @@
 // to-do). Only ever called when the contract has invoice_auto_send on.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { renderPdfFromUrl } from '@/lib/pdf/render-pdf'
 import { sanitizePdfFilename } from '@/lib/pdf/sanitize-filename'
 import { computeInvoiceDueDate, resolveServiceDate } from '@/lib/invoice-dates'

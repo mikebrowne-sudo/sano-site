@@ -1,4 +1,4 @@
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { getCustomerReplyToEmail } from '@/lib/email-reply-to'
 import { reviewEmailHtml, reviewEmailSubject, type ReviewVariant } from '@/lib/review-request'
 
