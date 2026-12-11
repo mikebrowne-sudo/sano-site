@@ -4,9 +4,9 @@
 // This does NOT validate that an account exists, and never invents or alters
 // digits — an unparseable value is flagged for review, not corrected.
 //
-// The problem this solves: VMK LTD's account was stored two ways —
-//   Kritika  06-0878-0765722-00
-//   Anishal  06-0878-0765-722-00
+// The problem this solves: A contractor company's account was stored two ways —
+//   Contractor A  01-0123-0456789-00
+//   Contractor B  01-0123-0456-789-00
 // Identical account, different punctuation. Comparing the raw strings makes a
 // shared payee look like it has two accounts.
 //

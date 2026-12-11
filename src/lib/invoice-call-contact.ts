@@ -76,7 +76,7 @@ export function telHref(phone: string | null | undefined): string | null {
   return /\d/.test(digits) ? `tel:${digits}` : null
 }
 
-/** "Monique Baker · 027 889 3560" — for one-line list cells. */
+/** "Monique Baker · 027 555 0303" — for one-line list cells. */
 export function callContactLabel(c: CallContact | null | undefined): string | null {
   if (!c) return null
   const parts = [c.name, c.phone].filter(Boolean)

@@ -2,7 +2,7 @@ import { buildPayslipSnapshot, maskBankAccount, payslipReference } from '@/lib/p
 
 describe('maskBankAccount', () => {
   it('shows only the last 4 digits', () => {
-    expect(maskBankAccount('12-3051-0345555-50')).toBe('•••• 5550')
+    expect(maskBankAccount('12-3000-0123456-50')).toBe('•••• 5650')
     expect(maskBankAccount(null)).toBeNull()
   })
 })
@@ -17,7 +17,7 @@ describe('payslipReference — deterministic', () => {
 
 const carol = {
   reference: 'SANO-PS-2026-07-27-ABC123', version: 1, generatedAt: '2026-07-28T00:00:00Z',
-  employeeDisplayName: 'Carol Browne', employeeId: 'c-1', bankAccount: '12-3051-0345555-50',
+  employeeDisplayName: 'Carol Browne', employeeId: 'c-1', bankAccount: '12-3000-0123456-50',
   payRunId: 'run-1', periodStart: '2026-07-27', periodEnd: '2026-08-02', payDate: '2026-07-27',
   paid: true, paymentDate: '2026-07-27', paymentMethod: 'bank transfer', paymentReference: 'SANO PAYROLL 270726',
   hours: 20, rate: 30, gross: 600, paye: 94.5, employeeKsRate: 3.5, employeeKsAmount: 21, net: 484.5,
@@ -44,7 +44,7 @@ describe('buildPayslipSnapshot — Carol official', () => {
   })
 
   it('masks the bank account and captures payment metadata', () => {
-    expect(s.employee.maskedBankAccount).toBe('•••• 5550')
+    expect(s.employee.maskedBankAccount).toBe('•••• 5650')
     expect(s.payment).toEqual({ paid: true, paymentDate: '2026-07-27', paymentMethod: 'bank transfer', paymentReference: 'SANO PAYROLL 270726' })
   })
 

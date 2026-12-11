@@ -177,7 +177,7 @@ describe('confirming by SMS reply — the inbound webhook', () => {
  * Phone normalisation — the reason no SMS has ever sent.
  *
  * Twilio requires E.164 and rejects a local number with error 21211. Every
- * phone in this DB is stored as a person types it ("0220337295"), and both the
+ * phone in this DB is stored as a person types it ("0225550000"), and both the
  * outbound sender and the inbound matcher used the raw string.
  */
 describe('phone normalisation', () => {

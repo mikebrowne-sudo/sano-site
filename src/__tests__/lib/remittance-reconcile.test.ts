@@ -25,7 +25,7 @@ function remit(p: Partial<ReconRemittance> & { id: string }): ReconRemittance {
 function debit(p: Partial<OutgoingDebit> & { id: string }): OutgoingDebit {
   return {
     date: '2026-07-22',
-    payee: 'PMT TO FC38-9015-0118352-03',
+    payee: 'PMT TO FC38-9000-0123456-03',
     memo: 'BILL PAYMENT TO PAYROLL MARINA 220726',
     amount: -630,
     cleared: false,

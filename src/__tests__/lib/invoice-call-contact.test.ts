@@ -12,24 +12,24 @@ describe('pickCallContact', () => {
   it('falls back to the job contact when the invoice has none (the B&T case)', () => {
     expect(pickCallContact([
       { name: null, phone: null, email: null, source: 'invoice' },
-      { name: 'Monique Baker', phone: '027 889 3560', email: 'm.baker@barfoot.co.nz', source: 'job' },
-      { name: 'Monique Baker', phone: '027 889 3560', email: null, source: 'quote' },
-    ])).toEqual({ name: 'Monique Baker', phone: '027 889 3560', email: 'm.baker@barfoot.co.nz', source: 'job' })
+      { name: 'Monique Baker', phone: '027 555 0303', email: 'pm.one@barfoot.co.nz', source: 'job' },
+      { name: 'Monique Baker', phone: '027 555 0303', email: null, source: 'quote' },
+    ])).toEqual({ name: 'Monique Baker', phone: '027 555 0303', email: 'pm.one@barfoot.co.nz', source: 'job' })
   })
 
   it('falls back to the quote when there is no job contact', () => {
     expect(pickCallContact([
       { name: '  ', phone: '', source: 'invoice' },
       null,
-      { name: 'Huw Evans', phone: '0274319671', email: null, source: 'quote' },
+      { name: 'Huw Evans', phone: '0275550505', email: null, source: 'quote' },
     ])?.source).toBe('quote')
   })
 
   it('fills a missing phone from a later record for the SAME person', () => {
     expect(pickCallContact([
       { name: 'Monique Baker', phone: null, email: null, source: 'invoice' },
-      { name: 'monique baker', phone: '027 889 3560', email: 'm.baker@barfoot.co.nz', source: 'job' },
-    ])).toEqual({ name: 'Monique Baker', phone: '027 889 3560', email: 'm.baker@barfoot.co.nz', source: 'invoice' })
+      { name: 'monique baker', phone: '027 555 0303', email: 'pm.one@barfoot.co.nz', source: 'job' },
+    ])).toEqual({ name: 'Monique Baker', phone: '027 555 0303', email: 'pm.one@barfoot.co.nz', source: 'invoice' })
   })
 
   it("never mixes in a different person's number", () => {
@@ -46,14 +46,14 @@ describe('pickCallContact', () => {
 
 describe('telHref / callContactLabel', () => {
   it('strips spaces and punctuation, keeps a leading +', () => {
-    expect(telHref('027 889 3560')).toBe('tel:0278893560')
+    expect(telHref('027 555 0303')).toBe('tel:0275550303')
     expect(telHref('+64 (9) 376-3039')).toBe('tel:+6493763039')
     expect(telHref('n/a')).toBeNull()
     expect(telHref(null)).toBeNull()
   })
 
   it('joins name and phone for list cells', () => {
-    expect(callContactLabel({ name: 'Leigh Berwick', phone: '0274319689', email: null, source: 'job' })).toBe('Leigh Berwick · 0274319689')
+    expect(callContactLabel({ name: 'Leigh Berwick', phone: '0275550606', email: null, source: 'job' })).toBe('Leigh Berwick · 0275550606')
     expect(callContactLabel({ name: 'Hasandi', phone: null, email: 'h@x.nz', source: 'job' })).toBe('Hasandi')
     expect(callContactLabel(null)).toBeNull()
   })
@@ -85,8 +85,8 @@ describe('loadCallContacts', () => {
       jobs: [{ id: 'j1', contact_id: 'c1' }, { id: 'j2', contact_id: null }],
       quotes: [{ id: 'q2', contact_id: 'c2', contact_name: null, contact_phone: null, contact_email: null }],
       contacts: [
-        { id: 'c1', full_name: 'Monique Baker', phone: '027 889 3560', email: 'm.baker@barfoot.co.nz' },
-        { id: 'c2', full_name: 'Deepika Gautam', phone: '09 276 4044', email: 'd.gautam@barfoot.co.nz' },
+        { id: 'c1', full_name: 'Monique Baker', phone: '027 555 0303', email: 'pm.one@barfoot.co.nz' },
+        { id: 'c2', full_name: 'Deepika Gautam', phone: '09 276 4044', email: 'pm.two@barfoot.co.nz' },
       ],
     })
     const map = await loadCallContacts(client, [

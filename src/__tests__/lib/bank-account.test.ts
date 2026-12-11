@@ -1,8 +1,8 @@
 // NZ bank account normalisation + shared-payee resolution.
 //
-// The real case: VMK LTD's account was stored two ways —
-//   Kritika  06-0878-0765722-00
-//   Anishal  06-0878-0765-722-00
+// The real case: A contractor company's account was stored two ways —
+//   Contractor A  01-0123-0456789-00
+//   Contractor B  01-0123-0456-789-00
 // Identical account, different punctuation. Raw string comparison makes one
 // payee look like it has two accounts.
 //
@@ -14,17 +14,17 @@ import {
   formatBankAccount, resolvePayeeBankAccount,
 } from '@/lib/bank-account'
 
-const KRITIKA = '06-0878-0765722-00'
-const ANISHAL = '06-0878-0765-722-00'   // same account, extra hyphen
-const UPASNI = '02-0110-0408111-000'    // 16 digits — 3-digit suffix, valid
-const MARINA = '38-9015-011835203'      // no hyphens at all
-const OTHER = '12-3074-0009511-00'
+const CONTRACTOR_A = '01-0123-0456789-00'
+const CONTRACTOR_B = '01-0123-0456-789-00'   // same account, extra hyphen
+const CONTRACTOR_C = '02-0500-0123456-000'    // 16 digits — 3-digit suffix, valid
+const CONTRACTOR_D = '38-9000-012345603'      // no hyphens at all
+const OTHER = '12-3000-0098765-00'
 
 describe('normalisation', () => {
   it('strips all formatting to comparable digits', () => {
-    expect(normalizeBankAccount(KRITIKA)).toBe('060878076572200')
-    expect(normalizeBankAccount(ANISHAL)).toBe('060878076572200')
-    expect(normalizeBankAccount('12 3274 0579551 00')).toBe('123274057955100')
+    expect(normalizeBankAccount(CONTRACTOR_A)).toBe('010123045678900')
+    expect(normalizeBankAccount(CONTRACTOR_B)).toBe('010123045678900')
+    expect(normalizeBankAccount('12 3000 0555111 00')).toBe('123000055511100')
   })
 
   it('handles null/empty without throwing', () => {
@@ -36,35 +36,35 @@ describe('normalisation', () => {
 
 describe('comparison', () => {
   it('formatting variants of the SAME account compare equal', () => {
-    expect(sameBankAccount(KRITIKA, ANISHAL)).toBe(true)
-    expect(sameBankAccount('12 3274 0579551 00', '12-3274-0579551-00')).toBe(true)
+    expect(sameBankAccount(CONTRACTOR_A, CONTRACTOR_B)).toBe(true)
+    expect(sameBankAccount('12 3000 0555111 00', '12-3000-0555111-00')).toBe(true)
   })
 
   it('genuinely different accounts compare different', () => {
-    expect(sameBankAccount(KRITIKA, OTHER)).toBe(false)
-    expect(sameBankAccount(UPASNI, MARINA)).toBe(false)
+    expect(sameBankAccount(CONTRACTOR_A, OTHER)).toBe(false)
+    expect(sameBankAccount(CONTRACTOR_C, CONTRACTOR_D)).toBe(false)
   })
 
   it('a blank account is never equal to anything — unknown must not pass', () => {
-    expect(sameBankAccount(null, KRITIKA)).toBe(false)
+    expect(sameBankAccount(null, CONTRACTOR_A)).toBe(false)
     expect(sameBankAccount('', '')).toBe(false)
   })
 })
 
 describe('plausibility + display', () => {
   it('accepts both 15-digit and 16-digit NZ forms', () => {
-    expect(isPlausibleBankAccount(KRITIKA)).toBe(true)   // 15
-    expect(isPlausibleBankAccount(UPASNI)).toBe(true)    // 16
+    expect(isPlausibleBankAccount(CONTRACTOR_A)).toBe(true)   // 15
+    expect(isPlausibleBankAccount(CONTRACTOR_C)).toBe(true)    // 16
   })
 
   it('rejects lengths it cannot safely interpret', () => {
     expect(isPlausibleBankAccount('123')).toBe(false)
-    expect(isPlausibleBankAccount('0608780765722001234')).toBe(false)
+    expect(isPlausibleBankAccount('0101230456789001234')).toBe(false)
   })
 
   it('formats consistently regardless of stored punctuation', () => {
-    expect(formatBankAccount(KRITIKA)).toBe(formatBankAccount(ANISHAL))
-    expect(formatBankAccount(MARINA)).toBe('38-9015-0118352-03')
+    expect(formatBankAccount(CONTRACTOR_A)).toBe(formatBankAccount(CONTRACTOR_B))
+    expect(formatBankAccount(CONTRACTOR_D)).toBe('38-9000-0123456-03')
   })
 
   it('returns the original untouched when it cannot be parsed — never invents digits', () => {
@@ -74,20 +74,20 @@ describe('plausibility + display', () => {
 })
 
 describe('shared payee resolution', () => {
-  const src = (name: string, acct: string | null, accountName = 'VMK LTD') => ({
+  const src = (name: string, acct: string | null, accountName = 'A contractor company') => ({
     contractorId: name, contractorName: name, accountName, accountNumber: acct,
   })
 
   it('matching normalised accounts proceed — the real VMK case', () => {
-    const r = resolvePayeeBankAccount([src('Kritika Kumar', KRITIKA), src('Anishal Kumar', ANISHAL)])
+    const r = resolvePayeeBankAccount([src('Contractor A Kumar', CONTRACTOR_A), src('Contractor B Kumar', CONTRACTOR_B)])
     expect(r.status).toBe('ok')
-    expect(r.normalized).toBe('060878076572200')
-    expect(r.formatted).toBe('06-0878-0765722-00')
-    expect(r.accountName).toBe('VMK LTD')
+    expect(r.normalized).toBe('010123045678900')
+    expect(r.formatted).toBe('01-0123-0456789-00')
+    expect(r.accountName).toBe('A contractor company')
   })
 
   it('CONFLICTING accounts are blocked and never silently resolved', () => {
-    const r = resolvePayeeBankAccount([src('Kritika Kumar', KRITIKA), src('Anishal Kumar', OTHER)])
+    const r = resolvePayeeBankAccount([src('Contractor A Kumar', CONTRACTOR_A), src('Contractor B Kumar', OTHER)])
     expect(r.status).toBe('conflict')
     // The critical assertion: no account is chosen.
     expect(r.normalized).toBeNull()
@@ -97,19 +97,19 @@ describe('shared payee resolution', () => {
   })
 
   it('a single contractor is unaffected', () => {
-    const r = resolvePayeeBankAccount([src('Marina Rabangaki', MARINA, 'Marina Rabangaki')])
+    const r = resolvePayeeBankAccount([src('Contractor D', CONTRACTOR_D, 'Contractor D')])
     expect(r.status).toBe('ok')
     expect(r.accountNameDiffersFromWorker).toBe(false)
   })
 
   it('a company account name does NOT block payment — only flags for display', () => {
-    // Upasni Devi pays to "Export and Import Trades Ltd" — legitimate.
+    // Contractor C pays to "A Trading Company Ltd" — legitimate.
     const r = resolvePayeeBankAccount([
-      { contractorId: '1', contractorName: 'Upasni Devi', accountName: 'Export and Import Trades Ltd', accountNumber: UPASNI },
+      { contractorId: '1', contractorName: 'Contractor C', accountName: 'A Trading Company Ltd', accountNumber: CONTRACTOR_C },
     ])
     expect(r.status).toBe('ok')
     expect(r.accountNameDiffersFromWorker).toBe(true)
-    expect(r.accountName).toBe('Export and Import Trades Ltd')
+    expect(r.accountName).toBe('A Trading Company Ltd')
   })
 
   it('reports missing rather than guessing', () => {
@@ -126,9 +126,9 @@ describe('shared payee resolution', () => {
   })
 
   it('ignores members with no account when others agree', () => {
-    const r = resolvePayeeBankAccount([src('Kritika Kumar', KRITIKA), src('Anishal Kumar', null)])
+    const r = resolvePayeeBankAccount([src('Contractor A Kumar', CONTRACTOR_A), src('Contractor B Kumar', null)])
     expect(r.status).toBe('ok')
-    expect(r.normalized).toBe('060878076572200')
+    expect(r.normalized).toBe('010123045678900')
   })
 })
 

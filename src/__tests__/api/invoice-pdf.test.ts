@@ -55,7 +55,7 @@ describe('GET /api/invoices/[id]/pdf', () => {
   })
 
   it('returns 403 for a signed-in non-staff account (e.g. a contractor)', async () => {
-    mockedCreate.mockReturnValue(makeStub({ user: { id: 'u', email: 'kritika55@hotmail.com' }, invoice: null }))
+    mockedCreate.mockReturnValue(makeStub({ user: { id: 'u', email: 'contractor.a@example.com' }, invoice: null }))
     expect((await getStaffInvoicePdf(fakeRequest(), { params: { id: 'abc' } })).status).toBe(403)
   })
 
