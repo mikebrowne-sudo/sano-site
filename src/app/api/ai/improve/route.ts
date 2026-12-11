@@ -36,6 +36,10 @@ export async function POST(request: NextRequest) {
   const text = typeof p.text === 'string' ? p.text : ''
   const action = isImproveAction(p.action) ? p.action : null
   const purpose = isAiPurpose(p.purpose) ? p.purpose : 'general'
+  // Test environment only: try another model without a redeploy. Ignored in production.
+  const trial = isTestEnv() && typeof p.model === 'string' && /^[a-z0-9.-]{3,40}$/.test(p.model)
+    ? { model: p.model, effort: typeof p.effort === 'string' ? p.effort : null }
+    : undefined
 
   if (!action) return fail(400, 'bad_request', 'Unknown action.')
   if (!text.trim()) return fail(400, 'empty', 'There is no text to improve yet.')
@@ -52,7 +56,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await completeText(buildImproveMessages(text, action, purpose), maxOutputTokensFor(text))
+    const result = await completeText(buildImproveMessages(text, action, purpose), maxOutputTokensFor(text), trial)
     const costUsd = estimateTextCostUsd(result.inputTokens, result.outputTokens, result.model)
     const improved = cleanModelOutput(result.text)
 

@@ -81,8 +81,10 @@ export async function transcribeAudio(input: {
   filename: string
   /** Vocabulary hint: place names, trade terms. Not an instruction. */
   hint?: string
+  /** Try a different model. Callers only pass this in a test environment. */
+  model?: string
 }): Promise<TranscribeResult> {
-  const model = transcribeModel()
+  const model = input.model || transcribeModel()
   const form = new FormData()
   form.append('file', input.audio, input.filename)
   form.append('model', model)
@@ -120,14 +122,19 @@ export interface ChatResult {
   truncated: boolean
 }
 
-export async function completeText(messages: ChatMessage[], maxOutputTokens: number): Promise<ChatResult> {
-  const model = textModel()
+export async function completeText(
+  messages: ChatMessage[],
+  maxOutputTokens: number,
+  /** Try a different model or effort. Callers only pass this in a test environment. */
+  override?: { model?: string; effort?: string | null },
+): Promise<ChatResult> {
+  const model = override?.model || textModel()
   const body: Record<string, unknown> = {
     model,
     messages,
     max_completion_tokens: maxOutputTokens,
   }
-  const effort = textReasoningEffort()
+  const effort = override && 'effort' in override ? override.effort : textReasoningEffort()
   if (effort) body.reasoning_effort = effort
 
   const json = (await call('/chat/completions', {

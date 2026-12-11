@@ -50,6 +50,9 @@ export async function POST(request: NextRequest) {
 
   const purposeRaw = form.get('purpose')
   const purpose = isAiPurpose(purposeRaw) ? purposeRaw : 'general'
+  // Test environment only: try another model without a redeploy. Ignored in production.
+  const trialRaw = form.get('model')
+  const trialModel = isTestEnv() && typeof trialRaw === 'string' && /^[a-z0-9.-]{3,40}$/.test(trialRaw) ? trialRaw : undefined
   // The browser's own timing. Only used for the cost estimate when the
   // provider does not report a duration, so it is clamped, not trusted.
   const claimed = Number(form.get('seconds'))
@@ -66,7 +69,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await transcribeAudio({ audio, filename: `dictation.${ext}`, hint: TRANSCRIBE_HINT })
+    const result = await transcribeAudio({ audio, filename: `dictation.${ext}`, hint: TRANSCRIBE_HINT, model: trialModel })
     const seconds = result.seconds ?? clientSeconds
     await recordUsage(svc, {
       ...base, model: result.model, audioSeconds: seconds,
