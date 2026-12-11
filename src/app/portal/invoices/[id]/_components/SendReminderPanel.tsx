@@ -6,6 +6,7 @@
 // schedule. Manual only — nothing is sent without a click here.
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { BellRing, CheckCircle, Eye, Phone, X } from 'lucide-react'
 import { sendInvoiceReminder } from '../_actions-reminder'
 import { buildReminderEmail, nextReminderStage, reminderStatus, REMINDER_LABEL, renderReminderEmailHtml } from '@/lib/invoice-reminders'
@@ -70,6 +71,7 @@ export function SendReminderPanel({
   /** A reminder/statement went out in the last 15 min — the next Send goes through anyway. */
   const [needsConfirm, setNeedsConfirm] = useState(false)
   const [sentStage, setSentStage] = useState<number | null>(null)
+  const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [preview, setPreview] = useState(false)
 
@@ -106,6 +108,7 @@ export function SendReminderPanel({
         setNeedsConfirm(false)
         setSentStage(res.stage)
         setOpen(false)
+        router.refresh() // so the rest of the page shows it as sent
       }
     })
   }

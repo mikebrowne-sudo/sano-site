@@ -6,6 +6,7 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { CheckCircle, FileText, Send } from 'lucide-react'
 import clsx from 'clsx'
 import { sendStatement } from '../_actions'
@@ -40,6 +41,7 @@ export function SendStatementForm({
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<{ statementNumber: string; to: string; cc: string[]; warning?: string } | null>(null)
   const [pending, start] = useTransition()
+  const router = useRouter()
 
   const chosen = useMemo(() => lines.filter((l) => picked.has(l.invoiceId)), [lines, picked])
   const total = statementTotal(chosen)
@@ -78,7 +80,7 @@ export function SendStatementForm({
         }
         if (!res) setError(noAnswer)
         else if ('error' in res) setError(res.error)
-        else setDone(res)
+        else { setDone(res); router.refresh() } // so the rest of the page shows it as sent
       } catch {
         setError(noAnswer)
       }
