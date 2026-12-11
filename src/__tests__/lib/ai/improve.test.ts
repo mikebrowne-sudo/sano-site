@@ -56,6 +56,14 @@ describe('prompt', () => {
     const staff = buildImproveMessages('x', 'improve', 'staff_instructions')[0].content
     expect(quote).toMatch(/customer will read/)
     expect(staff).toMatch(/instructions for the cleaner/)
+    // one tap is shaped by the field
+    expect(quote).toMatch(/customer-ready scope of work/)
+    expect(quote).toMatch(/"Not included:"/)
+    expect(staff).toMatch(/Do not/)
+    expect(buildImproveMessages('x', 'improve', 'customer_email')[0].content).toMatch(/friendly, professional email/)
+    expect(buildImproveMessages('x', 'improve', 'internal_notes')[0].content).toMatch(/concise, factual/)
+    // the other actions are unchanged by the field style
+    expect(buildImproveMessages('x', 'grammar', 'quote_description')[0].content).not.toMatch(/scope of work, laid out/)
   })
 })
 

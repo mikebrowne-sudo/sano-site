@@ -19,9 +19,34 @@ function countMatches(text: string, re: RegExp): number {
 // rewrite uses instead ("could not access" -> "inaccessible").
 const NEGATION = /\b(?:not|no|never|none|nothing|nobody|nor|neither|without|except|excluding|excludes?|excluded|exclusions?|unable|cannot|inaccessible|unavailable|incomplete|unfinished|undone|missed|skipped|declined|refused|[a-z]+n['’]t|cant|dont|didnt|wont|couldnt|wasnt|isnt)\b/gi
 
+// A heading that makes every line under it an exclusion or a prohibition.
+const NEGATIVE_HEADING = /^(?:not included|not done|exclusions?|excluded|excludes|do not|don['’]t|does not include)\s*:?\s*$/i
+
+/**
+ * Negations in a text, counting each line listed under a heading such as
+ * "Not included:" or "Do not:" as one, since the heading negates them all.
+ */
+export function countNegations(text: string): number {
+  let count = countMatches(text, NEGATION)
+  let under = false
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    if (NEGATIVE_HEADING.test(line)) { under = true; continue }
+    if (!line) { under = false; continue }
+    if (under && /^[•\-*]\s+/.test(line)) {
+      // The heading itself was counted once above; each item is one more,
+      // unless the item carries its own negation (already counted).
+      if (countMatches(line, NEGATION) === 0) count += 1
+    } else {
+      under = false
+    }
+  }
+  return count
+}
+
 /** True when the rewrite has fewer negations/exclusions than the original. */
 export function negationLost(original: string, result: string): boolean {
-  return countMatches(result, NEGATION) < countMatches(original, NEGATION)
+  return countNegations(result) < countNegations(original)
 }
 
 /**

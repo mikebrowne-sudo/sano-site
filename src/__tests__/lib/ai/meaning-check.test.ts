@@ -1,4 +1,4 @@
-import { checkMeaning, gstStance, meaningWarning, namesDropped, negationLost, properNouns } from '@/lib/ai/meaning-check'
+import { checkMeaning, countNegations, gstStance, meaningWarning, namesDropped, negationLost, properNouns } from '@/lib/ai/meaning-check'
 
 const issues = (a: string, b: string) => checkMeaning(a, b, 'improve').join(' | ')
 
@@ -68,5 +68,22 @@ describe('parts', () => {
   it('gives one line for the user', () => {
     expect(meaningWarning('Total $550', 'Total $500', 'improve')).toMatch(/^Check this before using it: /)
     expect(meaningWarning('Hello there', 'Hello there', 'improve')).toBeNull()
+  })
+})
+
+describe('structured rewrites', () => {
+  const original = '3 bed 2 bath end of tenancy clean at 24 Kowhai Street Papatoetoe for Sarah Ngata. oven and rangehood included. windows inside only, NOT outside. carpets not included. $550 incl GST'
+  const structured = 'End of tenancy clean of the 3 bed, 2 bath home at 24 Kowhai Street, Papatoetoe, for Sarah Ngata.\n\nIncluded:\n• Oven\n• Rangehood\n• Windows, inside only\n\nNot included:\n• Outside of windows\n• Carpets\n\n$550 incl GST'
+
+  it('accepts a scope of work with a "Not included" list', () => {
+    expect(checkMeaning(original, structured, 'improve')).toEqual([])
+  })
+  it('counts each item under a negative heading', () => {
+    expect(countNegations('Not included:\n• Carpets\n• Outside windows')).toBe(3)
+    expect(countNegations('Do not:\n- Do not touch the desk\n- Use bleach')).toBe(3)
+  })
+  it('still catches an exclusion that was moved to included', () => {
+    const moved = 'End of tenancy clean at 24 Kowhai Street, Papatoetoe, for Sarah Ngata, 3 bed 2 bath.\n\nIncluded:\n• Oven\n• Rangehood\n• Windows inside\n• Carpets\n\n$550 incl GST'
+    expect(checkMeaning(original, moved, 'improve').join(' ')).toMatch(/exclusion may have been lost/)
   })
 })
