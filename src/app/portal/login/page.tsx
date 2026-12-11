@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
+import { NEXT_PARAM, safePortalNext } from '@/lib/portal-next'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -34,7 +35,8 @@ export default function PortalLoginPage() {
       return
     }
 
-    router.push('/portal')
+    // Back to the page they were sent here from (e.g. a task link in an email).
+    router.push(safePortalNext(new URLSearchParams(window.location.search).get(NEXT_PARAM)) ?? '/portal')
     router.refresh()
   }
 
