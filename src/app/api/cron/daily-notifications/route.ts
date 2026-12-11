@@ -36,6 +36,8 @@ import { ACCOUNTS_TODO_WEEKDAYS } from '@/lib/accounts-todo-email'
 import { loadAccountsTodoEmail, ACCOUNTS_TODO_SENT_ACTION } from '@/lib/accounts-todo-send'
 import { sendInternalEmail } from '@/lib/resend'
 import { nzToday } from '@/lib/nz-date'
+import { loadReminderCandidates } from '@/lib/invoice-reminder-candidates'
+import { smsAmountsOwing } from '@/lib/payment-reminder-sms'
 // Contractor statement reminder imports removed with Task D (Phase 2,
 // 2026-08-17) — see the retirement note at the Task D marker below.
 
@@ -368,8 +370,19 @@ async function runDaily(request: NextRequest) {
       summary.overdue.invoices_scanned = invoices.length
       const nowMs = Date.now()
 
+      // What each invoice still owes, worked out exactly as the email
+      // reminders do: including GST, net of part payments. An invoice that is
+      // not in this list is not chased by text (nothing left to pay, being
+      // collected by direct debit, or a test record).
+      const owing = smsAmountsOwing(await loadReminderCandidates(supabase, today))
+
       for (const inv of invoices) {
         if (!inv.client_id || !inv.clients) {
+          summary.overdue.skipped++
+          continue
+        }
+        const amountOwing = owing.get(inv.id)
+        if (!amountOwing) {
           summary.overdue.skipped++
           continue
         }
@@ -408,9 +421,6 @@ async function runDaily(request: NextRequest) {
         }
 
         const client = inv.clients as unknown as { name: string | null; phone: string | null }
-        const items  = (inv.invoice_items ?? []) as { price: number }[]
-        const addOns = items.reduce((s, i) => s + (i.price ?? 0), 0)
-        const total  = (inv.base_price ?? 0) + addOns - (inv.discount ?? 0)
 
         const invoiceLink = inv.share_token && siteUrl
           ? `${siteUrl}/share/invoice/${inv.share_token}`
@@ -426,7 +436,7 @@ async function runDaily(request: NextRequest) {
           variables: {
             client_name:    (client.name ?? '').split(/\s+/)[0],
             invoice_number: inv.invoice_number,
-            invoice_total:  total.toFixed(2),
+            invoice_total:  amountOwing,
             due_date:       fmtFullDateNZ(inv.due_date),
             invoice_link:   invoiceLink,
             business_name:  BUSINESS_NAME,
