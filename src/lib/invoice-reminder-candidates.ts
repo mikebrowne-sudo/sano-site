@@ -54,6 +54,8 @@ export async function loadReminderCandidates(
   supabase: SupabaseClient,
   today: string,
   onlyIds?: string[],
+  /** Real invoices only by default — test invoices never appear in (or get sent by) bulk reminders. */
+  scope: 'live' | 'test' = 'live',
 ): Promise<ReminderCandidate[]> {
   let q = supabase
     .from('invoices')
@@ -64,6 +66,7 @@ export async function loadReminderCandidates(
       clients ( name, email, accounts_email, allow_card_payment, invoice_cc_emails )
     `)
     .is('deleted_at', null)
+    .eq('is_test', scope === 'test')
     .eq('status', 'sent')
     .lt('due_date', today)
     .order('due_date', { ascending: true })

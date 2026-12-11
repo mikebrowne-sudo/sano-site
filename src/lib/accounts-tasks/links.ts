@@ -20,10 +20,19 @@ export function parseTaskKey(key: string): { type: RecordType; id: string } | nu
   return { type, id }
 }
 
+/** Admin test view: only is_test records, so every button can be tried safely. */
+export const TEST_PARAM = 'test=1'
+
+/** The list, or the test view of it. */
+export function listPath(test = false): string {
+  return test ? `${ACCOUNTS_LIST_PATH}?${TEST_PARAM}` : ACCOUNTS_LIST_PATH
+}
+
 /** The task page: /portal/accounts/job/<id> etc. Safe to link from old emails. */
-export function taskPath(t: AccountsTask): string {
+export function taskPath(t: AccountsTask, opts: { test?: boolean } = {}): string {
   const k = parseTaskKey(t.key)
-  return k ? `${ACCOUNTS_LIST_PATH}/${k.type}/${encodeURIComponent(k.id)}` : ACCOUNTS_LIST_PATH
+  if (!k) return listPath(!!opts.test)
+  return `${ACCOUNTS_LIST_PATH}/${k.type}/${encodeURIComponent(k.id)}${opts.test ? `?${TEST_PARAM}` : ''}`
 }
 
 /** The record a task is about (job, invoice, or the customer's oldest overdue invoice). */

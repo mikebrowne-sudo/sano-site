@@ -304,6 +304,8 @@ export async function restoreInvoice(input: RestoreInvoiceInput) {
 
 export interface ArchiveJobInput {
   job_id: string
+  /** Why it's archived (Accounts to-do asks for one) — kept in the audit row. */
+  reason?: string
 }
 
 export async function archiveJob(input: ArchiveJobInput) {
@@ -350,6 +352,7 @@ export async function archiveJob(input: ArchiveJobInput) {
       deleted_at: now,
       deleted_by: user.id,
       status_at_archive: current.status,
+      ...(input.reason?.trim() ? { reason: input.reason.trim() } : {}),
     },
   })
 

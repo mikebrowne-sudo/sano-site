@@ -59,10 +59,16 @@ export function SendStatementForm({
     setError(null)
     if (!window.confirm(`Send statement for ${fmtMoney(total)} (${chosen.length} invoice${chosen.length === 1 ? '' : 's'}) to ${to}?`)) return
     start(async () => {
-      const res = await sendStatement({
+      const input = {
         clientId, invoiceIds: chosen.map((l) => l.invoiceId), to, alsoTo, subject, message,
         includeAutopay: includeAutopay && !autopayActive,
-      })
+      }
+      let res = await sendStatement(input)
+      // A reminder/statement went to them in the last 15 minutes — ask first.
+      if ('error' in res && res.confirmResend) {
+        if (!window.confirm(res.error)) return
+        res = await sendStatement({ ...input, confirmResend: true })
+      }
       if ('error' in res) setError(res.error)
       else setDone(res)
     })

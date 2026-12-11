@@ -31,6 +31,8 @@ import {
 } from '@/lib/invoice-reminders'
 import { invoiceCcList } from '@/lib/invoice-cc'
 import { SANO_ACCOUNT_NAME, SANO_ACCOUNT_NUMBER } from '@/lib/sano-bank-details'
+import { findRecentChase, recentChaseNote } from '@/lib/recent-chase'
+import { loadStaffNames } from '@/lib/staff-names'
 
 export async function sendCustomerReminders(
   invoiceIds: string[],
@@ -45,6 +47,14 @@ export async function sendCustomerReminders(
   if (invoices.length !== ids.length) {
     return { error: 'Some of these invoices are no longer overdue or owing — refresh the page and try again.' }
   }
+  // Someone chased these minutes ago (Mike and Carol both working the list):
+  // don't double-send from the bulk list. The invoice page can still send one.
+  const recent = await findRecentChase(supabase, { invoiceIds: ids })
+  if (recent) {
+    const who = recent.by === user?.id ? 'you' : (await loadStaffNames([recent.by])).get(recent.by ?? '') ?? null
+    return { error: `${recentChaseNote(recent, Date.now(), who)} Skipped so they don’t get two — refresh the list.` }
+  }
+
   const to = invoices[0].to
   if (!to) return { error: `No email address on file for ${invoices[0].clientName}.` }
   if (invoices.some((i) => reminderGroupKey(i.to) !== reminderGroupKey(to))) {

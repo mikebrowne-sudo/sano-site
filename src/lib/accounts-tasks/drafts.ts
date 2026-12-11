@@ -54,10 +54,10 @@ export function toDraftTasks(rows: DraftInputRow[], today: string): DraftInvoice
   return out
 }
 
-export async function loadDraftInvoices(supabase: SupabaseClient, today: string): Promise<DraftInvoice[]> {
+export async function loadDraftInvoices(supabase: SupabaseClient, today: string, scope: 'live' | 'test' = 'live'): Promise<DraftInvoice[]> {
   const { data, error } = await supabase.from('invoices')
     .select('id, invoice_number, created_at, job_id, recurring_job_id, service_address, scheduled_clean_date, base_price, discount, gst_included, invoice_items ( price ), clients ( name )')
-    .is('deleted_at', null).eq('is_test', false).eq('status', 'draft')
+    .is('deleted_at', null).eq('is_test', scope === 'test').eq('status', 'draft')
   if (error) throw new Error(`Draft invoices: ${error.message}`)
   const drafts = (data ?? []) as unknown as DraftRow[]
   if (drafts.length === 0) return []

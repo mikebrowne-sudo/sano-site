@@ -15,7 +15,7 @@ import { loadOverdueByClient } from '../overdue-chase'
 import { loadPaidWithoutMoney } from '../paid-without-money'
 import { loadDraftInvoices } from './drafts'
 import { classifyAccountsTasks, summariseTasks } from './classify'
-import type { AccountsTaskList, LoadProblem, TaskSection } from './types'
+import type { AccountsTaskList, LoadProblem, RecordScope, TaskSection } from './types'
 
 const SECTION_MESSAGE: Record<Exclude<TaskSection, 'access'>, string> = {
   drafts: 'Couldn’t load draft invoices',
@@ -39,6 +39,8 @@ export async function canSeeAccountsData(supabase: SupabaseClient): Promise<{ ok
 export async function loadAccountsTasks(
   supabase: SupabaseClient,
   today: string = nzToday(),
+  /** 'test' = the admin test view: only is_test records. The visibility check always uses real data. */
+  scope: RecordScope = 'live',
 ): Promise<AccountsTaskList> {
   const problems: LoadProblem[] = []
   const guard = async <T,>(section: Exclude<TaskSection, 'access'>, load: () => Promise<T>): Promise<T | null> => {
@@ -52,10 +54,10 @@ export async function loadAccountsTasks(
 
   const [visible, drafts, unbilled, overdue, paidNoMoney] = await Promise.all([
     canSeeAccountsData(supabase).catch((e: Error) => ({ ok: false, detail: e.message })),
-    guard('drafts', () => loadDraftInvoices(supabase, today)),
-    guard('jobs', () => loadUnbilledJobs(supabase, today)),
-    guard('overdue', () => loadOverdueByClient(supabase, today)),
-    guard('payments', () => loadPaidWithoutMoney(supabase)),
+    guard('drafts', () => loadDraftInvoices(supabase, today, scope)),
+    guard('jobs', () => loadUnbilledJobs(supabase, today, scope)),
+    guard('overdue', () => loadOverdueByClient(supabase, today, scope)),
+    guard('payments', () => loadPaidWithoutMoney(supabase, scope)),
   ])
 
   if (!visible.ok) {
