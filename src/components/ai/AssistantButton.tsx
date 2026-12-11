@@ -127,14 +127,14 @@ function Assistant({ voice }: { voice: boolean }) {
         >
           <header className="flex items-center justify-between border-b border-sage-100 px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold text-sage-800">Ask Sano</h2>
+              <h2 className="font-sans text-sm font-semibold text-sage-800">Ask Sano</h2>
               <p className="text-xs text-sage-500">Looks things up. It can&rsquo;t change anything.</p>
             </div>
             <div className="flex items-center gap-1">
               {turns.length > 0 && (
                 <button type="button" onClick={() => setTurns([])} className="rounded-lg px-2 py-1 text-xs text-sage-600 hover:bg-sage-100">Clear</button>
               )}
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close the assistant" className="flex h-10 w-10 items-center justify-center rounded-lg text-sage-600 hover:bg-sage-100">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close the assistant" className="flex h-11 w-11 items-center justify-center rounded-lg text-sage-600 hover:bg-sage-100">
                 <X size={18} />
               </button>
             </div>
@@ -190,7 +190,7 @@ function Assistant({ voice }: { voice: boolean }) {
                 maxLength={1000}
                 placeholder="Ask a question…"
                 aria-label="Your question"
-                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-sage-200 px-3 py-2.5 text-sm text-sage-800 placeholder:text-sage-300 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sage-500"
+                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-sage-200 px-3 py-2.5 text-base text-sage-800 md:text-sm placeholder:text-sage-300 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sage-500"
               />
               {voice && (recording ? (
                 <button type="button" onClick={dictation.stop} aria-label="Stop recording" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white hover:bg-red-700">

@@ -51,10 +51,11 @@ export default async function AiSettingsPage() {
 
       <section className="mb-8 rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-sage-800">This month</h2>
-        <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-5">
           <Stat label="Estimated cost" value={`$${usage.monthSpendNzd.toFixed(2)}`} sub={`of $${settings.ai_monthly_budget_nzd.toFixed(2)}`} />
           <Stat label="Dictations" value={String(usage.dictations)} sub={`${usage.audioMinutes} min`} />
           <Stat label="Wording fixes" value={String(usage.improvements)} />
+          <Stat label="Questions" value={String(usage.questions)} />
           <Stat label="Failed requests" value={String(usage.failed)} />
         </dl>
         <p className="mt-3 text-xs text-sage-500">
