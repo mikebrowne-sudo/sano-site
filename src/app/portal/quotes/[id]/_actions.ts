@@ -97,6 +97,8 @@ interface UpdateQuoteInput {
   override_price?: number | null
   override_reason?: string | null
   override_confirmed?: boolean
+  /** Custom hours from the override panel. null = none. Omit to leave the saved value alone. */
+  override_hours?: number | null
   calculated_price?: number | null
 
   // Phase 5D — universal contact / billing / reference fields
@@ -213,6 +215,16 @@ export async function updateQuote(input: UpdateQuoteInput) {
       override_confirmed: input.override_confirmed ?? false,
       override_confirmed_by: overrideConfirmedBy,
       override_confirmed_at: overrideConfirmedAt,
+      // Custom hours, and the hours a job made from this quote will be
+      // allowed: the custom figure when there is one, otherwise the
+      // estimate. Same rule as createQuote. Only written when the caller
+      // sends the field, so older callers cannot blank it by accident.
+      ...(input.override_hours !== undefined
+        ? {
+            override_hours: input.override_hours ?? null,
+            allowed_hours: input.override_hours ?? input.estimated_hours ?? null,
+          }
+        : {}),
       calculated_price: input.calculated_price ?? null,
       discount: input.discount,
       gst_included: input.gst_included,
