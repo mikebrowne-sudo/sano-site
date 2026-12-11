@@ -6,7 +6,7 @@ import type { AccountsTask, TaskKind } from './types'
 import { RETURN_PARAM, taskRecordPath } from './links'
 
 /** Shown once a reminder or statement is sent from a chase task. */
-export const CHASE_NEXT_STEP = 'Next: tap Follow up later below and pick a date. If they haven’t paid by then, it comes back to the list by itself.'
+export const CHASE_NEXT_STEP = 'Done for now — it waits 7 days (reminders go at least a week apart) and comes back to the list by itself if they haven’t paid. Promised to pay on a set date? Tap Follow up later below.'
 
 /** "1 reminder", "2 statements", "1 reminder and 1 statement" — or null when nothing has been sent. */
 export function chasedSummary(reminders: number, statements = 0): string | null {

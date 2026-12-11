@@ -7,7 +7,7 @@ jest.mock('@/lib/email-reply-to', () => ({ getCustomerReplyToEmail: () => 'hello
 
 import { sendRecurringInvoiceEmail } from '@/app/portal/recurring-jobs/_lib/send-recurring-invoice'
 
-function makeSvc(invoice: Record<string, unknown>) {
+function makeSvc(invoice: Record<string, unknown>, opts: { client?: Record<string, unknown>; primary?: string } = {}) {
   const updates: Record<string, unknown>[] = []
   const from = jest.fn((t: string) => {
     if (t === 'invoices') {
@@ -17,7 +17,11 @@ function makeSvc(invoice: Record<string, unknown>) {
       }
     }
     if (t === 'clients') {
-      return { select: () => ({ eq: () => ({ maybeSingle: jest.fn().mockResolvedValue({ data: { email: 'kelsey@example.com', payment_terms: '20_of_month' } }) }) }) }
+      return { select: () => ({ eq: () => ({ maybeSingle: jest.fn().mockResolvedValue({ data: { email: 'kelsey@example.com', payment_terms: '20_of_month', ...opts.client } }) }) }) }
+    }
+    if (t === 'contacts') {
+      const rows = opts.primary ? [{ client_id: 'cl1', full_name: opts.primary }] : []
+      return { select: () => ({ in: () => ({ eq: () => ({ order: jest.fn().mockResolvedValue({ data: rows }) }) }) }) }
     }
     return {}
   })
@@ -50,10 +54,17 @@ describe('sendRecurringInvoiceEmail', () => {
     expect(html).not.toContain('this month’s cleaning contract')
   })
 
-  it('falls back to "Hi," with no contact', async () => {
+  it('falls back to "Hi there," with no contact', async () => {
     jest.setSystemTime(Date.parse('2026-10-31T21:00:00Z'))
-    const { svc } = makeSvc({ ...INV, contact_name: null })
+    const { svc } = makeSvc({ ...INV, contact_name: null }, { client: { name: 'Oranga Tamariki', company_name: 'Oranga Tamariki', client_type: 'company' } })
     await sendRecurringInvoiceEmail(svc, 'inv1')
-    expect(sendMock.mock.calls[0][0].html).toContain('<p>Hi,</p>')
+    expect(sendMock.mock.calls[0][0].html).toContain('<p>Hi there,</p>')
+  })
+
+  it('uses the primary contact when the invoice has no contact', async () => {
+    jest.setSystemTime(Date.parse('2026-10-31T21:00:00Z'))
+    const { svc } = makeSvc({ ...INV, contact_name: null }, { client: { name: 'Pukekohe Golf Club', company_name: 'Pukekohe Golf Club', client_type: 'company' }, primary: 'Tim Vaugh' })
+    await sendRecurringInvoiceEmail(svc, 'inv1')
+    expect(sendMock.mock.calls[0][0].html).toContain('<p>Hi Tim,</p>')
   })
 })

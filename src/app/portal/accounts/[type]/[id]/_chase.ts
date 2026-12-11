@@ -7,7 +7,8 @@
 // shared helpers. If that page's rules change, change them here too.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { resolveGreeting } from '@/lib/email-greeting'
+import { customerGreeting, loadPrimaryContactNames } from '@/lib/email-greeting'
+import { daysSinceChase, loadChases } from '@/lib/recent-chase'
 import { invoiceBalanceDue, loadAllocatedByInvoice, type InvoiceAmountFields } from '@/lib/invoice-balance'
 import { clientCardSetting, invoiceOffersCard } from '@/lib/card-payments'
 import { canTakeRealPayments } from '@/lib/stripe'
@@ -27,6 +28,7 @@ export interface ReminderPanelProps {
   cardAvailable: boolean
   clientReference: string | null
   history: ReminderHistoryRow[]
+  daysSinceLastChase: number | null
   shareUrl: string
 }
 
@@ -49,9 +51,9 @@ export async function loadReminderPanelProps(supabase: SupabaseClient, invoiceId
   const inv = data as unknown as InvoiceRow | null
   if (!inv || inv.status !== 'sent' || inv.deleted_at) return null
 
-  const [clientRes, itemsRes, remRes, allocated, contactRes] = await Promise.all([
+  const [clientRes, itemsRes, remRes, allocated, contactRes, primaryNames, chases] = await Promise.all([
     inv.client_id
-      ? supabase.from('clients').select('name, email, accounts_email, invoice_cc_emails').eq('id', inv.client_id).maybeSingle()
+      ? supabase.from('clients').select('name, company_name, client_type, email, accounts_email, invoice_cc_emails').eq('id', inv.client_id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from('invoice_items').select('price').eq('invoice_id', invoiceId),
     supabase.from('invoice_reminders').select('stage, sent_at, to_email').eq('invoice_id', invoiceId).order('sent_at'),
@@ -59,8 +61,10 @@ export async function loadReminderPanelProps(supabase: SupabaseClient, invoiceId
     inv.contact_id
       ? supabase.from('contacts').select('full_name').eq('id', inv.contact_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    loadPrimaryContactNames(supabase, [inv.client_id]),
+    loadChases(supabase, [invoiceId]),
   ])
-  const client = clientRes.data as { name: string | null; email: string | null; accounts_email: string | null; invoice_cc_emails: string[] | null } | null
+  const client = clientRes.data as { name: string | null; company_name: string | null; client_type: string | null; email: string | null; accounts_email: string | null; invoice_cc_emails: string[] | null } | null
   const contactName = (contactRes.data as { full_name?: string | null } | null)?.full_name ?? null
 
   const amountDue = invoiceBalanceDue({ ...inv, invoice_items: (itemsRes.data ?? []) as Array<{ price: number | null }> }, allocated.get(invoiceId) ?? 0)
@@ -70,7 +74,7 @@ export async function loadReminderPanelProps(supabase: SupabaseClient, invoiceId
   return {
     invoiceId,
     invoiceNumber: inv.invoice_number,
-    greeting: resolveGreeting([contactName, inv.contact_name, inv.accounts_contact_name], client?.name ?? null),
+    greeting: customerGreeting([contactName, inv.contact_name, inv.accounts_contact_name, inv.client_id ? primaryNames.get(inv.client_id) : null], client),
     defaultTo: inv.accounts_email || client?.accounts_email || inv.contact_email || client?.email || '',
     primaryContactEmail: inv.contact_email ?? '',
     clientCcEmails: client?.invoice_cc_emails ?? [],
@@ -80,6 +84,7 @@ export async function loadReminderPanelProps(supabase: SupabaseClient, invoiceId
     cardAvailable: canTakeRealPayments() && invoiceOffersCard({ ...inv, client_allow_card_payment: clientCardSetting(inv.clients) }),
     clientReference: inv.client_reference,
     history: (remRes.data ?? []) as ReminderHistoryRow[],
+    daysSinceLastChase: chases[0] ? daysSinceChase(chases[0].at, today) : null,
     shareUrl: `${siteUrl}/share/invoice/${inv.share_token}`,
   }
 }

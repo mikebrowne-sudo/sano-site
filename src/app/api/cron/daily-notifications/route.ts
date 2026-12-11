@@ -38,6 +38,8 @@ import { sendInternalEmail } from '@/lib/resend'
 import { nzToday } from '@/lib/nz-date'
 import { loadReminderCandidates } from '@/lib/invoice-reminder-candidates'
 import { smsAmountsOwing } from '@/lib/payment-reminder-sms'
+import { daysSinceChase, lastChaseByInvoice, loadChases } from '@/lib/recent-chase'
+import { MIN_DAYS_BETWEEN_REMINDERS } from '@/lib/invoice-reminders'
 // Contractor statement reminder imports removed with Task D (Phase 2,
 // 2026-08-17) — see the retirement note at the Task D marker below.
 
@@ -375,6 +377,9 @@ async function runDaily(request: NextRequest) {
       // not in this list is not chased by text (nothing left to pay, being
       // collected by direct debit, or a test record).
       const owing = smsAmountsOwing(await loadReminderCandidates(supabase, today))
+      // Every chase of these invoices — reminder emails and statements as well
+      // as texts — so a text never lands within 7 days of any of them.
+      const lastChase = lastChaseByInvoice(await loadChases(supabase, invoices.map((i) => i.id as string)))
 
       for (const inv of invoices) {
         if (!inv.client_id || !inv.clients) {
@@ -415,6 +420,9 @@ async function runDaily(request: NextRequest) {
             shouldSend = daysSinceLast >= 7
           }
         }
+        // Reminders go at least 7 days apart, whichever way they were sent.
+        const lastAny = lastChase.get(inv.id)
+        if (shouldSend && lastAny && daysSinceChase(lastAny.at, today) < MIN_DAYS_BETWEEN_REMINDERS) shouldSend = false
         if (!shouldSend) {
           summary.overdue.skipped++
           continue

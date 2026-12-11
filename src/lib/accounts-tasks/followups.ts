@@ -108,6 +108,34 @@ export function applyFollowUps(tasks: AccountsTask[], followUps: FollowUp[], tod
   return { tasks: out, waiting }
 }
 
+/**
+ * Reminders go at least 7 days apart, so a customer whose overdue invoices
+ * were ALL chased (reminder, statement or text) in the last 7 days has nothing
+ * to do yet: it waits by itself and comes back when the first can be chased
+ * again. One new, never-chased overdue invoice keeps it on the list. A
+ * follow-up Carol set (waiting, or just come back) always wins.
+ */
+export function parkRecentlyChased(
+  r: { tasks: AccountsTask[]; waiting: WaitingTask[] },
+  today: string,
+): { tasks: AccountsTask[]; waiting: WaitingTask[] } {
+  const tasks: AccountsTask[] = []
+  const waiting = [...r.waiting]
+  for (const t of r.tasks) {
+    const wait = t.kind === 'chase_overdue' && !t.followUp ? t.customer.waitDays ?? null : null
+    if (t.kind !== 'chase_overdue' || !wait || wait <= 0) { tasks.push(t); continue }
+    waiting.push({
+      task: t,
+      followUp: {
+        id: `auto:${t.key}`, taskKey: t.key, followUpOn: addDays(today, wait), note: null, covers: null,
+        createdBy: null, createdAt: t.customer.lastChasedOn ?? today, auto: 'recent_chase',
+      },
+    })
+  }
+  waiting.sort((a, b) => a.followUp.followUpOn.localeCompare(b.followUp.followUpOn))
+  return { tasks, waiting }
+}
+
 /** Why a task is back on the list, for its row and task page. */
 export function returnedNote(f: { on: string; returned: FollowUpReturn }, fmt: (iso: string) => string): string {
   switch (f.returned) {

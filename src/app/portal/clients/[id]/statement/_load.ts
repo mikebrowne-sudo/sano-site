@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadOutstandingStatementLines } from '@/lib/statement-data'
 import { buildStatementEmail, statementTotal, type StatementLine } from '@/lib/statements'
-import { resolveGreeting } from '@/lib/email-greeting'
+import { customerGreeting } from '@/lib/email-greeting'
 
 export interface PastStatement { statement_number: string; sent_at: string; total: number; share_token: string }
 
@@ -30,13 +30,9 @@ export interface StatementFormProps {
  */
 export function statementGreeting(
   contactName: string | null | undefined, clientName: string | null | undefined, companyName: string | null | undefined,
+  clientType?: string | null,
 ): string {
-  const business = (companyName ?? '').trim().toLowerCase()
-  const isBusiness = (n: string | null | undefined) => {
-    const v = (n ?? '').trim().toLowerCase()
-    return !!v && !!business && (v === business || business.startsWith(`${v} `) || v.startsWith(`${business} `))
-  }
-  return resolveGreeting([contactName, clientName].filter((n) => !isBusiness(n)), null)
+  return customerGreeting([contactName], { name: clientName, company_name: companyName, client_type: clientType })
 }
 
 export async function loadStatementFormProps(
@@ -44,7 +40,7 @@ export async function loadStatementFormProps(
 ): Promise<{ clientName: string; props: StatementFormProps } | null> {
   const { data: client } = await supabase
     .from('clients')
-    .select('id, name, email, accounts_email, invoice_cc_emails, autopay_status, company_name')
+    .select('id, name, email, accounts_email, invoice_cc_emails, autopay_status, company_name, client_type')
     .eq('id', clientId)
     .maybeSingle()
   if (!client) return null
@@ -56,7 +52,7 @@ export async function loadStatementFormProps(
     supabase.from('statements').select('statement_number, sent_at, total, share_token').eq('client_id', clientId).not('sent_at', 'is', null).order('sent_at', { ascending: false }).limit(5),
   ])
 
-  const greeting = statementGreeting(contacts?.[0]?.full_name as string | null | undefined, client.name as string | null, client.company_name as string | null)
+  const greeting = statementGreeting(contacts?.[0]?.full_name as string | null | undefined, client.name as string | null, client.company_name as string | null, client.client_type as string | null)
   const autopayActive = client.autopay_status === 'active'
   const draft = buildStatementEmail({ greeting, total: statementTotal(lines), count: lines.length, autopayActive })
 

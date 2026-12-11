@@ -248,10 +248,17 @@ export function buildAccountsTodoEmail(input: AccountsTodoInput): AccountsTodoEm
     <h2 style="margin:28px 0 4px;font-size:15px;color:#1f2937">Old records to tidy up (${old.length})</h2>
     <p style="margin:0;color:#374151">${esc(plural(old.length, 'job'))} from over ${OLD_TASK_DAYS} days ago to confirm or check. They’re on the list in the portal, not in this email — work through them when there’s time. <a href="${esc(listUrl)}" style="color:#3d5a45;font-weight:bold">Open the list</a></p>`
 
-  // Parked with "Follow up later": one line, soonest first. They come back by themselves.
+  // Parked with "Follow up later", or chased in the last 7 days (reminders go
+  // a week apart): one line, soonest first. They come back by themselves.
   const nextBack = waiting[0]?.followUp.followUpOn
+  const chasedLately = waiting.filter((w) => w.followUp.auto).length
+  const parkedByHand = waiting.length - chasedLately
+  const waitingWhy = [
+    parkedByHand ? `${parkedByHand} parked until a follow-up date` : '',
+    chasedLately ? `${chasedLately} chased in the last 7 days` : '',
+  ].filter(Boolean).join(', ')
   const waitingLine = waiting.length === 0 ? '' :
-    `${plural(waiting.length, 'item')} parked until a follow-up date${nextBack ? ` (the next is back on ${fmtDate(nextBack)})` : ''}. They come back to the list by themselves — sooner if another invoice goes overdue or the amount goes up.`
+    `${plural(waiting.length, 'item')} waiting (${waitingWhy})${nextBack ? ` — the next is back on ${fmtDate(nextBack)}` : ''}. They come back to the list by themselves — sooner if another invoice goes overdue.`
   const waitingHtml = waiting.length === 0 ? '' : `
     <h2 style="margin:28px 0 4px;font-size:15px;color:#1f2937">Waiting to follow up (${waiting.length})</h2>
     <p style="margin:0;color:#374151">${esc(waitingLine)} <a href="${esc(listUrl)}" style="color:#3d5a45;font-weight:bold">Open the list</a></p>`

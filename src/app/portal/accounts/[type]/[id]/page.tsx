@@ -13,7 +13,7 @@
 
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Phone } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Clock, Phone } from 'lucide-react'
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
 import { nzToday } from '@/lib/nz-date'
@@ -119,7 +119,13 @@ export default async function AccountsTaskPage({ params }: { params: { type: str
           {movedNote(task, id)}
         </div>
       )}
-      {parked && (
+      {parked?.followUp.auto && (
+        <div className="mb-4 rounded-xl border border-sage-200 bg-sage-50 px-4 py-3">
+          <p className="flex items-center gap-2 font-semibold text-sage-800"><Clock size={16} /> Chased on {fmtDay(parked.followUp.createdAt)} — back on {fmtDay(parked.followUp.followUpOn)}</p>
+          <p className="mt-1 text-sm text-sage-700">Reminders go at least 7 days apart, so there’s nothing to send yet. It comes back to the list by itself — sooner if another invoice goes overdue.</p>
+        </div>
+      )}
+      {parked && !parked.followUp.auto && (
         <WaitingBanner
           taskKey={task.key} on={parked.followUp.followUpOn} note={parked.followUp.note}
           setBy={parkedBy} setAt={parked.followUp.createdAt} choices={choices}
@@ -149,7 +155,7 @@ export default async function AccountsTaskPage({ params }: { params: { type: str
         </div>
 
         {actions ?? <LinkActions d={d} />}
-        {followable && !parked && (
+        {followable && (!parked || parked.followUp.auto) && (
           <FollowUpLater
             taskKey={task.key} choices={choices}
             hint={task.kind === 'chase_overdue' ? 'Sent a reminder, or they’ve promised to pay? Park it until a date — it comes back by itself.' : undefined}

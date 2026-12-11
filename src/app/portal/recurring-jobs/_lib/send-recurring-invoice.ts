@@ -15,6 +15,7 @@ import { nzToday } from '@/lib/nz-date'
 import { collectInvoiceByAutopay } from '@/lib/autopay'
 import { logInvoiceSent } from '@/lib/invoice-send-log'
 import { invoiceCcList } from '@/lib/invoice-cc'
+import { customerGreeting, loadPrimaryContactNames } from '@/lib/email-greeting'
 
 function esc(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -26,14 +27,14 @@ export async function sendRecurringInvoiceEmail(
 ): Promise<{ sent?: true; error?: string }> {
   const { data: invoice } = await svc
     .from('invoices')
-    .select('share_token, invoice_number, date_issued, due_date, payment_type, scheduled_clean_date, client_id, contact_name, accounts_email')
+    .select('share_token, invoice_number, date_issued, due_date, payment_type, scheduled_clean_date, client_id, contact_id, contact_name, accounts_contact_name, accounts_email')
     .eq('id', invoiceId)
     .single()
   if (!invoice?.share_token || !invoice?.invoice_number) return { error: 'invoice not ready to send' }
 
   const { data: client } = await svc
     .from('clients')
-    .select('email, accounts_email, payment_terms, invoice_cc_emails')
+    .select('name, company_name, client_type, email, accounts_email, payment_terms, invoice_cc_emails')
     .eq('id', invoice.client_id)
     .maybeSingle()
   // Same routing as the manual Send panel: invoice accounts email, then the
@@ -65,9 +66,20 @@ export async function sendRecurringInvoiceEmail(
     if (error) return { error: `could not stamp dates: ${error.message}` }
   }
 
-  // "Hi Kelsey," when the invoice carries a contact, otherwise "Hi,".
-  const firstName = ((invoice.contact_name as string | null) ?? '').trim().split(/\s+/)[0]
-  const greeting = firstName ? `Hi ${firstName},` : 'Hi,'
+  // Same greeting rule as the manual Send panel: the invoice contact, the
+  // accounts contact, the client's primary contact, then the client's own
+  // name when it's a person — never the business; "Hi there," otherwise.
+  const [linkedContactName, primaryNames] = await Promise.all([
+    invoice.contact_id
+      ? svc.from('contacts').select('full_name').eq('id', invoice.contact_id as string).maybeSingle()
+          .then(({ data }) => (data?.full_name as string | null) ?? null)
+      : Promise.resolve(null),
+    loadPrimaryContactNames(svc, [invoice.client_id as string | null]),
+  ])
+  const greeting = customerGreeting(
+    [linkedContactName, invoice.contact_name as string | null, invoice.accounts_contact_name as string | null, primaryNames.get(invoice.client_id as string)],
+    client as { name?: string | null; company_name?: string | null; client_type?: string | null } | null,
+  )
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sano.nz'
   const shareUrl = `${origin}/share/invoice/${invoice.share_token}`

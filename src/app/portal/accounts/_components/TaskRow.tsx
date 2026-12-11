@@ -42,7 +42,7 @@ export function WaitingRow({ item }: { item: WaitingTask }) {
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-sage-800 truncate">{d.title}</p>
-        <p className="text-xs text-sage-500 truncate">Back {fmtDay(f.followUpOn)}{f.note ? ` · “${f.note}”` : ''}</p>
+        <p className="text-xs text-sage-500 truncate">Back {fmtDay(f.followUpOn)}{f.auto ? ` · chased ${fmtDay(f.createdAt)}` : f.note ? ` · “${f.note}”` : ''}</p>
       </div>
       {d.amount != null && <span className="text-sm font-semibold text-sage-800 tabular-nums whitespace-nowrap">{money(d.amount)}</span>}
       <ChevronRight size={16} className="text-sage-400 shrink-0" />

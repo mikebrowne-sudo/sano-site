@@ -88,6 +88,13 @@ export interface FollowUp {
   covers: FollowUpCovers | null
   createdBy: string | null
   createdAt: string
+  /**
+   * Set when nobody parked it: the customer was chased in the last 7 days
+   * (reminders go at least 7 days apart), so it waits by itself. No row in
+   * the database — it can't be brought back early or re-dated, only replaced
+   * by a real follow-up.
+   */
+  auto?: 'recent_chase'
 }
 
 /** A task parked with "Follow up later" until its date. */
