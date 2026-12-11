@@ -34,6 +34,7 @@ jest.mock('@/lib/amendment-lock', () => ({
 
 import { assignJob } from '@/app/portal/jobs/[id]/_actions'
 import { createClient } from '@/lib/supabase-server'
+import { notifyContractorAssigned } from '@/lib/notify-contractor'
 
 const mockedCreate = createClient as unknown as jest.Mock
 
@@ -214,5 +215,34 @@ describe('assignJob — pay_rate snapshot at assignment (Phase G.1)', () => {
 
     const upsertArg = spies.jobWorkersUpsert.mock.calls[0][0]
     expect(upsertArg.pay_rate).toBe(50)
+  })
+})
+
+describe('assignJob — internal notes stay internal', () => {
+  beforeEach(() => { mockedCreate.mockReset(); (notifyContractorAssigned as jest.Mock).mockClear() })
+
+  it('saves internal notes on the job but never sends them to the contractor', async () => {
+    const { client, spies } = makeFrom({ contractor: validContractor, job: validJob })
+    mockedCreate.mockReturnValue(client)
+
+    const result = await assignJob({
+      jobId: 'j-1',
+      contractorId: 'c-1',
+      notify: true,
+      accessInstructions: 'Key in lockbox 1234',
+      internalNotes: 'Customer disputed last invoice. Quoted $550, margin is thin.',
+    } as Parameters<typeof assignJob>[0])
+    expect(result).not.toHaveProperty('error')
+
+    // Saved on the job for staff.
+    const saved = spies.jobsUpdate.mock.calls.map((c) => c[0]).find((u) => 'internal_notes' in u)
+    expect(saved.internal_notes).toBe('Customer disputed last invoice. Quoted $550, margin is thin.')
+
+    // The contractor email was sent, with access instructions, without the notes.
+    expect(notifyContractorAssigned).toHaveBeenCalledTimes(1)
+    const emailed = (notifyContractorAssigned as jest.Mock).mock.calls[0][1]
+    expect(emailed.access_instructions).toBe('Key in lockbox 1234')
+    expect(emailed.notes).toBeNull()
+    expect(JSON.stringify((notifyContractorAssigned as jest.Mock).mock.calls[0])).not.toContain('disputed')
   })
 })
