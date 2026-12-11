@@ -28,7 +28,7 @@
 - Quote/Invoice document family under `src/components/document/` (PR #180) + Phase J PDF routes.
 
 ## Verification status
-- `npm test` baseline: 3 failing suites (`submit-application`, `services`, `Header`) - pre-existing, leave alone.
+- `npm test` baseline: zero failing suites (since 2026-12-11). Any failure is a regression.
 - `npx next lint` should be clean (Errors fail Netlify builds).
 - `npx tsc --noEmit` should be clean.
 

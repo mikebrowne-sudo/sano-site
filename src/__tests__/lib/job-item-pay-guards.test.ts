@@ -213,7 +213,7 @@ describe('the DB duplicate index must match the application guard', () => {
 
   it('the old index would have rejected it — the bug', () => {
     // Same rows, without the job_item_id IS NULL clause.
-    const oldKey = (r: typeof CLEAN) =>
+    const oldKey = (r: { status: string; job_id: string | null; contractor_id: string }) =>
       r.status !== 'void' && r.job_id != null ? `${r.job_id}:${r.contractor_id}` : null
     const keys = [CLEAN, CARPET].map(oldKey)
     expect(new Set(keys).size).toBe(1)   // collision
