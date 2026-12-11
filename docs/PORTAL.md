@@ -906,7 +906,7 @@ Implementation note:
 
 Structured quote builder (approved scope, not yet live):
 - Taxonomy: `service_category` (residential / property_management / airbnb / commercial) and `service_type_code` (14 fixed service types across the four categories)
-- Structured inputs: `property_type`, `bedrooms`, `bathrooms`, `site_type`, `frequency` (`one_off` / `weekly` / `fortnightly` / `x_per_week`), `areas_included[]`, `condition_tags[]` (max 2), `addons_wording[]`, optional `support_line`
+- Structured inputs: `property_type`, `bedrooms`, `bathrooms`, `site_type`, `frequency` (`one_off` / `weekly` / `fortnightly` / `x_per_week`, where the number of visits a week is the count of commercial service days ticked), `areas_included[]`, `condition_tags[]` (max 2), `addons_wording[]`
 - Pure wording engine at `src/lib/quote-wording.ts` with fixed wording blocks (verbatim from approved spec) and a `generateQuoteScope()` pure function covering all 8 sections (summary, core description, optional recurring sentence, areas, condition/focus, add-ons, expectation line, differentiation block)
 - QuoteBuilder client component: chips + numeric inputs + live preview textarea; auto-regeneration on selection change until the user edits manually; manual edit locks auto-regen until user clicks "Regenerate from selections"
 - `NewQuoteForm` and `EditQuoteForm` replace the legacy Property / Clean-type / Service-type / Scope-size dropdowns with the new builder; legacy columns remain on old quotes untouched; print + share pages prefer `generated_scope` over the legacy `buildServiceDescription`

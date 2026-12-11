@@ -222,18 +222,6 @@ export const CONDITION_OPTIONS: ConditionOption[] = [
   },
 ]
 
-export const SUPPORT_LINE_OPTIONS: { value: string; label: string; sentence: string }[] = [
-  {
-    value: 'time_on_site_may_vary',
-    label: 'Time on site may vary',
-    sentence: 'Final time on site may vary depending on the actual condition at the time of cleaning.',
-  },
-  {
-    value: 'reasonable_access',
-    label: 'Reasonable access assumed',
-    sentence: 'Cleaning will be carried out based on reasonable access to all areas at the time of service.',
-  },
-]
 
 // ─────────────────────────────────────────────────────────────
 // Extras (true add-ons only)
@@ -458,7 +446,6 @@ export interface QuoteWordingInput {
   areas_included?: string[] | null
   condition_tags?: string[] | null
   addons_wording?: string[] | null
-  support_line?: string | null
   x_per_week?: number | null
 }
 

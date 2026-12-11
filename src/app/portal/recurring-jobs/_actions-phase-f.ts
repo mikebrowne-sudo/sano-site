@@ -1,5 +1,6 @@
 'use server'
 import { nzToday } from '@/lib/nz-date'
+import { recurringFrequencyFromQuote } from '@/lib/recurring-frequency'
 
 import { assertAdminAction } from '@/lib/require-admin'
 
@@ -153,7 +154,7 @@ export async function createRecurringJobFromQuote(quoteId: string): Promise<{ er
       description: quote.generated_scope?.trim() || quote.notes || null,
       address: quote.service_address ?? null,
       service_category: quote.service_category ?? null,
-      frequency: quote.frequency ?? 'weekly',
+      frequency: recurringFrequencyFromQuote(quote.frequency),
       service_days: commercialDetails?.service_days ?? null,
       service_window: commercialDetails?.service_window ?? null,
       start_date: startDate,
