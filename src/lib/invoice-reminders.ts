@@ -206,7 +206,9 @@ export function buildCombinedReminderEmail(i: {
 }): { subject: string; message: string } {
   const total = fmtMoney(i.invoices.reduce((s, x) => s + x.amountDue, 0))
   const n = i.invoices.length
-  const below = 'The payment details and copies of the invoices are below.'
+  // Several invoices are linked, not attached (one PDF per email keeps the
+  // send inside the time limit).
+  const below = 'The payment details and a link to each invoice are below.'
 
   if (i.stage === 1) {
     return {

@@ -280,7 +280,7 @@ export function buildAccountsTodoEmail(input: AccountsTodoInput): AccountsTodoEm
       <p>Here’s what needs sorting in the accounts: <strong>${esc(summary)}</strong>.</p>
       <p><a href="${esc(listUrl)}" style="${BUTTON}">Open the accounts to-do list</a></p>
       ${problemHtml}
-      <p style="color:#6b7280;font-size:13px">Tap any number to open it. Once something is sorted it disappears from the next email by itself — there’s nothing to tick off.</p>
+      <p style="color:#6b7280;font-size:13px">Tap any job, invoice or customer to open it. Once something is sorted it disappears from the next email by itself — there’s nothing to tick off.</p>
       ${groupsHtml}
       ${oldHtml}
       ${waitingHtml}
