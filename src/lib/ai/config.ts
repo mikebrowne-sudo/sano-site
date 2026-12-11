@@ -4,28 +4,39 @@
 // or provider swap is a change to this file (or an env var), never to an
 // individual portal feature.
 //
-// PRICES ARE PLANNING ESTIMATES. They were taken from third-party price
-// trackers on 2026-12-11, not from the provider's own pricing page, and
-// must be confirmed before the estimated-cost figures are relied on. They
-// only drive the usage estimate and the monthly budget stop — the real
-// bill is whatever the provider invoices.
+// Prices were read from the provider's own pricing page
+// (developers.openai.com/api/docs/pricing) on 2026-12-11. They only drive
+// the usage estimate and the monthly budget stop — the real bill is
+// whatever the provider invoices, so re-check them when a model changes.
 
 export type AiFeature = 'transcribe' | 'improve'
 
 export const AI_PROVIDER = 'openai' as const
 
-export const OPENAI_BASE_URL = 'https://api.openai.com/v1'
+/** Overridable so tests can point at an unreachable host. */
+export function openAiBaseUrl(): string {
+  return process.env.OPENAI_BASE_URL?.trim() || 'https://api.openai.com/v1'
+}
 
 /** Model ids. Override per environment without a code change. */
 export function transcribeModel(): string {
-  return process.env.AI_TRANSCRIBE_MODEL?.trim() || 'gpt-4o-mini-transcribe'
+  // gpt-4o-transcribe, gpt-4o-mini-transcribe and whisper-1 shut down on
+  // 2027-02-26; gpt-transcribe is the provider's recommended replacement.
+  return process.env.AI_TRANSCRIBE_MODEL?.trim() || 'gpt-transcribe'
 }
 export function textModel(): string {
   return process.env.AI_TEXT_MODEL?.trim() || 'gpt-5-mini'
 }
-/** Optional. Only sent when set — not every text model accepts it. */
+/**
+ * Optional. Only sent when set — not every text model accepts it, and the
+ * accepted values differ by model (e.g. "low", or "none" on newer ones).
+ */
 export function textReasoningEffort(): string | null {
   return process.env.AI_TEXT_REASONING_EFFORT?.trim() || null
+}
+export function providerTimeoutMs(): number {
+  const n = Number(process.env.AI_PROVIDER_TIMEOUT_MS)
+  return Number.isFinite(n) && n > 0 ? n : PROVIDER_TIMEOUT_MS
 }
 
 /** True when the server holds a provider key. Never exposes the key. */
@@ -34,19 +45,39 @@ export function aiConfigured(): boolean {
 }
 
 // ── Estimated prices (USD) ────────────────────────────────────────────
-export const PRICE_TRANSCRIBE_USD_PER_MINUTE = 0.003
-export const PRICE_TEXT_USD_PER_1M_INPUT = 0.25
-export const PRICE_TEXT_USD_PER_1M_OUTPUT = 2.0
+const TRANSCRIBE_USD_PER_MINUTE: Record<string, number> = {
+  'gpt-transcribe': 0.0045,
+  'gpt-4o-transcribe': 0.006,
+  'gpt-4o-mini-transcribe': 0.003,
+  'whisper-1': 0.006,
+}
+/** [input, output] per 1M tokens. */
+const TEXT_USD_PER_1M: Record<string, [number, number]> = {
+  'gpt-6-luna': [0.10, 0.50],
+  'gpt-5.6-luna': [0.20, 1.20],
+  'gpt-5.4-mini': [0.75, 4.50],
+  'gpt-5.4-nano': [0.20, 1.25],
+  'gpt-5-mini': [0.25, 2.00],
+  'gpt-5-nano': [0.05, 0.40],
+  'gpt-4.1-mini': [0.40, 1.60],
+  'gpt-4o-mini': [0.15, 0.60],
+}
+// An unlisted model is costed at the dearest listed rate, so the budget
+// stop errs on the side of stopping early.
+const FALLBACK_TRANSCRIBE_USD_PER_MINUTE = 0.006
+const FALLBACK_TEXT_USD_PER_1M: [number, number] = [0.75, 4.50]
 /** Rough conversion for the NZ$ budget. Deliberately on the high side. */
 export const USD_TO_NZD = 1.8
 
-export function estimateTranscribeCostUsd(seconds: number): number {
-  return round6((Math.max(0, seconds) / 60) * PRICE_TRANSCRIBE_USD_PER_MINUTE)
+export function estimateTranscribeCostUsd(seconds: number, model: string = transcribeModel()): number {
+  const rate = TRANSCRIBE_USD_PER_MINUTE[model] ?? FALLBACK_TRANSCRIBE_USD_PER_MINUTE
+  return round6((Math.max(0, seconds) / 60) * rate)
 }
-export function estimateTextCostUsd(inputTokens: number, outputTokens: number): number {
+export function estimateTextCostUsd(inputTokens: number, outputTokens: number, model: string = textModel()): number {
+  const [inRate, outRate] = TEXT_USD_PER_1M[model] ?? FALLBACK_TEXT_USD_PER_1M
   return round6(
-    (Math.max(0, inputTokens) / 1_000_000) * PRICE_TEXT_USD_PER_1M_INPUT +
-    (Math.max(0, outputTokens) / 1_000_000) * PRICE_TEXT_USD_PER_1M_OUTPUT,
+    (Math.max(0, inputTokens) / 1_000_000) * inRate +
+    (Math.max(0, outputTokens) / 1_000_000) * outRate,
   )
 }
 export function usdToNzd(usd: number): number {

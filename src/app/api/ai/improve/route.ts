@@ -9,9 +9,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { authoriseAi } from '@/lib/ai/access'
 import { estimateTextCostUsd, MAX_IMPROVE_CHARS, textModel } from '@/lib/ai/config'
 import {
-  buildImproveMessages, checkFigures, cleanModelOutput, figureWarning,
-  isAiPurpose, isImproveAction, maxOutputTokensFor,
+  buildImproveMessages, cleanModelOutput, isAiPurpose, isImproveAction, maxOutputTokensFor,
 } from '@/lib/ai/improve'
+import { meaningWarning } from '@/lib/ai/meaning-check'
 import { AiProviderError, completeText } from '@/lib/ai/openai'
 import { recordUsage } from '@/lib/ai/usage'
 import { getServiceSupabase } from '@/lib/supabase-service'
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await completeText(buildImproveMessages(text, action, purpose), maxOutputTokensFor(text))
-    const costUsd = estimateTextCostUsd(result.inputTokens, result.outputTokens)
+    const costUsd = estimateTextCostUsd(result.inputTokens, result.outputTokens, result.model)
     const improved = cleanModelOutput(result.text)
 
     if (!improved || result.truncated) {
@@ -67,8 +67,8 @@ export async function POST(request: NextRequest) {
       costUsd, ok: true, durationMs: Date.now() - started,
     })
 
-    // Translation legitimately rewrites number words; still check figures.
-    const warning = figureWarning(checkFigures(text, improved))
+    // The application, not the model, checks that the substance survived.
+    const warning = meaningWarning(text, improved, action)
     return NextResponse.json({ ok: true, text: improved, warning })
   } catch (e) {
     const code = e instanceof AiProviderError ? e.code : 'error'

@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     const seconds = result.seconds ?? clientSeconds
     await recordUsage(svc, {
       ...base, model: result.model, audioSeconds: seconds,
-      costUsd: estimateTranscribeCostUsd(seconds), ok: true, durationMs: Date.now() - started,
+      costUsd: estimateTranscribeCostUsd(seconds, result.model), ok: true, durationMs: Date.now() - started,
     })
     if (!result.text) return fail(422, 'no_speech', 'No speech was picked up. Try again.')
     return NextResponse.json({ ok: true, text: result.text })

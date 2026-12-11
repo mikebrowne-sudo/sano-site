@@ -5,7 +5,7 @@
 // and never leaves the server.
 
 import {
-  OPENAI_BASE_URL, PROVIDER_TIMEOUT_MS, textModel, textReasoningEffort, transcribeModel,
+  openAiBaseUrl, providerTimeoutMs, textModel, textReasoningEffort, transcribeModel,
 } from './config'
 
 export class AiProviderError extends Error {
@@ -24,10 +24,10 @@ function key(): string {
 
 async function call(path: string, init: RequestInit): Promise<unknown> {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), providerTimeoutMs())
   let res: Response
   try {
-    res = await fetch(`${OPENAI_BASE_URL}${path}`, {
+    res = await fetch(`${openAiBaseUrl()}${path}`, {
       ...init,
       headers: { ...(init.headers ?? {}), Authorization: `Bearer ${key()}` },
       signal: controller.signal,
@@ -35,8 +35,8 @@ async function call(path: string, init: RequestInit): Promise<unknown> {
     })
   } catch (e) {
     if (e instanceof AiProviderError) throw e
-    const aborted = e instanceof Error && e.name === 'AbortError'
-    throw new AiProviderError(aborted ? 'timeout' : 'network', 'The AI service did not respond.')
+    // Our own timer is the only thing that aborts this request.
+    throw new AiProviderError(controller.signal.aborted ? 'timeout' : 'network', 'The AI service did not respond.')
   } finally {
     clearTimeout(timer)
   }
@@ -73,7 +73,10 @@ export async function transcribeAudio(input: {
   const form = new FormData()
   form.append('file', input.audio, input.filename)
   form.append('model', model)
-  form.append('language', 'en')
+  // gpt-transcribe takes a different language field; the spelling hint
+  // already steers it to New Zealand English, so only the older models
+  // are sent the explicit language.
+  if (model !== 'gpt-transcribe') form.append('language', 'en')
   form.append('response_format', 'json')
   if (input.hint) form.append('prompt', input.hint)
 

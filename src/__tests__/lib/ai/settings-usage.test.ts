@@ -30,8 +30,10 @@ describe('AI settings', () => {
 
 describe('cost estimates', () => {
   it('prices a minute of audio and a rewrite', () => {
-    expect(estimateTranscribeCostUsd(60)).toBeCloseTo(0.003, 6)
-    expect(estimateTextCostUsd(1_000_000, 1_000_000)).toBeCloseTo(2.25, 6)
+    expect(estimateTranscribeCostUsd(60, 'gpt-transcribe')).toBeCloseTo(0.0045, 6)
+    expect(estimateTranscribeCostUsd(60, 'some-future-model')).toBeCloseTo(0.006, 6)
+    expect(estimateTextCostUsd(1_000_000, 1_000_000, 'gpt-5-mini')).toBeCloseTo(2.25, 6)
+    expect(estimateTextCostUsd(1_000_000, 1_000_000, 'some-future-model')).toBeCloseTo(5.25, 6)
   })
 })
 
