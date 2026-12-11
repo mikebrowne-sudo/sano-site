@@ -76,7 +76,7 @@ const ACTION_BRIEF: Record<ImproveAction, string> = {
 // What one tap of the sparkle produces, by field. The aim is text that is
 // ready to use with little or no editing, not a grammar pass. Every style
 // only rearranges and rewords what is already there.
-const SHORT = 'FIRST decide the size: if the text mentions fewer than three separate items or tasks, do not use any headings or lists at all. Write one or two plain sentences (with the price on its own last line if there is one) and stop. Never pad a short text out.'
+const SHORT = 'FIRST count the separate pieces of work or separate facts in the text. Things joined by commas or "and" count separately ("vacuum, mop and empty bins" is three). If there are ONE or TWO, do not use any headings or lists: write one or two plain sentences (with the price on its own last line if there is one) and stop. If there are THREE OR MORE, you must use the layout described here. Never pad a short text out.'
 const TIDY = "Write common shorthand out in full where the meaning is certain (bed to bedroom, bath to bathroom, mins to minutes), capitalise people's names and place names, and add missing apostrophes."
 const IMPROVE_STYLE: Record<AiPurpose, string> = {
   quote_description: [
@@ -111,7 +111,7 @@ const IMPROVE_STYLE: Record<AiPurpose, string> = {
   staff_instructions: [
     'Rewrite it as clear instructions for the cleaner, easy to follow on a phone.',
     'One instruction per line, each starting with "- ". Start with a verb where it reads naturally.',
-    'A "do not" or "don\'t" in the text stays a "Do not" line about the same thing: write "- Do not let Milo out", never the opposite phrasing "- Keep Milo inside". "Skip" stays "Skip".',
+    'A "do not" or "don\'t" in the text stays a "Do not" line about the same thing: for "dog on site called Milo dont let him out" write "- Dog on site called Milo. Do not let him out.", never the opposite phrasing "- Keep Milo inside", and never drop what something is (that Milo is a dog). "Skip" stays "Skip".',
     'A plain fact (for example "the alarm is off") stays a plain statement; do not turn it into an instruction.',
     'Keep names (including pets), quantities, times and where things are exactly as written. Direct and plain, no softening.',
     TIDY,
