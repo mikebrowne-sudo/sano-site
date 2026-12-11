@@ -4,7 +4,7 @@ import { collectInvoiceByAutopay } from '@/lib/autopay'
 import { getServiceSupabase } from '@/lib/supabase-service'
 import { assertAdminAction } from '@/lib/require-admin'
 
-import { invoiceTotalInclGst, type InvoiceAmountFields } from '@/lib/invoice-balance'
+import { invoiceBalanceDue, loadAllocatedByInvoice, type InvoiceAmountFields } from '@/lib/invoice-balance'
 import { createClient } from '@/lib/supabase-server'
 import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
@@ -153,8 +153,12 @@ export async function sendInvoiceEmail(input: SendInvoiceInput) {
 
     if (full?.client_id && full.clients) {
       const client = full.clients as unknown as { name: string | null; phone: string | null }
-      // What the customer actually pays — GST-exclusive invoices add 15%.
-      const total  = invoiceTotalInclGst(full as InvoiceAmountFields)
+      // What the customer still has to pay: GST-exclusive invoices add 15%,
+      // and anything already received (a part payment) comes off. A re-sent,
+      // part-paid invoice texts the balance, matching the email.
+      const allocated = await loadAllocatedByInvoice(supabase, [input.invoice_id])
+      const total = invoiceBalanceDue(full as InvoiceAmountFields, allocated.get(input.invoice_id) ?? 0)
+      if (total <= 0) throw new Error('skip sms: nothing owing')
 
       const dueLabel = full.due_date
         ? new Date(full.due_date).toLocaleDateString('en-NZ', {

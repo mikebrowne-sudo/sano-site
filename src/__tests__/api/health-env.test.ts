@@ -45,6 +45,9 @@ describe('GET /api/health/env', () => {
       ai_key_present: true, ai_usable_here: false, ai_switched_on: false,
       preview_only_settings_visible: ['OPENAI_API_KEY', 'SANO_TEST_INBOX'],
     })
+    // describes the secret without revealing it
+    expect(body.ai_key_shape).toMatchObject({ present: true, length: 15, looks_like_a_real_key: false })
+    expect(body.ai_key_shape.fingerprint).toMatch(/^[0-9a-f]{8}$/)
     const text = JSON.stringify(body)
     expect(text).not.toContain('sk-secret-value')
     expect(text).not.toContain('inbox@example.com')
