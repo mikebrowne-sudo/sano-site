@@ -45,9 +45,27 @@ export function providerTimeoutMs(): number {
   return Number.isFinite(n) && n > 0 ? n : PROVIDER_TIMEOUT_MS
 }
 
-/** True when the server holds a provider key. Never exposes the key. */
-export function aiConfigured(): boolean {
+/** True when a provider key is visible to this code. Never exposes the key. */
+export function aiKeyPresent(): boolean {
   return !!process.env.OPENAI_API_KEY?.trim()
+}
+
+/**
+ * Is this environment allowed to use AI at all?
+ *
+ * A test environment is. The live site is only when AI_PRODUCTION_ENABLED
+ * is exactly "true", a deliberate switch set at go-live. This exists because
+ * a key saved for deploy previews only was found to be visible to production
+ * code (2026-12-11): the hosting platform's per-context settings are not
+ * relied on to keep a key out of production.
+ */
+export function aiAllowedHere(): boolean {
+  return process.env.NEXT_PUBLIC_SANO_ENV === 'test' || process.env.AI_PRODUCTION_ENABLED === 'true'
+}
+
+/** True when AI can actually be used here: a key is present AND this environment is allowed to use it. */
+export function aiConfigured(): boolean {
+  return aiKeyPresent() && aiAllowedHere()
 }
 
 // ── Estimated prices (USD) ────────────────────────────────────────────

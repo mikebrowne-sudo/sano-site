@@ -10,7 +10,9 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getStripeMode } from '@/lib/stripe'
-import { aiConfigured } from '@/lib/ai/config'
+import { aiConfigured, aiKeyPresent } from '@/lib/ai/config'
+import { createClient as createSessionClient } from '@/lib/supabase-server'
+import { isAdminUser } from '@/lib/is-admin'
 import { loadAiSettings } from '@/lib/ai/settings'
 import { isProductionDatabase, isTestEnv, supabaseUrl, TEST_SUPABASE_REF } from '@/lib/test-env'
 
@@ -28,7 +30,20 @@ async function keyWorks(url: string, key: string | undefined): Promise<boolean> 
   }
 }
 
+// Settings that are saved for deploy previews only. If any shows up in the
+// live site's runtime, the hosting platform is leaking them across contexts.
+const PREVIEW_ONLY = ['OPENAI_API_KEY', 'SANO_TEST_INBOX']
+
 export async function GET() {
+  // Administrators only. /api/health stays public for uptime checks.
+  try {
+    const session = createSessionClient()
+    const { data: { user } } = await session.auth.getUser()
+    if (!isAdminUser(user)) return NextResponse.json({ ok: false, error: 'Not available.' }, { status: 401 })
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Not available.' }, { status: 401 })
+  }
+
   const test = isTestEnv()
   let url: string | null = null
   let refused: string | null = null
@@ -65,8 +80,10 @@ export async function GET() {
       stripe: getStripeMode(),
       email: test ? (inbox ? 'test inbox only' : 'not sent') : 'live',
       sms: test ? 'not sent' : 'live',
-      ai_key_present: aiConfigured(),
+      ai_key_present: aiKeyPresent(),
+      ai_usable_here: aiConfigured(),
       ai_switched_on: !!aiSettings?.ai_enabled,
+      preview_only_settings_visible: PREVIEW_ONLY.filter((k) => !!process.env[k]?.trim()),
       site_url: process.env.NEXT_PUBLIC_SITE_URL ?? null,
       commit: process.env.BUILD_COMMIT || null,
     },
