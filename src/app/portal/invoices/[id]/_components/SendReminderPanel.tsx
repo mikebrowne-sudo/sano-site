@@ -64,6 +64,8 @@ export function SendReminderPanel({
   const [subject, setSubject] = useState(draft.subject)
   const [message, setMessage] = useState(draft.message)
   const [error, setError] = useState<string | null>(null)
+  /** A reminder/statement went out in the last 15 min — the next Send goes through anyway. */
+  const [needsConfirm, setNeedsConfirm] = useState(false)
   const [sentStage, setSentStage] = useState<number | null>(null)
   const [isPending, startTransition] = useTransition()
   const [preview, setPreview] = useState(false)
@@ -87,9 +89,13 @@ export function SendReminderPanel({
         cc: cc.length > 0 ? cc : undefined,
         subject,
         message,
+        confirmResend: needsConfirm,
       })
-      if ('error' in res) setError(res.error)
-      else {
+      if ('error' in res) {
+        setError(res.error)
+        setNeedsConfirm(!!res.confirmResend)
+      } else {
+        setNeedsConfirm(false)
         setSentStage(res.stage)
         setOpen(false)
       }
@@ -222,9 +228,9 @@ export function SendReminderPanel({
               />
             )}
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className={needsConfirm ? 'text-sm text-amber-800 bg-amber-50 rounded-lg px-3 py-2' : 'text-sm text-red-600'}>{error}</p>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-4 py-2.5 text-sm text-sage-600 hover:bg-sage-50">
+            <button type="button" onClick={() => { setOpen(false); setNeedsConfirm(false); setError(null) }} className="rounded-lg px-4 py-2.5 text-sm text-sage-600 hover:bg-sage-50">
               Cancel
             </button>
             <button
@@ -234,7 +240,7 @@ export function SendReminderPanel({
               className="inline-flex items-center gap-2 rounded-lg bg-sage-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-sage-700 disabled:opacity-50"
             >
               <BellRing size={16} />
-              {isPending ? 'Sending…' : `Send ${REMINDER_LABEL[stage].toLowerCase()}`}
+              {isPending ? 'Sending…' : needsConfirm ? 'Yes, send another' : `Send ${REMINDER_LABEL[stage].toLowerCase()}`}
             </button>
           </div>
         </div>

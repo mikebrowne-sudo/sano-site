@@ -9,11 +9,11 @@ import { taskPath } from '@/lib/accounts-tasks/links'
 
 const money = (n: number) => new Intl.NumberFormat('en-NZ', { style: 'currency', currency: 'NZD' }).format(n)
 
-export function TaskRow({ task }: { task: AccountsTask }) {
+export function TaskRow({ task, test = false }: { task: AccountsTask; test?: boolean }) {
   const d = describeTask(task)
   return (
     <Link
-      href={taskPath(task)}
+      href={taskPath(task, { test })}
       className="flex items-center gap-3 px-4 py-3 min-h-[56px] hover:bg-sage-50 active:bg-sage-100 transition-colors"
     >
       <div className="min-w-0 flex-1">

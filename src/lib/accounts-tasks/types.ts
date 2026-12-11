@@ -77,3 +77,10 @@ export interface AccountsTaskList {
 
 /** Needs-checking items older than this go in "Old records to tidy up". */
 export const OLD_TASK_DAYS = 90
+
+/**
+ * Which records the list is built from. 'live' = real work (is_test = false).
+ * 'test' = only is_test records, for the admin test view (/portal/accounts?test=1)
+ * so every button can be tried without touching real customers or money.
+ */
+export type RecordScope = 'live' | 'test'

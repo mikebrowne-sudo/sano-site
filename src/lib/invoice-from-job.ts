@@ -12,14 +12,14 @@ import { applyQuoteCardPayment } from '@/lib/card-payments'
 export async function createInvoiceFromJobCore(
   supabase: SupabaseClient,
   jobId: string,
-): Promise<{ invoiceId: string } | { error: string }> {
+): Promise<{ invoiceId: string } | { error: string; existingInvoiceId?: string }> {
 
   // 1. Load job — service date sources (completed_at preferred over
   //    scheduled_date so a re-scheduled job invoices for the latest
   //    date, not the original quoted one) + payment context.
   const { data: job, error: jErr } = await supabase
     .from('jobs')
-    .select('client_id, quote_id, invoice_id, title, description, address, scheduled_date, completed_at, job_price, payment_status, client_reference, requires_po')
+    .select('client_id, quote_id, invoice_id, title, description, address, scheduled_date, completed_at, job_price, payment_status, client_reference, requires_po, is_test')
     .eq('id', jobId)
     .single()
 
@@ -165,11 +165,24 @@ export async function createInvoiceFromJobCore(
       // the invoice (covers the Quote → Job → Invoice path).
       client_reference: (job as { client_reference?: string | null }).client_reference ?? null,
       requires_po: (job as { requires_po?: boolean | null }).requires_po ?? false,
+      // A test job makes a test invoice — never a live one in real lists/totals.
+      is_test: (job as { is_test?: boolean | null }).is_test ?? false,
     })
     .select('id')
     .single()
 
   if (iErr || !invoice) {
+    // invoices_one_live_per_job: someone else (or a double-click) created the
+    // job's invoice a moment ago. Say so and point at it — don't make a second.
+    if (iErr?.code === '23505' && /invoices_one_live_per_job/.test(iErr.message ?? '')) {
+      const { data: existing } = await supabase.from('invoices')
+        .select('id, invoice_number').eq('job_id', jobId).is('deleted_at', null).maybeSingle()
+      const ex = existing as { id: string; invoice_number: string | null } | null
+      return {
+        error: `${ex?.invoice_number ?? 'An invoice'} was already created for this job a moment ago — open it instead of making another.`,
+        existingInvoiceId: ex?.id,
+      }
+    }
     return { error: `Failed to create invoice: ${iErr?.message}` }
   }
 

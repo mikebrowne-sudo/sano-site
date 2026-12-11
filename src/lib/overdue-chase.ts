@@ -64,8 +64,8 @@ type Extra = InvoiceContactRow & {
   clients: { name: string | null; phone: string | null } | Array<{ name: string | null; phone: string | null }> | null
 }
 
-export async function loadOverdueByClient(supabase: SupabaseClient, today: string): Promise<OverdueClientGroup[]> {
-  const candidates = await loadReminderCandidates(supabase, today)
+export async function loadOverdueByClient(supabase: SupabaseClient, today: string, scope: 'live' | 'test' = 'live'): Promise<OverdueClientGroup[]> {
+  const candidates = await loadReminderCandidates(supabase, today, undefined, scope)
   if (candidates.length === 0) return []
 
   const { data, error } = await supabase.from('invoices')
@@ -78,7 +78,7 @@ export async function loadOverdueByClient(supabase: SupabaseClient, today: strin
   const rows: OverdueRow[] = []
   for (const c of candidates) {
     const x = extra.get(c.invoiceId)
-    if (!x || x.is_test) continue
+    if (!x || !!x.is_test !== (scope === 'test')) continue
     const client = Array.isArray(x.clients) ? x.clients[0] ?? null : x.clients
     rows.push({
       invoiceId: c.invoiceId,

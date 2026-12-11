@@ -73,11 +73,11 @@ type Row = InvoiceAmountFields & {
   clients: { name: string | null; phone: string | null } | Array<{ name: string | null; phone: string | null }> | null
 }
 
-export async function loadPaidWithoutMoney(supabase: SupabaseClient): Promise<PaidNoMoney[]> {
+export async function loadPaidWithoutMoney(supabase: SupabaseClient, scope: 'live' | 'test' = 'live'): Promise<PaidNoMoney[]> {
   const [paid, allocs, lastBank, confirmed] = await Promise.all([
     supabase.from('invoices')
       .select('id, invoice_number, status, date_paid, date_issued, service_address, stripe_payment_intent_id, autopay_status, base_price, discount, gst_included, invoice_items ( price ), clients ( name, phone )')
-      .is('deleted_at', null).eq('is_test', false).eq('status', 'paid'),
+      .is('deleted_at', null).eq('is_test', scope === 'test').eq('status', 'paid'),
     // All live allocations (a few hundred rows) — cheaper and safer than an
     // .in() over every paid invoice id.
     supabase.from('invoice_payment_allocations').select('invoice_id').is('reversed_at', null),

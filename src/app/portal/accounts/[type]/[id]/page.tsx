@@ -1,22 +1,36 @@
 // One Accounts to-do task: what to do, why it's listed, the record, the best
-// next step and the alternatives. Email links land here, so an old link for
-// something already sorted gets a friendly "already sorted" + next task, and a
-// record whose work has moved on (job → draft invoice) shows its current task.
-// It never says "sorted" if the part of the list it depends on failed to load.
+// next step (a button, where it can be done here) and the alternatives, plus
+// recent activity so Mike and Carol can see if the other already acted.
+//
+// Email links land here, so an old link for something already sorted gets a
+// friendly "already sorted" + next task, and a record whose work has moved on
+// (job → draft invoice) shows its current task. It never says "sorted" if the
+// part of the list it depends on failed to load.
+//
+// ?test=1 = the admin test view: only is_test records (see the seed SQL in
+// docs/db/2026-12-11-accounts-todo-test-records.sql).
 
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Phone } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, FlaskConical, Phone } from 'lucide-react'
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
 import { nzToday } from '@/lib/nz-date'
 import { loadAccountsTasks } from '@/lib/accounts-tasks/load'
-import { describeTask } from '@/lib/accounts-tasks/describe'
-import { ACCOUNTS_LIST_PATH, findTaskForRecord, nextTask, taskPath, type RecordType } from '@/lib/accounts-tasks/links'
+import { describeTask, type TaskDescription } from '@/lib/accounts-tasks/describe'
+import { findTaskForRecord, listPath, nextTask, taskPath, type RecordType } from '@/lib/accounts-tasks/links'
 import type { AccountsTask, TaskSection } from '@/lib/accounts-tasks/types'
+import { bankWindow, loadBankCandidates, loadCoverCandidates, shiftDays, type BankCandidate, type CoverCandidate } from '@/lib/accounts-tasks/candidates'
+import { activityLabel, loadActivity } from '@/lib/accounts-tasks/activity'
+import { loadStaffNames } from '@/lib/staff-names'
 import { REMINDER_LABEL, type ReminderStage } from '@/lib/invoice-reminders'
+import { PaidNoMoneyPanel } from '@/app/portal/invoices/[id]/_components/PaidNoMoneyPanel'
 import { money } from '../../_components/TaskRow'
 import { loadSortedState } from './_sorted'
+import { BankMatchList, JobActions } from './_components/TaskActions'
+
+// Matching a bank payment runs the reconciliation in this page's action.
+export const maxDuration = 60
 
 const SECTIONS_FOR: Record<RecordType, TaskSection[]> = {
   job: ['jobs', 'drafts'],
@@ -25,25 +39,35 @@ const SECTIONS_FOR: Record<RecordType, TaskSection[]> = {
 }
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Pacific/Auckland' })
+const fmtWhen = (iso: string) => new Date(iso).toLocaleString('en-NZ', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Auckland' })
 
-export default async function AccountsTaskPage({ params }: { params: { type: string; id: string } }) {
+type Supabase = ReturnType<typeof createClient>
+
+export default async function AccountsTaskPage({ params, searchParams }: {
+  params: { type: string; id: string }
+  searchParams?: { test?: string }
+}) {
   const type = params.type as RecordType
   if (type !== 'job' && type !== 'invoice' && type !== 'customer') notFound()
   let id = params.id
   try { id = decodeURIComponent(params.id) } catch { /* malformed link — use as-is */ }
+  const test = searchParams?.test === '1'
 
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!isAdminUser(user)) redirect('/portal')
 
-  const list = await loadAccountsTasks(supabase, nzToday())
+  const today = nzToday()
+  const list = await loadAccountsTasks(supabase, today, test ? 'test' : 'live')
   const found = findTaskForRecord(list.tasks, type, id)
 
   if (!found) {
+    // A test record opened without ?test=1 (e.g. via the return bar) belongs in the test view.
+    if (!test && await isTestRecord(supabase, type, id)) redirect(`${listPath(false)}/${type}/${encodeURIComponent(id)}?test=1`)
     const failed = !list.dataVisible || list.problems.some((p) => SECTIONS_FOR[type].includes(p.section))
     if (failed) {
       return (
-        <Shell>
+        <Shell test={test}>
           <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-5 text-red-800">
             <p className="flex items-center gap-2 font-semibold"><AlertTriangle size={18} /> Couldn’t check this one right now</p>
             <p className="text-sm mt-1">Part of the accounts list didn’t load, so we can’t tell whether this is sorted. Refresh to try again — if it keeps happening, tell Mike.</p>
@@ -51,17 +75,21 @@ export default async function AccountsTaskPage({ params }: { params: { type: str
         </Shell>
       )
     }
-    const sorted = await loadSortedState(supabase, type, id)
+    const [sorted, activity] = await Promise.all([
+      loadSortedState(supabase, type, id),
+      loadActivityWithNames(supabase, [id], user?.id ?? null),
+    ])
     const next = nextTask(list.tasks, { key: `${type}:${id}` })
     return (
-      <Shell>
+      <Shell test={test}>
         <div className="rounded-xl border border-sage-200 bg-sage-50 px-5 py-6 text-center">
           <CheckCircle2 size={30} className="mx-auto text-sage-500 mb-2" />
-          <p className="text-lg font-semibold text-sage-800">This one’s already sorted</p>
+          <p className="text-lg font-semibold text-sage-800">This one’s sorted</p>
           <p className="text-sm text-sage-600 mt-1">{sorted.message}</p>
           {sorted.href && <Link href={sorted.href} className="inline-block mt-2 text-sm text-sage-700 underline">{sorted.linkLabel ?? 'Open it'}</Link>}
         </div>
-        <NextAndBack next={next} />
+        <Activity rows={activity} />
+        <NextAndBack next={next} test={test} />
       </Shell>
     )
   }
@@ -70,10 +98,14 @@ export default async function AccountsTaskPage({ params }: { params: { type: str
   const d = describeTask(task)
   const position = list.tasks.findIndex((t) => t.key === task.key) + 1
   const next = nextTask(list.tasks, task)
-  const extras = await loadExtras(supabase, task)
+  const [extras, activity, actions] = await Promise.all([
+    loadExtras(supabase, task),
+    loadActivityWithNames(supabase, entityIdsFor(task), user?.id ?? null),
+    loadActionPanel(supabase, task, d, today, test),
+  ])
 
   return (
-    <Shell position={`${position} of ${list.tasks.length}`}>
+    <Shell test={test} position={`${position} of ${list.tasks.length}`}>
       {moved && (
         <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-2 mb-4 text-sm text-amber-800">
           {movedNote(task, id)}
@@ -99,38 +131,181 @@ export default async function AccountsTaskPage({ params }: { params: { type: str
           {extras}
         </div>
 
-        <div className="px-5 pb-5">
-          <Link
-            href={d.primary.href}
-            className="flex items-center justify-center gap-2 w-full rounded-lg bg-sage-600 hover:bg-sage-700 text-white font-semibold px-4 py-3.5 text-base transition-colors"
-          >
-            {d.primary.label} <ArrowRight size={18} />
-          </Link>
-          {d.primary.hint && <p className="text-xs text-sage-500 text-center mt-2">{d.primary.hint}</p>}
-
-          {d.others.length > 0 && (
-            <details className="mt-4 rounded-lg border border-gray-100">
-              <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-sage-700 flex items-center justify-between">
-                Other options <ChevronDown size={16} />
-              </summary>
-              <div className="border-t border-gray-100 divide-y divide-gray-100">
-                {d.others.map((o) => (
-                  <Link key={o.label} href={o.href} className="flex items-start gap-2 px-4 py-3 hover:bg-sage-50 text-sm">
-                    {o.href.startsWith('tel:') ? <Phone size={15} className="mt-0.5 text-sage-500" /> : <ArrowRight size={15} className="mt-0.5 text-sage-500" />}
-                    <span>
-                      <span className="font-medium text-sage-800">{o.label}</span>
-                      {o.hint && <span className="block text-xs text-sage-500">{o.hint}</span>}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </details>
-          )}
-        </div>
+        {actions ?? <LinkActions d={d} />}
       </div>
 
-      <NextAndBack next={next} />
+      <Activity rows={activity} />
+      <NextAndBack next={next} test={test} />
     </Shell>
+  )
+}
+
+/** Hand-off tasks (send a draft, chase overdue): the main step opens the page where it's done. */
+function LinkActions({ d, children }: { d: TaskDescription; children?: React.ReactNode }) {
+  return (
+    <div className="px-5 pb-5">
+      <Link
+        href={d.primary.href}
+        className="flex items-center justify-center gap-2 w-full rounded-lg bg-sage-600 hover:bg-sage-700 text-white font-semibold px-4 py-3.5 text-base transition-colors"
+      >
+        {d.primary.label} <ArrowRight size={18} />
+      </Link>
+      {d.primary.hint && <p className="text-xs text-sage-500 text-center mt-2">{d.primary.hint}</p>}
+      {children}
+      {d.others.length > 0 && (
+        <details className="mt-4 rounded-lg border border-gray-100">
+          <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-sage-700 flex items-center justify-between">
+            Other options <ChevronDown size={16} />
+          </summary>
+          <div className="border-t border-gray-100 divide-y divide-gray-100">
+            {d.others.map((o) => (
+              <Link key={o.label} href={o.href} className="flex items-start gap-2 px-4 py-3 hover:bg-sage-50 text-sm">
+                {o.href.startsWith('tel:') ? <Phone size={15} className="mt-0.5 text-sage-500" /> : <ArrowRight size={15} className="mt-0.5 text-sage-500" />}
+                <span>
+                  <span className="font-medium text-sage-800">{o.label}</span>
+                  {o.hint && <span className="block text-xs text-sage-500">{o.hint}</span>}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  )
+}
+
+/** The in-page buttons for tasks that can be done right here; null = use the hand-off links. */
+async function loadActionPanel(supabase: Supabase, task: AccountsTask, d: TaskDescription, today: string, test: boolean): Promise<React.ReactNode | null> {
+  switch (task.kind) {
+    case 'invoice_job':
+    case 'confirm_job':
+    case 'maybe_billed': {
+      const j = task.job
+      const candidates: CoverCandidate[] | null = task.kind === 'confirm_job'
+        ? []
+        : await loadCoverCandidates(supabase as never, j.id).catch(() => null)
+      return (
+        <>
+          <JobActions jobId={j.id} kind={task.kind} hasPrice={j.jobPrice != null} editHref={`/portal/jobs/${j.id}/edit?from=accounts`} candidates={candidates} />
+          {task.kind === 'maybe_billed' && d.primary.href.startsWith('/portal/invoices?') && (
+            <p className="px-5 pb-4 text-xs text-sage-500">
+              Not listed? <Link href={d.primary.href} className="underline">Search all invoices for this address</Link>.
+            </p>
+          )}
+        </>
+      )
+    }
+    case 'payment_not_found': {
+      const p = task.payment
+      const anchor = (p.datePaid ?? today).slice(0, 10)
+      const w = bankWindow('paid', anchor, today)
+      const bank: BankCandidate[] | null = test ? [] : await loadBankCandidates(supabase as never, { amount: p.total, anchor, ...w }).catch(() => null)
+      return (
+        <div className="px-5 pb-5 space-y-4">
+          <Step n={1} title="Look for it in the bank" hint={`Unmatched bank payments of ${money(p.total)} around ${p.datePaid ? fmtDate(p.datePaid) : 'that date'}.`}>
+            <BankMatchList invoiceId={p.invoiceId} invoiceNumber={p.invoiceNumber} amount={p.total} candidates={bank} testMode={test} />
+          </Step>
+          <Step n={2} title="Card payment" hint="Checked automatically — no card or direct-debit payment was found for this invoice." />
+          <Step n={3} title="Not in the bank? Say what happened" hint="Paid in cash or to a personal account — or not paid at all.">
+            <PaidNoMoneyPanel invoiceId={p.invoiceId} neverIssued={p.neverIssued} confirmed={null} />
+          </Step>
+          <Link href={`/portal/invoices/${p.invoiceId}?from=accounts`} className="inline-flex items-center gap-1 text-sm text-sage-700 underline">Open the invoice <ArrowRight size={14} /></Link>
+        </div>
+      )
+    }
+    case 'chase_overdue': {
+      if (test) return <LinkActions d={d} />
+      // A payment may already be in the bank: check each invoice before chasing.
+      const found = await Promise.all(task.customer.invoices.map(async (i) => {
+        const due = shiftDays(today, -i.daysOverdue)
+        const w = bankWindow('overdue', due, today)
+        const c = await loadBankCandidates(supabase as never, { amount: i.amount, anchor: due, ...w }).catch(() => [])
+        return { invoice: i, candidates: c }
+      }))
+      const withMatches = found.filter((f) => f.candidates.length > 0)
+      if (withMatches.length === 0) return <LinkActions d={d} />
+      return (
+        <LinkActions d={d}>
+          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+            <p className="text-sm font-semibold text-amber-900">Possible payment found — check before chasing</p>
+            <div className="mt-2 space-y-3">
+              {withMatches.map((f) => (
+                <div key={f.invoice.invoiceId}>
+                  <p className="text-xs font-medium text-amber-900 mb-1">{f.invoice.invoiceNumber} · {money(f.invoice.amount)}</p>
+                  <BankMatchList invoiceId={f.invoice.invoiceId} invoiceNumber={f.invoice.invoiceNumber} amount={f.invoice.amount} candidates={f.candidates} testMode={false} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </LinkActions>
+      )
+    }
+    default:
+      return null
+  }
+}
+
+function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children?: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border border-gray-100 px-4 py-3">
+      <p className="text-sm font-semibold text-sage-800"><span className="text-sage-500 mr-1">{n}.</span>{title}</p>
+      {hint && <p className="text-xs text-sage-500 mt-0.5">{hint}</p>}
+      {children && <div className="mt-3">{children}</div>}
+    </div>
+  )
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** True when the record is test data (a test customer = one with only test invoices). */
+async function isTestRecord(supabase: Supabase, type: RecordType, id: string): Promise<boolean> {
+  if (!UUID.test(id)) return false
+  if (type === 'job' || type === 'invoice') {
+    const { data } = await supabase.from(type === 'job' ? 'jobs' : 'invoices').select('is_test').eq('id', id).maybeSingle()
+    return !!(data as { is_test?: boolean } | null)?.is_test
+  }
+  const [{ count: tests }, { count: live }] = await Promise.all([
+    supabase.from('invoices').select('id', { count: 'exact', head: true }).eq('client_id', id).eq('is_test', true),
+    supabase.from('invoices').select('id', { count: 'exact', head: true }).eq('client_id', id).eq('is_test', false),
+  ])
+  return (tests ?? 0) > 0 && (live ?? 0) === 0
+}
+
+function entityIdsFor(task: AccountsTask): string[] {
+  switch (task.kind) {
+    case 'send_draft': return [task.draft.invoiceId, task.draft.jobId ?? '']
+    case 'payment_not_found': return [task.payment.invoiceId]
+    case 'chase_overdue': return [task.customer.clientKey, ...task.customer.invoices.map((i) => i.invoiceId)]
+    default: return [task.job.id, task.job.invoiceId ?? '']
+  }
+}
+
+interface ActivityView { label: string; at: string; who: string | null }
+
+async function loadActivityWithNames(supabase: Supabase, ids: string[], myId: string | null): Promise<ActivityView[]> {
+  const rows = await loadActivity(supabase as never, ids)
+  const names = await loadStaffNames(rows.map((r) => r.by))
+  return rows.map((r) => ({
+    label: activityLabel(r.action, r.reason),
+    at: r.at,
+    who: r.by && r.by === myId ? 'you' : r.by ? names.get(r.by) ?? null : null,
+  }))
+}
+
+function Activity({ rows }: { rows: ActivityView[] }) {
+  if (rows.length === 0) return null
+  return (
+    <div className="mt-4 rounded-xl border border-gray-100 bg-white px-5 py-4">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sage-500 mb-2">Recent activity</p>
+      <ul className="space-y-1.5">
+        {rows.map((r, i) => (
+          <li key={`${r.at}-${i}`} className="text-sm text-sage-700">
+            {r.label}
+            <span className="text-xs text-sage-500"> · {fmtWhen(r.at)}{r.who ? ` · ${r.who}` : ''}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -145,11 +320,16 @@ function movedNote(task: AccountsTask, id: string): string {
   return 'This has moved on since that link was sent — here’s what it needs now.'
 }
 
-function Shell({ children, position }: { children: React.ReactNode; position?: string }) {
+function Shell({ children, position, test }: { children: React.ReactNode; position?: string; test: boolean }) {
   return (
     <div className="max-w-xl">
+      {test && (
+        <p className="mb-3 flex items-center gap-2 rounded-lg bg-violet-50 border border-violet-200 px-3 py-2 text-sm text-violet-800">
+          <FlaskConical size={15} /> Test view — test records only. Emails go to the test customer’s address.
+        </p>
+      )}
       <div className="flex items-center justify-between mb-4">
-        <Link href={ACCOUNTS_LIST_PATH} className="inline-flex items-center gap-1.5 text-sm text-sage-600 hover:text-sage-800">
+        <Link href={listPath(test)} className="inline-flex items-center gap-1.5 text-sm text-sage-600 hover:text-sage-800">
           <ArrowLeft size={16} /> Accounts to-do
         </Link>
         {position && <span className="text-xs text-sage-500">{position}</span>}
@@ -159,19 +339,20 @@ function Shell({ children, position }: { children: React.ReactNode; position?: s
   )
 }
 
-function NextAndBack({ next }: { next: AccountsTask | null }) {
+function NextAndBack({ next, test }: { next: AccountsTask | null; test: boolean }) {
+  const nd = next ? describeTask(next) : null
   return (
     <div className="mt-4 flex flex-col sm:flex-row gap-2">
-      {next && (
-        <Link href={taskPath(next)} className="flex-1 flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 hover:bg-sage-50">
+      {next && nd && (
+        <Link href={taskPath(next, { test })} className="flex-1 flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 hover:bg-sage-50">
           <span className="min-w-0">
             <span className="block text-[11px] font-semibold uppercase tracking-wide text-sage-500">Next task</span>
-            <span className="block text-sm font-medium text-sage-800 truncate">{describeTask(next).what} — {describeTask(next).title}</span>
+            <span className="block text-sm font-medium text-sage-800 truncate">{nd.what} — {nd.title}</span>
           </span>
           <ArrowRight size={16} className="text-sage-500 shrink-0" />
         </Link>
       )}
-      <Link href={ACCOUNTS_LIST_PATH} className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-sage-700 hover:bg-sage-50">
+      <Link href={listPath(test)} className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-sage-700 hover:bg-sage-50">
         Back to the list
       </Link>
     </div>
@@ -179,7 +360,7 @@ function NextAndBack({ next }: { next: AccountsTask | null }) {
 }
 
 /** Extra facts on the record card: reminder history for overdue, the archived invoice for may-be-billed. */
-async function loadExtras(supabase: ReturnType<typeof createClient>, task: AccountsTask): Promise<React.ReactNode> {
+async function loadExtras(supabase: Supabase, task: AccountsTask): Promise<React.ReactNode> {
   if (task.kind === 'chase_overdue') {
     const ids = task.customer.invoices.map((i) => i.invoiceId)
     const { data } = await supabase.from('invoice_reminders').select('invoice_id, stage, sent_at').in('invoice_id', ids).order('sent_at', { ascending: false })
