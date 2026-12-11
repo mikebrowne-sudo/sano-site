@@ -5,6 +5,7 @@
 // the public quote-accept / share-page view-tracker flows.
 //
 // Never import this from a client component or expose the key. Server
+import { supabaseUrl } from '@/lib/test-env'
 // actions only.
 
 import { createClient } from '@supabase/supabase-js'
@@ -17,7 +18,7 @@ const noStoreFetch: typeof fetch = (input, init) => fetch(input, { ...init, cach
 
 export function getServiceSupabase() {
   return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    supabaseUrl(),
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: noStoreFetch } },
   )

@@ -6,7 +6,7 @@ import { assertAdminAction } from '@/lib/require-admin'
 
 import { invoiceTotalInclGst, type InvoiceAmountFields } from '@/lib/invoice-balance'
 import { createClient } from '@/lib/supabase-server'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { sendNotification } from '@/lib/notifications/send'

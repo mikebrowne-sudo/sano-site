@@ -11,7 +11,7 @@
 
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { createClient } from '@/lib/supabase-server'
 import { getServiceSupabase } from '@/lib/supabase-service'
 import { assertAdminAction } from '@/lib/require-admin'

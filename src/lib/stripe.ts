@@ -1,8 +1,14 @@
 import Stripe from 'stripe'
+import { isTestEnv } from './test-env'
 
 let stripeInstance: Stripe | null = null
 
 export function getStripe(): Stripe {
+  // A test environment must never be able to charge a real card or bank
+  // account. Only Stripe test-mode keys are accepted there.
+  if (isTestEnv() && getStripeMode() === 'live') {
+    throw new Error('Refusing to use a LIVE Stripe key in a test environment. Set a Stripe test-mode key for deploy previews.')
+  }
   if (!stripeInstance) {
     stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY!, {
       apiVersion: '2026-03-25.dahlia',

@@ -3,7 +3,7 @@
 // records the outcome. Never changes statement state.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SB = SupabaseClient<any, 'public'>

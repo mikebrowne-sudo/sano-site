@@ -14,6 +14,14 @@
   # deliberately, never by surprise.
   NODE_VERSION = "22"
 
+# Deploy previews that are switched to the TEST environment
+# (NEXT_PUBLIC_SANO_ENV=test, set in the Netlify UI for the deploy-preview
+# context) build with their own address as the site URL, so links in test
+# emails, PDF renders and auth redirects stay inside the preview and never
+# point at sano.nz. Previews without the switch build exactly as before.
+[context.deploy-preview]
+  command = "if [ \"$NEXT_PUBLIC_SANO_ENV\" = \"test\" ]; then export NEXT_PUBLIC_SITE_URL=\"$DEPLOY_PRIME_URL\"; fi; npm ci && npm run build"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 

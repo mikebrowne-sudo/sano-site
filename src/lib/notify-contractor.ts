@@ -9,7 +9,7 @@
 // notes, and scope_summary so the email carries everything the
 // contractor needs on site.
 
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { buildContractorAssignmentEmail } from './contractor-email-template'
 
 interface JobDetails {

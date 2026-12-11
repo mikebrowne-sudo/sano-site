@@ -9,7 +9,7 @@ import { canTransitionPayment, validatePaymentDetails, markPaidPatch } from '@/l
 import { ensureLiabilityLineForRun } from '@/lib/payroll/ird-liability-ledger'
 import { getServiceSupabase } from '@/lib/supabase-service'
 import { renderAndStoreOfficialPayslip } from '@/lib/payroll/payslip-generate'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 

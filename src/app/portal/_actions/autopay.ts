@@ -7,7 +7,7 @@
 
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
 import { autopayLinkUrl, renderAutopaySetupEmail } from '@/lib/autopay'

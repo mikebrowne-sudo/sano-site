@@ -11,7 +11,7 @@
 
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { renderPdfFromUrl } from '@/lib/pdf/render-pdf'

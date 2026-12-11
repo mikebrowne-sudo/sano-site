@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr'
+import { supabaseUrl } from '@/lib/test-env'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isAccountantEmail, isAdminEmail } from '@/lib/is-admin'
 import { mfaStep, enforcedStep, mfaEnrolmentRequired, isMfaExempt, mfaRedirectPath } from '@/lib/mfa-gate'
@@ -22,7 +23,7 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: request.headers } })
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    supabaseUrl(),
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {

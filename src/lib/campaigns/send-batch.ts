@@ -4,7 +4,7 @@
 // recipient. Returns the tallies; the caller manages campaign status.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { renderCommercialIntro, renderCommercialFollowup, listUnsubscribeHeader } from '@/lib/campaigns/template'
 import { isCompanyNameClean } from '@/lib/campaigns/company-name-quality'
 

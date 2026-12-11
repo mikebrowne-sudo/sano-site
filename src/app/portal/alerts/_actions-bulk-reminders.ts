@@ -12,7 +12,7 @@
 // sent, still owing, same recipient) — the list on screen is never trusted.
 
 import { createClient } from '@/lib/supabase-server'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { assertAdminAction } from '@/lib/require-admin'

@@ -19,7 +19,7 @@ import { renderPdfFromUrl } from '@/lib/pdf/render-pdf'
 import { sanitizePdfFilename } from '@/lib/pdf/sanitize-filename'
 import { getRemittanceBatchById } from '@/lib/contractor-remittance-data'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 
