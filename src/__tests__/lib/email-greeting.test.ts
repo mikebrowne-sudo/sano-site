@@ -56,14 +56,14 @@ describe('isPersonName / greetingFirstName', () => {
 
 describe('greetingFirstName — initials, titles, lowercase', () => {
   it('skips an initial or a title rather than greet it', () => {
-    expect(greetingFirstName('M Gunton')).toBeNull()
+    expect(greetingFirstName('M Hart')).toBeNull()
     expect(greetingFirstName('J. Smith')).toBeNull()
     expect(greetingFirstName('Mrs Lee')).toBeNull()
     expect(greetingFirstName('Dr. Patel')).toBeNull()
   })
   it('capitalises an all-lowercase first name, leaves typed capitals alone', () => {
-    expect(greetingFirstName('bella masutti')).toBe('Bella')
-    expect(greetingFirstName("Kirsty-ann Ofamo'oni")).toBe('Kirsty-ann')
+    expect(greetingFirstName('ana lopez')).toBe('Ana')
+    expect(greetingFirstName("Mary-ann Smith")).toBe('Mary-ann')
     expect(greetingFirstName('JP Morgan')).toBe('JP')
   })
 })
@@ -72,43 +72,43 @@ describe('customerGreeting', () => {
   const ind = (name: string) => ({ name, company_name: null, client_type: 'individual' })
 
   it('greets an individual client by their own name when no contact is on the invoice', () => {
-    expect(customerGreeting([null, null, null], ind('Bella Masutti'))).toBe('Hi Bella,')
-    expect(customerGreeting([], ind('Vanessa Bolton'))).toBe('Hi Vanessa,')
+    expect(customerGreeting([null, null, null], ind('Ana Lopez'))).toBe('Hi Ana,')
+    expect(customerGreeting([], ind('Ruth Kemp'))).toBe('Hi Ruth,')
   })
 
   it('no longer rejects a contact just because it matches an individual client', () => {
-    expect(customerGreeting(['Courtney Story'], ind('Courtney Story'))).toBe('Hi Courtney,')
+    expect(customerGreeting(['Dana Fox'], ind('Dana Fox'))).toBe('Hi Dana,')
   })
 
   it('prefers the invoice contact, then the primary contact, over the client name', () => {
-    expect(customerGreeting(['Rod Rosesales', null, null, 'Diane Anderson'], ind('Maria Booysens'))).toBe('Hi Rod,')
-    expect(customerGreeting([null, null, null, 'Jason'], ind('Chien Sen Lien'))).toBe('Hi Jason,')
+    expect(customerGreeting(['Sam Hill', null, null, 'Joan Park'], ind('Mere Tane'))).toBe('Hi Sam,')
+    expect(customerGreeting([null, null, null, 'Jay'], ind('Wei Jian Li'))).toBe('Hi Jay,')
   })
 
   it('skips an initial or a joint name and moves on', () => {
-    expect(customerGreeting([null, 'Geraldene Scott'], ind('M Gunton'))).toBe('Hi Geraldene,')
-    expect(customerGreeting([], ind('M Gunton'))).toBe('Hi there,')
-    expect(customerGreeting([], ind('Riks & Hiro'))).toBe('Hi there,')
-    expect(customerGreeting(['Lu'], ind('Chris & Luana Abraham'))).toBe('Hi Lu,')
+    expect(customerGreeting([null, 'Grace Moana'], ind('M Hart'))).toBe('Hi Grace,')
+    expect(customerGreeting([], ind('M Hart'))).toBe('Hi there,')
+    expect(customerGreeting([], ind('Ari & Kai'))).toBe('Hi there,')
+    expect(customerGreeting(['Lu'], ind('Tom & Luana Reid'))).toBe('Hi Lu,')
   })
 
   it('greets a company account through its primary contact', () => {
     const co = (name: string, company_name: string) => ({ name, company_name, client_type: 'company' })
-    expect(customerGreeting([null, null, null, 'Marijana Brajkovich'], co('Kumeu River Wines', 'Kumeu River Wines'))).toBe('Hi Marijana,')
-    expect(customerGreeting([null, null, null, 'Jamie Marshall'], co('Barfoot & Thompson - Manukau', 'Barfoot & Thompson'))).toBe('Hi Jamie,')
-    expect(customerGreeting([null, null, null, 'Tim Vaugh'], co('Pukekohe Golf Club', 'Pukekohe Golf Club'))).toBe('Hi Tim,')
+    expect(customerGreeting([null, null, null, 'Mira Novak'], co('Hillside Wines', 'Hillside Wines'))).toBe('Hi Mira,')
+    expect(customerGreeting([null, null, null, 'Jo Bell'], co('Barfoot & Thompson - Manukau', 'Barfoot & Thompson'))).toBe('Hi Jo,')
+    expect(customerGreeting([null, null, null, 'Rob Tait'], co('Hilltop Golf Club', 'Hilltop Golf Club'))).toBe('Hi Rob,')
   })
 
   it('greets the person when a company account is named after them', () => {
-    expect(customerGreeting([], { name: 'Kate Long', company_name: 'Good Oil Films', client_type: 'company' })).toBe('Hi Kate,')
+    expect(customerGreeting([], { name: 'Kim Lane', company_name: 'Bright Films', client_type: 'company' })).toBe('Hi Kim,')
   })
 
   it('never greets the business', () => {
-    expect(customerGreeting([], { name: 'Kumeu River Wines', company_name: 'Kumeu River Wines', client_type: 'company' })).toBe('Hi there,')
+    expect(customerGreeting([], { name: 'Hillside Wines', company_name: 'Hillside Wines', client_type: 'company' })).toBe('Hi there,')
     expect(customerGreeting([], { name: 'Kauri Cafe', company_name: 'Kauri Cafe Ltd', client_type: 'company' })).toBe('Hi there,')
     expect(customerGreeting(['Barfoot - Ellerslie'], { name: 'Barfoot & Thompson - Ellerslie', company_name: 'Barfoot & Thompson', client_type: 'company' })).toBe('Hi there,')
-    expect(customerGreeting(['Ideal Buildings'], { name: 'Ideal Buildings', company_name: null, client_type: 'company' })).toBe('Hi there,')
-    expect(customerGreeting([], { name: 'Adeux 9 Investment Trust', company_name: 'Adeux 9 Investment Trust', client_type: 'individual' })).toBe('Hi there,')
+    expect(customerGreeting(['Ideal Builders'], { name: 'Ideal Builders', company_name: null, client_type: 'company' })).toBe('Hi there,')
+    expect(customerGreeting([], { name: 'Kowhai 9 Investment Trust', company_name: 'Kowhai 9 Investment Trust', client_type: 'individual' })).toBe('Hi there,')
   })
 
   it('says "Hi there," with nothing to go on', () => {

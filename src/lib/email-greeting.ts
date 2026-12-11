@@ -14,7 +14,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 const FALLBACK = 'Hi there,'
 
-// Initials and titles aren't a first name ("M Gunton", "J. Smith", "Mrs
+// Initials and titles aren't a first name ("M Hart", "J. Smith", "Mrs
 // Lee") — skip to the next candidate rather than say "Hi M,".
 const NOT_A_FIRST_NAME = /^(?:[a-z]|mr|mrs|ms|miss|dr)\.?$/i
 

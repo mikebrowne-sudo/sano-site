@@ -56,15 +56,15 @@ describe('sendRecurringInvoiceEmail', () => {
 
   it('falls back to "Hi there," with no contact', async () => {
     jest.setSystemTime(Date.parse('2026-10-31T21:00:00Z'))
-    const { svc } = makeSvc({ ...INV, contact_name: null }, { client: { name: 'Oranga Tamariki', company_name: 'Oranga Tamariki', client_type: 'company' } })
+    const { svc } = makeSvc({ ...INV, contact_name: null }, { client: { name: 'Harbour Services', company_name: 'Harbour Services', client_type: 'company' } })
     await sendRecurringInvoiceEmail(svc, 'inv1')
     expect(sendMock.mock.calls[0][0].html).toContain('<p>Hi there,</p>')
   })
 
   it('uses the primary contact when the invoice has no contact', async () => {
     jest.setSystemTime(Date.parse('2026-10-31T21:00:00Z'))
-    const { svc } = makeSvc({ ...INV, contact_name: null }, { client: { name: 'Pukekohe Golf Club', company_name: 'Pukekohe Golf Club', client_type: 'company' }, primary: 'Tim Vaugh' })
+    const { svc } = makeSvc({ ...INV, contact_name: null }, { client: { name: 'Hilltop Golf Club', company_name: 'Hilltop Golf Club', client_type: 'company' }, primary: 'Rob Tait' })
     await sendRecurringInvoiceEmail(svc, 'inv1')
-    expect(sendMock.mock.calls[0][0].html).toContain('<p>Hi Tim,</p>')
+    expect(sendMock.mock.calls[0][0].html).toContain('<p>Hi Rob,</p>')
   })
 })
