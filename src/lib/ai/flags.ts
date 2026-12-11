@@ -5,6 +5,8 @@
 export interface AiClientFlags {
   voice: boolean
   assist: boolean
+  /** The Sano AI assistant button. Optional for older callers; absent means off. */
+  assistant?: boolean
 }
 
-export const AI_FLAGS_OFF: AiClientFlags = { voice: false, assist: false }
+export const AI_FLAGS_OFF: AiClientFlags = { voice: false, assist: false, assistant: false }

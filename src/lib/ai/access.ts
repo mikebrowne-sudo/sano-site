@@ -57,7 +57,7 @@ export async function authoriseAi(feature: AiFeature, info: AiRequestInfo): Prom
 
   const settings = await loadAiSettings()
   const flags = flagsForRole(settings, role)
-  const allowed = feature === 'transcribe' ? flags.voice : flags.assist
+  const allowed = feature === 'transcribe' ? flags.voice : feature === 'assistant' ? !!flags.assistant : flags.assist
   if (!allowed) return deny(403, 'disabled', 'This AI feature is switched off.')
 
   // Record first, then count: see startUsage.

@@ -16,15 +16,18 @@ describe('AI settings', () => {
   })
   it('shows nothing when the master switch is off or no key is set', () => {
     const on = { ...AI_SETTINGS_DEFAULTS, ai_enabled: true }
-    expect(flagsForRole(AI_SETTINGS_DEFAULTS, 'admin', true)).toEqual({ voice: false, assist: false })
-    expect(flagsForRole(on, 'admin', false)).toEqual({ voice: false, assist: false })
-    expect(flagsForRole(on, 'admin', true)).toEqual({ voice: true, assist: true })
+    expect(flagsForRole(AI_SETTINGS_DEFAULTS, 'admin', true)).toMatchObject({ voice: false, assist: false, assistant: false })
+    expect(flagsForRole(on, 'admin', false)).toMatchObject({ voice: false, assist: false, assistant: false })
+    expect(flagsForRole(on, 'admin', true)).toEqual({ voice: true, assist: true, assistant: false })
+    expect(flagsForRole({ ...on, ai_assistant_enabled: true }, 'admin', true).assistant).toBe(true)
   })
   it('keeps contractors off until explicitly enabled', () => {
     const on = { ...AI_SETTINGS_DEFAULTS, ai_enabled: true }
-    expect(flagsForRole(on, 'contractor', true)).toEqual({ voice: false, assist: false })
+    expect(flagsForRole(on, 'contractor', true)).toMatchObject({ voice: false, assist: false, assistant: false })
     expect(flagsForRole({ ...on, ai_contractor_enabled: true, ai_assist_enabled: false }, 'contractor', true))
-      .toEqual({ voice: true, assist: false })
+      .toEqual({ voice: true, assist: false, assistant: false })
+    // the assistant is never offered to contractors, even with everything on
+    expect(flagsForRole({ ...on, ai_contractor_enabled: true, ai_assistant_enabled: true }, 'contractor', true).assistant).toBe(false)
   })
 })
 

@@ -17,6 +17,8 @@ export interface AiSettings {
   ai_voice_enabled: boolean
   /** Sparkle (improve wording) on text fields. */
   ai_assist_enabled: boolean
+  /** The Sano AI assistant button (read-only questions). Office staff only. */
+  ai_assistant_enabled: boolean
   /** Let contractors use the field tools in the contractor portal. */
   ai_contractor_enabled: boolean
   /** Hard monthly stop, NZ$, on the estimated spend. */
@@ -27,6 +29,7 @@ export const AI_SETTINGS_DEFAULTS: AiSettings = {
   ai_enabled: false,
   ai_voice_enabled: true,
   ai_assist_enabled: true,
+  ai_assistant_enabled: false,
   ai_contractor_enabled: false,
   ai_monthly_budget_nzd: DEFAULT_MONTHLY_BUDGET_NZD,
 }
@@ -44,6 +47,7 @@ export function parseAiSettings(raw: unknown): AiSettings {
     ai_enabled: bool('ai_enabled'),
     ai_voice_enabled: bool('ai_voice_enabled'),
     ai_assist_enabled: bool('ai_assist_enabled'),
+    ai_assistant_enabled: bool('ai_assistant_enabled'),
     ai_contractor_enabled: bool('ai_contractor_enabled'),
     ai_monthly_budget_nzd:
       Number.isFinite(budget) && budget >= 0 && budget <= 1000
@@ -79,7 +83,12 @@ export async function loadAiSettings(client?: SB): Promise<AiSettings> {
 export function flagsForRole(settings: AiSettings, role: AiRole, configured = aiConfigured()): AiClientFlags {
   if (!configured || !settings.ai_enabled) return AI_FLAGS_OFF
   if (role === 'contractor' && !settings.ai_contractor_enabled) return AI_FLAGS_OFF
-  return { voice: settings.ai_voice_enabled, assist: settings.ai_assist_enabled }
+  return {
+    voice: settings.ai_voice_enabled,
+    assist: settings.ai_assist_enabled,
+    // The assistant answers business questions, so it is for office staff only.
+    assistant: role === 'admin' && settings.ai_assistant_enabled,
+  }
 }
 
 /** For layouts: the flags to hand the browser. Never throws. */
