@@ -15,6 +15,7 @@ jest.mock('@/lib/require-admin', () => ({ assertAdminAction: jest.fn().mockResol
 
 import { duplicateJob } from '@/app/portal/jobs/_actions'
 import { createClient } from '@/lib/supabase-server'
+import { contractorInsuranceBlock } from '@/lib/contractor-insurance'
 
 describe('duplicateJob', () => {
   it('copies the job but not the cleaner', async () => {
@@ -46,7 +47,33 @@ describe('create job from quote', () => {
     expect(afterInsert.slice(workerInsert, workerInsert + 400)).toContain("pay_type: 'hourly'")
   })
 
+  it('checks the cleaner’s insurance before anything is written', () => {
+    const check = src.indexOf('await contractorInsuranceBlock(supabase, setup.contractor_id)')
+    expect(check).toBeGreaterThan(-1)
+    expect(check).toBeLessThan(src.indexOf('// ── Insert the job'))
+    expect(src.slice(check, check + 120)).toContain('if (insuranceError) return { error: insuranceError }')
+  })
+
   it('removes the job again if the worker row fails', () => {
     expect(afterInsert).toMatch(/if \(wErr\) \{\s+await supabase\.from\('jobs'\)\.delete\(\)\.eq\('id', job\.id as string\)/)
+  })
+})
+
+describe('contractorInsuranceBlock', () => {
+  const db = (row: unknown) => ({ from: () => ({ select: () => ({ eq: () => ({ single: jest.fn().mockResolvedValue({ data: row }) }) }) }) }) as never
+
+  it('blocks a cleaner with no insurance expiry', async () => {
+    expect(await contractorInsuranceBlock(db({ full_name: 'Ana Test', insurance_expiry: null }), 'x', '2026-12-12'))
+      .toBe("Cannot assign — Ana Test has no insurance expiry on file. Update the contractor's insurance details first.")
+  })
+  it('blocks expired insurance', async () => {
+    expect(await contractorInsuranceBlock(db({ full_name: 'Ana Test', insurance_expiry: '2026-12-11' }), 'x', '2026-12-12'))
+      .toContain('insurance expired on 2026-12-11')
+  })
+  it('allows insurance that runs to today or later', async () => {
+    expect(await contractorInsuranceBlock(db({ full_name: 'Ana Test', insurance_expiry: '2026-12-12' }), 'x', '2026-12-12')).toBeNull()
+  })
+  it('blocks an unknown cleaner', async () => {
+    expect(await contractorInsuranceBlock(db(null), 'x', '2026-12-12')).toBe('Contractor not found.')
   })
 })

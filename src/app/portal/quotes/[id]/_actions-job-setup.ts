@@ -26,6 +26,7 @@ import type { JobSetupInput, ReadyContractor, ConvertActionError } from './_lib-
 import { copyQuoteItemsToJob } from '@/lib/job-items-from-quote'
 import { resolveWorkerRate } from '@/lib/contractor-client-rate'
 import { loadRateCandidates, todayIso } from '@/lib/contractor-client-rate-data'
+import { contractorInsuranceBlock } from '@/lib/contractor-insurance'
 
 type ResidentialItemRow = {
   label: string | null
@@ -135,6 +136,14 @@ export async function createJobFromQuoteWithSetup(
   if (qErr || !quote) return { error: `Quote not found: ${qErr?.message ?? 'missing row'}` }
   if (quote.status !== 'accepted') return { error: 'Only accepted quotes can be converted to a job.' }
   if (!quote.is_latest_version) return { error: 'Only the latest quote version can be converted to a job.' }
+
+  // The cleaner becomes a worker on the job, so the insurance rule for
+  // assigning one on the job page applies here too — checked before anything
+  // is written.
+  if (setup.contractor_id) {
+    const insuranceError = await contractorInsuranceBlock(supabase, setup.contractor_id)
+    if (insuranceError) return { error: insuranceError }
+  }
 
   // Pull both scope shapes so we can snapshot whichever applies.
   const [{ data: residentialItems }, { data: commercialScope }] = await Promise.all([
