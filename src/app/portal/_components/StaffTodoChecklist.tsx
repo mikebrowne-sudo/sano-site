@@ -93,7 +93,7 @@ export function StaffTodoChecklist({ tasks }: { tasks: StaffTask[] }) {
     <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-sage-800">
-          <ListChecks size={16} className="text-sage-500" /> To-do
+          <ListChecks size={16} className="text-sage-500" /> Pay &amp; scheduling
         </h2>
         <div className="flex items-center gap-3">
           <span className={clsx('text-xs font-medium', open.length === 0 ? 'text-emerald-600' : 'text-amber-700')}>

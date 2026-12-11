@@ -33,6 +33,8 @@ import { isAdminUser, isAccountantUser } from '@/lib/is-admin'
 import { StatusBadge } from './_components/StatusBadge'
 import { CreateMenu } from './_components/CreateMenu'
 import { StaffTodoChecklist } from './_components/StaffTodoChecklist'
+import { AccountsTodoCard } from './_components/AccountsTodoCard'
+import { loadAccountsTasks } from '@/lib/accounts-tasks/load'
 import { KiwiSaverReminder } from './_components/KiwiSaverReminder'
 import { Ks10IrdAlert } from './_components/Ks10IrdAlert'
 import { loadPendingKs10Submissions, type PendingKs10 } from '@/lib/kiwisaver-ks10-reminders'
@@ -82,6 +84,7 @@ export default async function PortalDashboard() {
     taskCounts,
     { count: salesFollowUpsDue },
     { count: salesRenewalsSoon },
+    accountsList,
   ] = await Promise.all([
     // Phase 5.5.13 — every dashboard query honours the live-record
     // rule: deleted_at IS NULL AND is_test = false. Test / archived
@@ -112,6 +115,9 @@ export default async function PortalDashboard() {
     supabase.from('sales_leads').select('*', { count: 'exact', head: true })
       .not('renewal_date', 'is', null).lte('renewal_date', in30Str)
       .not('status', 'in', '(lost,do_not_contact)'),
+    // Accounts to-do — same list as Money → Accounts to-do. null = it threw;
+    // the card shows that as a failure, never as "all sorted".
+    loadAccountsTasks(supabase, today).catch(() => null),
   ])
 
   const staffTasks = buildStaffTasks(taskCounts)
@@ -210,7 +216,7 @@ export default async function PortalDashboard() {
   if (overdueCount > 0) {
     alerts.push({
       label: `${overdueCount} overdue invoice${overdueCount !== 1 ? 's' : ''}`,
-      href: '/portal/alerts',
+      href: '/portal/accounts#chase_overdue',
       tone: 'red',
     })
   }
@@ -442,7 +448,7 @@ export default async function PortalDashboard() {
             value={money0(overdueRevenue)}
             hint={overdueCount > 0 ? `${overdueCount} invoice${overdueCount !== 1 ? 's' : ''}` : 'all clear'}
             accent={overdueRevenue > 0 ? 'red' : undefined}
-            href="/portal/alerts"
+            href="/portal/accounts#chase_overdue"
           />
           <KpiCard
             icon={DollarSign}
@@ -544,7 +550,7 @@ export default async function PortalDashboard() {
             <OpStat label="Today"           value={todayJobs ?? 0}      href="/portal/jobs?tab=scheduled&view=today"   tone={(todayJobs ?? 0) > 0 ? 'blue' : undefined} />
             <OpStat label="Unassigned"      value={unassignedJobs ?? 0} href="/portal/jobs?tab=needs_scheduling"        tone={(unassignedJobs ?? 0) > 0 ? 'amber' : undefined} />
             <OpStat label="In progress"     value={inProgressJobs ?? 0} href="/portal/jobs?tab=in_progress"             tone={(inProgressJobs ?? 0) > 0 ? 'blue' : undefined} />
-            <OpStat label="Overdue inv."    value={overdueCount}        href="/portal/alerts"                   tone={overdueCount > 0 ? 'red' : undefined} />
+            <OpStat label="Overdue inv."    value={overdueCount}        href="/portal/accounts#chase_overdue"   tone={overdueCount > 0 ? 'red' : undefined} />
             <OpStat label="Overdue training" value={overdueTraining ?? 0} href="/portal/alerts"                  tone={(overdueTraining ?? 0) > 0 ? 'amber' : undefined} />
           </div>
         </div>
@@ -616,6 +622,7 @@ export default async function PortalDashboard() {
       {/* ── To-do & reminders (down the page — visual content leads) ── */}
       <section className="space-y-4">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sage-500 px-1">To do &amp; reminders</h2>
+        <AccountsTodoCard list={accountsList} />
         <KiwiSaverReminder
           personLabel="Carol"
           startDate={(kiwisaver?.start_date as string | null) ?? null}

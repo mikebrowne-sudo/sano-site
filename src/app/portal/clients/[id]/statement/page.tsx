@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { AccountsReturnBar } from '../../../accounts/_components/AccountsReturnBar'
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
 import { PortalPageHeader } from '../../../_components/PortalPageHeader'
@@ -9,7 +10,7 @@ import { SendStatementForm } from './_components/SendStatementForm'
 
 export const dynamic = 'force-dynamic'
 
-export default async function SendStatementPage({ params }: { params: { id: string } }) {
+export default async function SendStatementPage({ params, searchParams }: { params: { id: string }; searchParams?: { from?: string } }) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!isAdminUser(user)) notFound()
@@ -33,6 +34,7 @@ export default async function SendStatementPage({ params }: { params: { id: stri
 
   return (
     <div>
+      <AccountsReturnBar from={searchParams?.from} type="customer" id={params.id} />
       <PortalPageHeader
         backHref={`/portal/clients/${params.id}`}
         backLabel={`Back to ${client.name}`}

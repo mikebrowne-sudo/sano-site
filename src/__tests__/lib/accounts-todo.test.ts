@@ -115,10 +115,12 @@ describe('buildAccountsTodoEmail', () => {
     expect(e.text).toMatch(/JOB-0634 — .*cleaned Wed, 19 Aug/)
   })
 
-  it('links drafts to the invoice, jobs to the job, and escapes text', () => {
+  it('links each item to its Accounts to-do task page (safe once sorted), and escapes text', () => {
     const e = email(listOf({ drafts: [draft({ clientName: 'Smith & <Co>' })], unbilled: [job({ id: 'j9' })] }))!
-    expect(e.html).toContain(`${SITE}/portal/invoices/inv650`)
-    expect(e.html).toContain(`${SITE}/portal/jobs/j9`)
+    expect(e.html).toContain(`${SITE}/portal/accounts/invoice/inv650`)
+    expect(e.html).toContain(`${SITE}/portal/accounts/job/j9`)
+    expect(e.html).toContain(`href="${SITE}/portal/accounts"`)
+    expect(e.html).not.toContain('/portal/alerts')
     expect(e.html).toContain('Smith &amp; &lt;Co&gt;')
     expect(e.html).not.toContain('<Co>')
   })

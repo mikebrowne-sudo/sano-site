@@ -1,10 +1,10 @@
 'use client'
 
-// Alerts page: send the Accounts to-do email (normally Mon + Thu) right now.
+// Accounts to-do page: send the Accounts to-do email (normally Mon + Thu) right now.
 
 import { useState, useTransition } from 'react'
 import { Mail, CheckCircle, AlertCircle } from 'lucide-react'
-import { sendAccountsTodoNow, type SendAccountsTodoResult } from '../_actions-accounts-todo'
+import { sendAccountsTodoNow, type SendAccountsTodoResult } from '../_actions-email'
 
 export function SendAccountsTodoButton() {
   const [isPending, startTransition] = useTransition()
