@@ -34,7 +34,7 @@ interface Props {
 }
 
 const iconBtn =
-  'inline-flex h-9 w-9 items-center justify-center rounded-lg text-sage-600 transition-colors ' +
+  'inline-flex h-10 w-10 items-center justify-center rounded-lg text-sage-600 transition-colors ' +
   'hover:bg-sage-100 hover:text-sage-800 disabled:opacity-40 disabled:cursor-not-allowed'
 
 function clock(secs: number): string {
@@ -123,6 +123,7 @@ function Tools({ value, onChange, purpose, disabled, className, voice, assist }:
             Recording {clock(dictation.elapsed)}
           </span>
         )}
+        {dictation.state === 'starting' && <span className="mr-1 text-xs text-sage-600" aria-live="polite">Allow the microphone to start…</span>}
         {dictation.state === 'processing' && <span className="mr-1 text-xs text-sage-600" aria-live="polite">Transcribing…</span>}
         {improving && <span className="mr-1 text-xs text-sage-600" aria-live="polite">Improving…</span>}
 
@@ -134,7 +135,7 @@ function Tools({ value, onChange, purpose, disabled, className, voice, assist }:
             <button
               type="button"
               onClick={dictation.stop}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-red-600 text-white transition-colors hover:bg-red-700"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-red-600 text-white transition-colors hover:bg-red-700"
               aria-label="Stop recording and add the text"
               title="Stop and add the text"
             >
@@ -174,7 +175,7 @@ function Tools({ value, onChange, purpose, disabled, className, voice, assist }:
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
               disabled={disabled || busy}
-              className={clsx(iconBtn, 'w-6')}
+              className={clsx(iconBtn, '!w-7')}
               aria-label="More wording options"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
@@ -190,7 +191,7 @@ function Tools({ value, onChange, purpose, disabled, className, voice, assist }:
                     type="button"
                     role="menuitem"
                     onClick={() => void improve(a)}
-                    className="block w-full px-3 py-2 text-left text-sm text-sage-800 hover:bg-sage-50"
+                    className="block w-full px-4 py-3 text-left text-sm text-sage-800 hover:bg-sage-50"
                   >
                     {IMPROVE_ACTION_LABELS[a]}
                   </button>
