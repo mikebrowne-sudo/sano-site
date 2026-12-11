@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { smsAmountsOwing } from '@/lib/payment-reminder-sms'
+import { FIRST_TEXT_MAX_DAYS_OVERDUE, firstTextDue, smsAmountsOwing } from '@/lib/payment-reminder-sms'
 import { invoiceBalanceDue } from '@/lib/invoice-balance'
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
@@ -55,5 +55,19 @@ describe('invoice-sent text: the amount', () => {
   it('texts the balance net of part payments, and nothing when none is owing', () => {
     expect(action).toContain('invoiceBalanceDue(full as InvoiceAmountFields, allocated.get(input.invoice_id) ?? 0)')
     expect(action).toContain("if (total <= 0) throw new Error('skip sms: nothing owing')")
+  })
+})
+
+describe('first automatic text: 3 to 29 days overdue only', () => {
+  it('never texts an old invoice for the first time (no switch-on blast)', () => {
+    expect(FIRST_TEXT_MAX_DAYS_OVERDUE).toBe(30)
+    expect(firstTextDue(2)).toBe(false)
+    expect(firstTextDue(3)).toBe(true)
+    expect(firstTextDue(29)).toBe(true)
+    expect(firstTextDue(30)).toBe(false)
+    expect(firstTextDue(120)).toBe(false)
+  })
+  it('the cron uses it for the first text', () => {
+    expect(read('src/app/api/cron/daily-notifications/route.ts')).toContain('shouldSend = firstTextDue(daysOverdue)')
   })
 })
