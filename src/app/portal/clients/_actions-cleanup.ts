@@ -291,13 +291,17 @@ export async function linkInvoiceToJob(input: { invoiceId: string; jobId: string
   if ('error' in auth) return auth
 
   const [{ data: inv }, { data: job }] = await Promise.all([
-    supabase.from('invoices').select('id, client_id, job_id, source').eq('id', input.invoiceId).maybeSingle(),
+    supabase.from('invoices').select('id, client_id, job_id, source, deleted_at').eq('id', input.invoiceId).maybeSingle(),
     supabase.from('jobs').select('id, client_id, invoice_id').eq('id', input.jobId).maybeSingle(),
   ])
   if (!inv) return { error: 'Invoice not found.' }
   if (!job) return { error: 'Job not found.' }
-  const i = inv as { id: string; client_id: string; job_id: string | null; source: string | null }
+  const i = inv as { id: string; client_id: string; job_id: string | null; source: string | null; deleted_at: string | null }
   const j = job as { id: string; client_id: string; invoice_id: string | null }
+
+  // An archived invoice can't cover a job — linking it would hide the job
+  // from Accounts to-do while nothing live bills it.
+  if (i.deleted_at) return { error: 'That invoice is archived, so it can’t cover this job. Pick a live invoice.' }
 
   if (i.client_id !== j.client_id) {
     return { error: 'Invoice and job belong to different clients.' }

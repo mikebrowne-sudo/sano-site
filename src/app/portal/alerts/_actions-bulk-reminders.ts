@@ -12,7 +12,7 @@
 // sent, still owing, same recipient) — the list on screen is never trusted.
 
 import { createClient } from '@/lib/supabase-server'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { assertAdminAction } from '@/lib/require-admin'
@@ -31,6 +31,8 @@ import {
 } from '@/lib/invoice-reminders'
 import { invoiceCcList } from '@/lib/invoice-cc'
 import { SANO_ACCOUNT_NAME, SANO_ACCOUNT_NUMBER } from '@/lib/sano-bank-details'
+import { findRecentChase, recentChaseNote } from '@/lib/recent-chase'
+import { loadStaffNames } from '@/lib/staff-names'
 
 export async function sendCustomerReminders(
   invoiceIds: string[],
@@ -45,6 +47,14 @@ export async function sendCustomerReminders(
   if (invoices.length !== ids.length) {
     return { error: 'Some of these invoices are no longer overdue or owing — refresh the page and try again.' }
   }
+  // Someone chased these minutes ago (Mike and Carol both working the list):
+  // don't double-send from the bulk list. The invoice page can still send one.
+  const recent = await findRecentChase(supabase, { invoiceIds: ids })
+  if (recent) {
+    const who = recent.by === user?.id ? 'you' : (await loadStaffNames([recent.by])).get(recent.by ?? '') ?? null
+    return { error: `${recentChaseNote(recent, Date.now(), who)} Skipped so they don’t get two — refresh the list.` }
+  }
+
   const to = invoices[0].to
   if (!to) return { error: `No email address on file for ${invoices[0].clientName}.` }
   if (invoices.some((i) => reminderGroupKey(i.to) !== reminderGroupKey(to))) {
@@ -138,5 +148,6 @@ export async function sendCustomerReminders(
 
   for (const i of withUrls) revalidatePath(`/portal/invoices/${i.invoiceId}`)
   revalidatePath('/portal/alerts')
+  revalidatePath('/portal/accounts', 'layout')
   return { ok: true, sent: withUrls.map((i) => i.invoiceNumber) }
 }

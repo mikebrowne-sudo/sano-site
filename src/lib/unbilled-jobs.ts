@@ -152,10 +152,13 @@ const SELECT = `
 export async function loadUnbilledJobs(
   supabase: SupabaseClient,
   today: string = nzToday(),
+  /** 'test' = only is_test jobs (Accounts to-do test view). */
+  scope: 'live' | 'test' = 'live',
 ): Promise<UnbilledJob[]> {
+  const isTest = scope === 'test'
   const [noInvoice, flaggedInvoices] = await Promise.all([
     supabase.from('jobs').select(SELECT)
-      .is('deleted_at', null).eq('is_test', false)
+      .is('deleted_at', null).eq('is_test', isTest)
       .lt('scheduled_date', today)
       .is('invoice_id', null),
     supabase.from('invoices').select('id')
@@ -168,7 +171,7 @@ export async function loadUnbilledJobs(
   let linked: Row[] = []
   if (flaggedIds.length > 0) {
     const res = await supabase.from('jobs').select(SELECT)
-      .is('deleted_at', null).eq('is_test', false)
+      .is('deleted_at', null).eq('is_test', isTest)
       .lt('scheduled_date', today)
       .in('invoice_id', flaggedIds)
     if (res.error) throw new Error(`Unbilled jobs (linked): ${res.error.message}`)

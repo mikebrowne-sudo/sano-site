@@ -17,7 +17,7 @@
 
 import { createHmac, timingSafeEqual } from 'crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { getStripe } from './stripe'
 import { invoiceBalanceDue, loadAllocatedByInvoice, type InvoiceAmountFields } from './invoice-balance'
 import { cardFee, cardFeeItemPrice } from './card-payments'

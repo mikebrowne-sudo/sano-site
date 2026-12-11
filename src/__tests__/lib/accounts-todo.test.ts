@@ -5,7 +5,8 @@ import { isPaidWithoutMoney, BANK_LAG_DAYS, type PaidNoMoneyInput, type PaidNoMo
 import { groupOverdue, type OverdueRow, type OverdueClientGroup } from '@/lib/overdue-chase'
 import { EMAIL_MIN_DAYS, type UnbilledJob } from '@/lib/unbilled-jobs'
 import { classifyAccountsTasks, summariseTasks, type ClassifyInput } from '@/lib/accounts-tasks/classify'
-import type { AccountsTaskList, DraftInvoice, LoadProblem } from '@/lib/accounts-tasks/types'
+import type { AccountsTaskList, DraftInvoice, FollowUp, LoadProblem } from '@/lib/accounts-tasks/types'
+import { applyFollowUps } from '@/lib/accounts-tasks/followups'
 
 const TODAY = '2026-12-14' // a Monday
 const SITE = 'https://sano.nz'
@@ -33,9 +34,10 @@ const group = (over: Partial<OverdueClientGroup> = {}): OverdueClientGroup => ({
   ...over,
 })
 
-function listOf(input: Partial<ClassifyInput> = {}, problems: LoadProblem[] = [], dataVisible = true): AccountsTaskList {
-  const tasks = classifyAccountsTasks({ today: TODAY, drafts: [], unbilled: [], overdue: [], paidNoMoney: [], ...input })
-  return { today: TODAY, tasks, problems, dataVisible, summary: summariseTasks(tasks) }
+function listOf(input: Partial<ClassifyInput> = {}, problems: LoadProblem[] = [], dataVisible = true, followUps: FollowUp[] = []): AccountsTaskList {
+  const all = classifyAccountsTasks({ today: TODAY, drafts: [], unbilled: [], overdue: [], paidNoMoney: [], ...input })
+  const { tasks, waiting } = applyFollowUps(all, followUps, TODAY)
+  return { today: TODAY, tasks, waiting, problems, dataVisible, summary: summariseTasks(tasks, waiting) }
 }
 
 const email = (list: AccountsTaskList) => buildAccountsTodoEmail({ list, siteUrl: SITE })
@@ -115,10 +117,12 @@ describe('buildAccountsTodoEmail', () => {
     expect(e.text).toMatch(/JOB-0634 — .*cleaned Wed, 19 Aug/)
   })
 
-  it('links drafts to the invoice, jobs to the job, and escapes text', () => {
+  it('links each item to its Accounts to-do task page (safe once sorted), and escapes text', () => {
     const e = email(listOf({ drafts: [draft({ clientName: 'Smith & <Co>' })], unbilled: [job({ id: 'j9' })] }))!
-    expect(e.html).toContain(`${SITE}/portal/invoices/inv650`)
-    expect(e.html).toContain(`${SITE}/portal/jobs/j9`)
+    expect(e.html).toContain(`${SITE}/portal/accounts/invoice/inv650`)
+    expect(e.html).toContain(`${SITE}/portal/accounts/job/j9`)
+    expect(e.html).toContain(`href="${SITE}/portal/accounts"`)
+    expect(e.html).not.toContain('/portal/alerts')
     expect(e.html).toContain('Smith &amp; &lt;Co&gt;')
     expect(e.html).not.toContain('<Co>')
   })
@@ -205,5 +209,45 @@ describe('groupOverdue', () => {
     expect(tak.callName).toBe('Cathy Al-jawhar')
     expect(tak.invoices.map((i) => i.invoiceNumber)).toEqual(['INV-0286', 'INV-0419'])
     expect(groups[0].callName).toBeNull()
+  })
+})
+
+describe('accounts to-do email — follow up later', () => {
+  const parked = (over: Partial<FollowUp> = {}): FollowUp => ({
+    id: 'f1', taskKey: 'customer:otahuhu', followUpOn: '2026-12-18', note: 'Promised to pay Friday',
+    covers: { invoiceIds: ['a', 'b'], amount: 1345 }, createdBy: 'u1', createdAt: '2026-12-11T01:00:00Z', ...over,
+  })
+
+  it('leaves a parked customer out of the list and adds one Waiting line', () => {
+    const e = email(listOf({ overdue: [group()], paidNoMoney: [paidNoMoney()] }, [], true, [parked()]))!
+    expect(e.html).toContain('Waiting to follow up (1)')
+    expect(e.html).not.toContain('Barfoot &amp; Thompson - Otahuhu')
+    expect(e.text).toContain('WAITING TO FOLLOW UP (1)')
+    expect(e.text).toContain('1 waiting to follow up')
+  })
+
+  it('still sends when the only thing left is parked (never invisible)', () => {
+    const e = email(listOf({ overdue: [group()] }, [], true, [parked()]))
+    expect(e).not.toBeNull()
+    expect(e!.html).toContain('Waiting to follow up (1)')
+  })
+
+  it('says why a task is back and repeats the note', () => {
+    const e = email(listOf({ overdue: [group()] }, [], true, [parked({ followUpOn: '2026-12-14' })]))!
+    expect(e.text).toContain('Follow-up due')
+    expect(e.text).toContain('Promised to pay Friday')
+  })
+
+  it('brings a customer back early when another invoice goes overdue', () => {
+    const g = group({ total: 1500, invoices: [...group().invoices, { invoiceId: 'c', invoiceNumber: 'INV-0600', amount: 155, daysOverdue: 2 }] })
+    const e = email(listOf({ overdue: [g] }, [], true, [parked()]))!
+    expect(e.text).toContain('Back early — another invoice went overdue')
+    expect(e.html).not.toContain('Waiting to follow up')
+  })
+
+  it('a follow-up dates failure alone does not trigger the failure email', () => {
+    const e = email(listOf({ overdue: [group()] }, [{ section: 'followups', message: 'Couldn’t load follow-up dates' }]))!
+    expect(e.failed).toBe(false)
+    expect(e.html).toContain('Barfoot &amp; Thompson - Otahuhu')
   })
 })

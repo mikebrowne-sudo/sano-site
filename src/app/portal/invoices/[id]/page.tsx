@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { AccountsReturnBar } from '../../accounts/_components/AccountsReturnBar'
 import { ArrowLeft, Download, Printer, AlertTriangle } from 'lucide-react'
 import { SendInvoicePanel } from './_components/SendInvoicePanel'
 import { EditInvoiceDetailsButton } from './_components/EditInvoiceDetailsButton'
@@ -45,7 +46,7 @@ function fmtDate(iso: string | null) {
   return new Date(iso).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
+export default async function InvoiceDetailPage({ params, searchParams }: { params: { id: string }; searchParams?: { from?: string } }) {
   const supabase = createClient()
   // Perf — auth + cleanup gate are independent of the id-keyed invoice
   // and items reads, so run all four concurrently instead of stacking.
@@ -256,6 +257,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
 
   return (
     <div>
+      <AccountsReturnBar from={searchParams?.from} type="invoice" id={params.id} />
       <Link
         href="/portal/invoices"
         className="inline-flex items-center gap-1.5 text-sm text-sage-600 hover:text-sage-800 transition-colors mb-4"

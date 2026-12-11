@@ -13,7 +13,12 @@ import { assertAdminAction } from '@/lib/require-admin'
 import { createClient } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
 
-export async function setJobNoCharge(jobId: string, noCharge: boolean): Promise<{ ok: true } | { error: string }> {
+export async function setJobNoCharge(
+  jobId: string,
+  noCharge: boolean,
+  /** Why it's free (Accounts to-do asks for one) — kept in the audit row. */
+  reason?: string,
+): Promise<{ ok: true } | { error: string }> {
   await assertAdminAction()
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -66,12 +71,13 @@ export async function setJobNoCharge(jobId: string, noCharge: boolean): Promise<
     entity_table: 'jobs',
     entity_id: jobId,
     before: { payment_status: job.payment_status },
-    after: { payment_status: next },
+    after: { payment_status: next, ...(reason?.trim() ? { reason: reason.trim() } : {}) },
   })
 
   revalidatePath(`/portal/jobs/${jobId}`)
   revalidatePath('/portal/jobs')
   revalidatePath('/portal/alerts')
+  revalidatePath('/portal/accounts', 'layout')
   revalidatePath('/portal')
   return { ok: true }
 }

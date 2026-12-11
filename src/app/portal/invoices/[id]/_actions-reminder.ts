@@ -11,7 +11,7 @@
 
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { renderPdfFromUrl } from '@/lib/pdf/render-pdf'
@@ -22,6 +22,8 @@ import { nextReminderStage, renderReminderEmailHtml } from '@/lib/invoice-remind
 import { canTakeRealPayments } from '@/lib/stripe'
 import { clientCardSetting, invoiceOffersCard } from '@/lib/card-payments'
 import { SANO_ACCOUNT_NAME, SANO_ACCOUNT_NUMBER } from '@/lib/sano-bank-details'
+import { findRecentChase, recentChaseNote } from '@/lib/recent-chase'
+import { loadStaffNames } from '@/lib/staff-names'
 
 export interface SendReminderInput {
   invoice_id: string
@@ -29,9 +31,11 @@ export interface SendReminderInput {
   cc?: string[]
   subject: string
   message: string
+  /** Send even though a reminder/statement went out in the last 15 minutes. */
+  confirmResend?: boolean
 }
 
-export async function sendInvoiceReminder(input: SendReminderInput): Promise<{ ok: true; stage: number } | { error: string }> {
+export async function sendInvoiceReminder(input: SendReminderInput): Promise<{ ok: true; stage: number } | { error: string; confirmResend?: true }> {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!isAdminUser(user)) return { error: 'Admin only.' }
@@ -40,13 +44,22 @@ export async function sendInvoiceReminder(input: SendReminderInput): Promise<{ o
 
   const { data: invoice } = await supabase
     .from('invoices')
-    .select('id, invoice_number, status, share_token, deleted_at, due_date, client_reference, payment_type, allow_card_payment, base_price, discount, gst_included, invoice_items ( price ), clients ( allow_card_payment )')
+    .select('id, client_id, invoice_number, status, share_token, deleted_at, due_date, client_reference, payment_type, allow_card_payment, base_price, discount, gst_included, invoice_items ( price ), clients ( allow_card_payment )')
     .eq('id', input.invoice_id)
     .maybeSingle()
   if (!invoice) return { error: 'Invoice not found.' }
   if (invoice.deleted_at) return { error: 'This invoice is archived.' }
   if (invoice.status !== 'sent') {
     return { error: invoice.status === 'paid' ? 'This invoice is already paid.' : 'Only sent, unpaid invoices can be chased.' }
+  }
+
+  // Mike and Carol both chasing the same customer minutes apart: ask first.
+  if (!input.confirmResend) {
+    const recent = await findRecentChase(supabase, { invoiceIds: [invoice.id as string], clientId: invoice.client_id as string | null })
+    if (recent) {
+      const who = recent.by === user?.id ? 'you' : (await loadStaffNames([recent.by])).get(recent.by ?? '') ?? null
+      return { error: `${recentChaseNote(recent, Date.now(), who)} Send another anyway?`, confirmResend: true }
+    }
   }
 
   const allocated = (await loadAllocatedByInvoice(supabase, [invoice.id as string])).get(invoice.id as string) ?? 0
@@ -120,5 +133,6 @@ export async function sendInvoiceReminder(input: SendReminderInput): Promise<{ o
 
   revalidatePath(`/portal/invoices/${invoice.id}`)
   revalidatePath('/portal/alerts')
+  revalidatePath('/portal/accounts', 'layout')
   return { ok: true, stage }
 }

@@ -1,0 +1,202 @@
+# Sano TEST database — keep its structure identical to production.
+#
+# The test database is a separate free Supabase project used by Netlify
+# deploy previews. It holds fictional data only.
+#
+#   rebuild  (manual)  Wipes the test database's `public` schema and rebuilds
+#                      it from production's STRUCTURE: tables, functions,
+#                      triggers, row-level security, storage buckets and
+#                      policies. Copies configuration tables only (pricing,
+#                      settings, templates, training modules). Copies NO
+#                      customer, contractor, job or financial rows. Then loads
+#                      the fictional seed data from docs/db/test-seed.sql.
+#   check    (Mon+Thu) Read-only. Compares the two structures and fails with a
+#                      list if they have drifted. Also keeps the free project
+#                      awake (free projects pause after a week of no activity).
+#
+# Production is only ever READ here (pg_dump --schema-only and SELECTs).
+# The job refuses to run if the two connection strings look swapped.
+#
+# Secrets:
+#   SUPABASE_DB_URL        production, session pooler URI (already set for backups)
+#   TEST_SUPABASE_DB_URL   test project, session pooler URI (port 5432)
+
+name: Test database
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'check = compare only. rebuild = wipe and rebuild the TEST database.'
+        type: choice
+        options: [check, rebuild]
+        default: check
+  schedule:
+    - cron: '0 18 * * 0,3'   # Mon + Thu ~7am NZ
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-db
+  cancel-in-progress: false
+
+jobs:
+  test-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SRC: ${{ secrets.SUPABASE_DB_URL }}
+      DEST: ${{ secrets.TEST_SUPABASE_DB_URL }}
+      PROD_REF: rcfzlvablzehyawmrdqs
+      # The one database this workflow is allowed to change (project sano-test).
+      TEST_REF: sfwxsnfvryuaxkczcikw
+      ACTION: ${{ github.event.inputs.action || 'check' }}
+      PG: docker run --rm -i --network host -v ${{ github.workspace }}/work:/work -w /work postgres:17
+      # Configuration only. Never add a table that holds people, jobs or money.
+      CONFIG_TABLES: >-
+        pricing_global_settings pricing_margin_tiers pricing_sector_multipliers
+        pricing_traffic_multipliers pricing_residential_settings proposal_settings
+        job_settings notification_settings notification_templates workforce_settings
+        training_modules
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Safety checks
+        run: |
+          [ -n "$SRC" ]  || { echo "::error::SUPABASE_DB_URL secret is not set"; exit 1; }
+          [ -n "$DEST" ] || { echo "::error::TEST_SUPABASE_DB_URL secret is not set"; exit 1; }
+          case "$SRC"  in *"$PROD_REF"*) ;; *) echo "::error::SUPABASE_DB_URL is not the production project. Refusing."; exit 1;; esac
+          case "$DEST" in *"$PROD_REF"*) echo "::error::TEST_SUPABASE_DB_URL points at PRODUCTION. Refusing."; exit 1;; esac
+          case "$DEST" in *"$TEST_REF"*) ;; *) echo "::error::TEST_SUPABASE_DB_URL is not the sano-test project ($TEST_REF). Refusing."; exit 1;; esac
+          [ "$SRC" != "$DEST" ] || { echo "::error::Both secrets are the same connection. Refusing."; exit 1; }
+          echo "Destination connection string names project $TEST_REF (sano-test) and not production."
+          mkdir -p work
+          cp docs/db/test-seed.sql work/seed.sql
+          # The destination must not contain production's data: production has
+          # hundreds of invoices, a test database a handful. On a brand-new
+          # database the table does not exist yet, so look for it first (a
+          # single query cannot do both: the table name is resolved before any
+          # condition is evaluated).
+          exists=$($PG psql "$DEST" -X -q -t -A -v ON_ERROR_STOP=1 -c "select (to_regclass('public.invoices') is not null)::int")
+          if [ "$exists" = "1" ]; then
+            n=$($PG psql "$DEST" -X -q -t -A -v ON_ERROR_STOP=1 -c "select count(*) from public.invoices")
+          elif [ "$exists" = "0" ]; then
+            n=0
+            echo "The destination has no invoices table yet (new database)."
+          else
+            echo "::error::Could not read the destination database. Refusing."; exit 1
+          fi
+          echo "Invoices in the destination: $n"
+          [ "$n" -lt 50 ] || { echo "::error::The destination has $n invoices. That does not look like a test database. Refusing."; exit 1; }
+          # Production has many logins; a test database has a handful.
+          u=$($PG psql "$DEST" -X -q -t -A -v ON_ERROR_STOP=1 -c "select count(*) from auth.users")
+          echo "Logins in the destination: $u"
+          [ "$u" -lt 15 ] || { echo "::error::The destination has $u logins. That does not look like a test database. Refusing."; exit 1; }
+
+      - name: Capture production structure (read-only)
+        run: |
+          cat > work/signature.sql <<'SQL'
+          select 'column|'||table_name||'|'||column_name||'|'||data_type||'|'||is_nullable||'|'||coalesce(column_default,'') from information_schema.columns where table_schema='public'
+          union all select 'function|'||p.proname||'|'||md5(pg_get_functiondef(p.oid))||'||' from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prokind in ('f','p')
+          union all select 'policy|'||schemaname||'.'||tablename||'|'||policyname||'|'||cmd||'|'||md5(coalesce(qual,'')||coalesce(with_check,'')) from pg_policies where schemaname in ('public','storage')
+          union all select 'trigger|'||c.relname||'|'||t.tgname||'|'||md5(pg_get_triggerdef(t.oid))||'|' from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','auth') and not t.tgisinternal
+          union all select 'constraint|'||conrelid::regclass::text||'|'||conname||'|'||md5(pg_get_constraintdef(oid))||'|' from pg_constraint where connamespace='public'::regnamespace
+          union all select 'index|'||tablename||'|'||indexname||'|'||md5(indexdef)||'|' from pg_indexes where schemaname='public'
+          union all select 'rls|'||c.relname||'|'||c.relrowsecurity::text||'||' from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
+          union all select 'bucket|'||id||'|'||public::text||'||' from storage.buckets where id <> 'fitness'
+          order by 1;
+          SQL
+          $PG psql "$SRC" -X -q -t -A -v ON_ERROR_STOP=1 -f signature.sql > work/prod.sig
+          echo "Production structure: $(wc -l < work/prod.sig) items"
+
+      - name: Rebuild the TEST database
+        if: env.ACTION == 'rebuild'
+        run: |
+          set -e
+          # 1. Structure of `public`, with grants, no ownership, no data.
+          $PG pg_dump "$SRC" --schema-only --schema=public --no-owner --no-comments --file=schema.sql
+          # 2. Configuration rows only. Columns that point at a login
+          #    ("updated_by" and the like) are emptied: production's logins do
+          #    not exist in the test project.
+          for t in $CONFIG_TABLES; do
+            cols=$($PG psql "$SRC" -X -q -t -A -v ON_ERROR_STOP=1 -c "select string_agg(quote_ident(column_name), ', ' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='$t' and is_generated='NEVER'")
+            sel=$($PG psql "$SRC" -X -q -t -A -v ON_ERROR_STOP=1 -c "select string_agg(case when exists (select 1 from pg_constraint c join pg_attribute a on a.attrelid=c.conrelid and a.attnum=any(c.conkey) where c.contype='f' and c.conrelid=format('public.%I','$t')::regclass and c.confrelid='auth.users'::regclass and a.attname=col.column_name) then 'null::uuid' else quote_ident(col.column_name) end, ', ' order by col.ordinal_position) from information_schema.columns col where col.table_schema='public' and col.table_name='$t' and col.is_generated='NEVER'")
+            [ -n "$cols" ] || { echo "::error::Config table $t was not found in production."; exit 1; }
+            $PG psql "$SRC" -X -q -v ON_ERROR_STOP=1 -c "\\copy (select $sel from public.$t) to 'cfg_$t.copy'"
+            echo "\\copy public.$t ($cols) from 'cfg_$t.copy'" >> work/config.sql
+          done
+          # Serial counters on those tables continue after the copied rows.
+          cat >> work/config.sql <<'SQL'
+          do $$ declare r record; m bigint; begin
+            for r in select c.table_name, c.column_name, pg_get_serial_sequence(format('public.%I', c.table_name), c.column_name) as seq
+                     from information_schema.columns c
+                     where c.table_schema='public' and pg_get_serial_sequence(format('public.%I', c.table_name), c.column_name) is not null loop
+              execute format('select max(%I) from public.%I', r.column_name, r.table_name) into m;
+              if m is not null then perform setval(r.seq, m); end if;
+            end loop;
+          end $$;
+          SQL
+          # 3. Pieces that live outside `public`: the trigger on auth.users,
+          #    storage buckets and storage policies.
+          cat > work/extras-gen.sql <<'SQL'
+          select pg_get_triggerdef(t.oid)||';' from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname='auth' and not t.tgisinternal;
+          select format('insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values (%L, %L, %L, %s, %L) on conflict (id) do nothing;', id, name, public, coalesce(file_size_limit::text,'null'), allowed_mime_types) from storage.buckets where id <> 'fitness';
+          select format('create policy %I on storage.%I as %s for %s to %s%s%s;', policyname, tablename, permissive, cmd, array_to_string(roles, ', '),
+                        case when qual is not null then ' using ('||qual||')' else '' end,
+                        case when with_check is not null then ' with check ('||with_check||')' else '' end)
+            from pg_policies where schemaname='storage';
+          SQL
+          $PG psql "$SRC" -X -q -t -A -v ON_ERROR_STOP=1 -f extras-gen.sql > work/extras.sql
+
+          # 4. Wipe and rebuild the TEST database.
+          $PG psql "$DEST" -X -q -v ON_ERROR_STOP=1 <<'SQL'
+          do $$ declare r record; begin
+            for r in select policyname, tablename from pg_policies where schemaname='storage' loop
+              execute format('drop policy if exists %I on storage.%I', r.policyname, r.tablename);
+            end loop;
+          end $$;
+          drop schema if exists public cascade;
+          create schema public;
+          grant usage on schema public to postgres, anon, authenticated, service_role;
+          alter default privileges in schema public grant all on tables to postgres, anon, authenticated, service_role;
+          alter default privileges in schema public grant all on functions to postgres, anon, authenticated, service_role;
+          alter default privileges in schema public grant all on sequences to postgres, anon, authenticated, service_role;
+          SQL
+          # pg_dump emits "CREATE SCHEMA public", which now exists.
+          sed -i '/^CREATE SCHEMA public;$/d' work/schema.sql
+          $PG psql "$DEST" -X -q -f schema.sql  2> work/schema.err  || true
+          $PG psql "$DEST" -X -q -f config.sql  2> work/config.err  || true
+          $PG psql "$DEST" -X -q -f extras.sql  2> work/extras.err  || true
+          $PG psql "$DEST" -X -q -f seed.sql    2> work/seed.err    || true
+          $PG psql "$DEST" -X -q -c "notify pgrst, 'reload schema'"
+          # The only expected errors: production's dump tries to set default
+          # privileges for a Supabase-internal role, which a project owner may
+          # not do (the test project has its own). Anything else fails the run.
+          failed=0
+          for f in schema config extras seed; do
+            n=$(grep 'ERROR' work/$f.err | grep -vc 'permission denied to change default privileges' || true)
+            echo "$f: $n unexpected errors"
+            if [ "$n" -ne 0 ]; then
+              failed=1
+              echo "::error::$f step reported $n unexpected errors"
+              grep -A2 'ERROR' work/$f.err | grep -v 'permission denied to change default privileges' | head -60
+            fi
+          done
+          [ "$failed" -eq 0 ] || exit 1
+          for t in $CONFIG_TABLES; do
+            echo "config rows in $t: $($PG psql "$DEST" -X -q -t -A -c "select count(*) from public.$t")"
+          done
+
+      - name: Compare TEST with production
+        run: |
+          $PG psql "$DEST" -X -q -t -A -v ON_ERROR_STOP=1 -f signature.sql > work/test.sig
+          echo "Test structure: $(wc -l < work/test.sig) items"
+          if diff work/prod.sig work/test.sig > work/drift.txt; then
+            echo "The test database matches production's structure."
+          else
+            echo "::error::The test database has drifted from production: $(wc -l < work/drift.txt) differing lines. Run this workflow with action = rebuild."
+            echo "Lines starting '<' are production only, '>' are test only:"
+            head -80 work/drift.txt
+            exit 1
+          fi

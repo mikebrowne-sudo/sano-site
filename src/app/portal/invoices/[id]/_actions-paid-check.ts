@@ -20,6 +20,7 @@ function revalidate(invoiceId: string) {
   revalidatePath(`/portal/invoices/${invoiceId}`)
   revalidatePath('/portal/invoices')
   revalidatePath('/portal/alerts')
+  revalidatePath('/portal/accounts', 'layout')
   revalidatePath('/portal/jobs')
   revalidatePath('/portal')
 }

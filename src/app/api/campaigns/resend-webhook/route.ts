@@ -32,7 +32,7 @@
 // (the send batch skips do_not_contact / unsubscribed leads).
 
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { getServiceSupabase } from '@/lib/supabase-service'
 
 export const dynamic = 'force-dynamic'

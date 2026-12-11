@@ -7,7 +7,7 @@ import { nzToday } from '@/lib/nz-date'
 import { quoteCardEligible } from '@/lib/card-payments'
 
 import { createClient } from '@/lib/supabase-server'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import type { PricingBreakdown, PricingMode } from '@/lib/quote-pricing'

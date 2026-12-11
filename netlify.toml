@@ -13,6 +13,20 @@
   # (v22.17.0) and the Node line the working deploys already build on. Bump
   # deliberately, never by surprise.
   NODE_VERSION = "22"
+  # Node's default heap on the Netlify builder is ~2 GB, and `next build`'s
+  # type-check now needs about that much: on 2026-12-11 builds started dying
+  # with "JavaScript heap out of memory" (production b7d1183a once, PR #723
+  # every time) while building fine locally. 4 GB gives headroom. If builds
+  # ever die with a container/system out-of-memory instead, lower this.
+  NODE_OPTIONS = "--max-old-space-size=4096"
+
+# Deploy previews that are switched to the TEST environment
+# (NEXT_PUBLIC_SANO_ENV=test, set in the Netlify UI for the deploy-preview
+# context) build with their own address as the site URL, so links in test
+# emails, PDF renders and auth redirects stay inside the preview and never
+# point at sano.nz. Previews without the switch build exactly as before.
+[context.deploy-preview]
+  command = "if [ \"$NEXT_PUBLIC_SANO_ENV\" = \"test\" ]; then export NEXT_PUBLIC_SITE_URL=\"$DEPLOY_PRIME_URL\"; fi; npm ci && npm run build"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

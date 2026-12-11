@@ -11,7 +11,7 @@
 
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { createClient } from '@/lib/supabase-server'
 import { getServiceSupabase } from '@/lib/supabase-service'
 import { assertAdminAction } from '@/lib/require-admin'
@@ -28,6 +28,8 @@ import { SANO_ACCOUNT_NAME, SANO_ACCOUNT_NUMBER } from '@/lib/sano-bank-details'
 import { nzToday } from '@/lib/nz-date'
 import { canTakeRealPayments } from '@/lib/stripe'
 import { loadStatementPayInvoices, statementCardPlan } from '@/lib/statement-pay'
+import { findRecentChase, recentChaseNote } from '@/lib/recent-chase'
+import { loadStaffNames } from '@/lib/staff-names'
 
 export interface SendStatementInput {
   clientId: string
@@ -38,11 +40,13 @@ export interface SendStatementInput {
   subject: string
   message: string
   includeAutopay: boolean
+  /** Send even though a reminder/statement went to them in the last 15 minutes. */
+  confirmResend?: boolean
 }
 
 const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/
 
-export async function sendStatement(input: SendStatementInput): Promise<{ ok: true; statementNumber: string; to: string; cc: string[]; warning?: string } | { error: string }> {
+export async function sendStatement(input: SendStatementInput): Promise<{ ok: true; statementNumber: string; to: string; cc: string[]; warning?: string } | { error: string; confirmResend?: true }> {
   await assertAdminAction()
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -67,6 +71,15 @@ export async function sendStatement(input: SendStatementInput): Promise<{ ok: tr
   const chosen = outstanding.filter((l) => input.invoiceIds.includes(l.invoiceId))
   if (chosen.length !== new Set(input.invoiceIds).size) {
     return { error: 'Some of these invoices are no longer outstanding. Refresh the page and try again.' }
+  }
+
+  // Mike and Carol both chasing this customer minutes apart: ask first.
+  if (!input.confirmResend) {
+    const recent = await findRecentChase(supabase, { invoiceIds: chosen.map((l) => l.invoiceId), clientId: input.clientId })
+    if (recent) {
+      const who = recent.by === user?.id ? 'you' : (await loadStaffNames([recent.by])).get(recent.by ?? '') ?? null
+      return { error: `${recentChaseNote(recent, Date.now(), who)} Send this statement anyway?`, confirmResend: true }
+    }
   }
 
   // Stamp first-send dates on drafts BEFORE the PDFs render (they read the DB).

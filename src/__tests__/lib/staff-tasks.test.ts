@@ -3,9 +3,6 @@ import { buildStaffTasks, allTasksDone, type StaffTaskCounts } from '@/lib/staff
 const zero: StaffTaskCounts = {
   payApprovals: 0,
   unassignedJobs: 0,
-  jobsNotBilled: 0,
-  invoicesOverdue: 0,
-  invoicesToSend: 0,
 }
 
 describe('buildStaffTasks', () => {
@@ -27,21 +24,16 @@ describe('buildStaffTasks', () => {
     }
   })
 
-  it('is ops-focused and excludes remittance tasks (Michael handles those)', () => {
+  it('is ops-focused: no remittance tasks (Michael) and no money tasks (Accounts to-do)', () => {
     const keys = buildStaffTasks(zero).map((t) => t.key)
-    expect(keys).toEqual([
-      'payApprovals',
-      'unassignedJobs',
-      'jobsNotBilled',
-      'invoicesOverdue',
-      'invoicesToSend',
-    ])
+    expect(keys).toEqual(['payApprovals', 'unassignedJobs'])
     expect(keys).not.toContain('remittancesToSend')
     expect(keys).not.toContain('remittancesToPay')
+    expect(keys).not.toContain('invoicesOverdue')
   })
 
   it('allTasksDone is true only when nothing is outstanding', () => {
     expect(allTasksDone(buildStaffTasks(zero))).toBe(true)
-    expect(allTasksDone(buildStaffTasks({ ...zero, invoicesOverdue: 1 }))).toBe(false)
+    expect(allTasksDone(buildStaffTasks({ ...zero, unassignedJobs: 1 }))).toBe(false)
   })
 })

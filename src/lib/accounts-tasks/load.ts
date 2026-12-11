@@ -15,13 +15,15 @@ import { loadOverdueByClient } from '../overdue-chase'
 import { loadPaidWithoutMoney } from '../paid-without-money'
 import { loadDraftInvoices } from './drafts'
 import { classifyAccountsTasks, summariseTasks } from './classify'
-import type { AccountsTaskList, LoadProblem, TaskSection } from './types'
+import { applyFollowUps, canFollowUp, loadOpenFollowUps } from './followups'
+import type { AccountsTaskList, LoadProblem, RecordScope, TaskSection } from './types'
 
 const SECTION_MESSAGE: Record<Exclude<TaskSection, 'access'>, string> = {
   drafts: 'Couldn’t load draft invoices',
   jobs: 'Couldn’t load past jobs',
   overdue: 'Couldn’t load overdue invoices',
   payments: 'Couldn’t check paid invoices against the bank',
+  followups: 'Couldn’t load follow-up dates — anything parked for later is showing in the list for now',
 }
 
 export const ACCESS_PROBLEM_MESSAGE =
@@ -39,6 +41,8 @@ export async function canSeeAccountsData(supabase: SupabaseClient): Promise<{ ok
 export async function loadAccountsTasks(
   supabase: SupabaseClient,
   today: string = nzToday(),
+  /** 'test' = the admin test view: only is_test records. The visibility check always uses real data. */
+  scope: RecordScope = 'live',
 ): Promise<AccountsTaskList> {
   const problems: LoadProblem[] = []
   const guard = async <T,>(section: Exclude<TaskSection, 'access'>, load: () => Promise<T>): Promise<T | null> => {
@@ -52,22 +56,34 @@ export async function loadAccountsTasks(
 
   const [visible, drafts, unbilled, overdue, paidNoMoney] = await Promise.all([
     canSeeAccountsData(supabase).catch((e: Error) => ({ ok: false, detail: e.message })),
-    guard('drafts', () => loadDraftInvoices(supabase, today)),
-    guard('jobs', () => loadUnbilledJobs(supabase, today)),
-    guard('overdue', () => loadOverdueByClient(supabase, today)),
-    guard('payments', () => loadPaidWithoutMoney(supabase)),
+    guard('drafts', () => loadDraftInvoices(supabase, today, scope)),
+    guard('jobs', () => loadUnbilledJobs(supabase, today, scope)),
+    guard('overdue', () => loadOverdueByClient(supabase, today, scope)),
+    guard('payments', () => loadPaidWithoutMoney(supabase, scope)),
   ])
 
   if (!visible.ok) {
     problems.unshift({ section: 'access', message: ACCESS_PROBLEM_MESSAGE, detail: visible.detail })
-    return { today, tasks: [], problems, dataVisible: false, summary: summariseTasks([]) }
+    return { today, tasks: [], waiting: [], problems, dataVisible: false, summary: summariseTasks([]) }
   }
 
-  const tasks = classifyAccountsTasks({ today, drafts, unbilled, overdue, paidNoMoney })
-  return { today, tasks, problems, dataVisible: true, summary: summariseTasks(tasks) }
+  const all = classifyAccountsTasks({ today, drafts, unbilled, overdue, paidNoMoney })
+
+  // "Follow up later": park tasks until their date. If the dates can't load,
+  // nothing is hidden — every task stays on the list, with a warning.
+  const keys = all.filter((t) => canFollowUp(t.kind)).map((t) => t.key)
+  const followUps = await guard('followups', () => loadOpenFollowUps(supabase, keys))
+  const { tasks, waiting } = applyFollowUps(all, followUps ?? [], today)
+
+  return { today, tasks, waiting, problems, dataVisible: true, summary: summariseTasks(tasks, waiting) }
 }
 
-/** Nothing to do AND we're sure of it: every section loaded and the data is visible. */
+/** Nothing to do AND we're sure of it: every section loaded, the data is visible, nothing parked. */
 export function isAllClear(list: AccountsTaskList): boolean {
-  return list.dataVisible && list.problems.length === 0 && list.tasks.length === 0
+  return list.dataVisible && list.problems.length === 0 && list.tasks.length === 0 && list.waiting.length === 0
+}
+
+/** Nothing to act on today, but some tasks are parked until a follow-up date. */
+export function isOnlyWaiting(list: AccountsTaskList): boolean {
+  return list.dataVisible && list.problems.length === 0 && list.tasks.length === 0 && list.waiting.length > 0
 }

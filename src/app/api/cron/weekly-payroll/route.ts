@@ -16,7 +16,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceSupabase } from '@/lib/supabase-service'
 import { createEmployeePayRun } from '@/lib/payroll/create-employee-pay-run'
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60

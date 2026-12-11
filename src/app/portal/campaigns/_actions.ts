@@ -2,7 +2,7 @@
 
 import { assertAdminAction } from '@/lib/require-admin'
 
-import { Resend } from 'resend'
+import { Resend } from '@/lib/resend-client'
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'

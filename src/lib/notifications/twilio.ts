@@ -12,6 +12,8 @@ import { toE164NZ } from '@/lib/nz-phone'
 // is sufficient — having both is fine and the messaging service
 // wins.
 
+import { isTestEnv } from '@/lib/test-env'
+
 export interface TwilioConfigStatus {
   /** Convenience flag: true when SID + token + at least one
    *  sender (messaging service or from number) are present. */
@@ -66,6 +68,12 @@ export interface SendTwilioSmsResult {
  */
 export async function sendTwilioSms(input: SendTwilioSmsInput): Promise<SendTwilioSmsResult> {
   const { to, body } = input
+  // Test environment: never text a real phone. Report success with a made-up
+  // id so the surrounding workflow and its log behave as they would live.
+  if (isTestEnv()) {
+    if (!to.trim()) return { ok: false, error: 'Recipient phone number is required.' }
+    return { ok: true, message_id: `SMtest${Date.now()}` }
+  }
   const sid    = process.env.TWILIO_ACCOUNT_SID?.trim()
   const token  = process.env.TWILIO_AUTH_TOKEN?.trim()
   const msgSid = process.env.TWILIO_MESSAGING_SERVICE_SID?.trim()
