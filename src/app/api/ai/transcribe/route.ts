@@ -18,13 +18,15 @@ import { AiProviderError, transcribeAudio } from '@/lib/ai/openai'
 import { TRANSCRIBE_HINT } from '@/lib/ai/transcribe-hint'
 import { recordUsage } from '@/lib/ai/usage'
 import { getServiceSupabase } from '@/lib/supabase-service'
+import { isTestEnv } from '@/lib/test-env'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 26
 
-const fail = (status: number, code: string, error: string) =>
-  NextResponse.json({ ok: false, code, error }, { status })
+// `detail` (the provider's own reason) is only ever returned in a test environment.
+const fail = (status: number, code: string, error: string, detail?: string | null) =>
+  NextResponse.json({ ok: false, code, error, ...(isTestEnv() && detail ? { detail } : {}) }, { status })
 
 const EXT: Record<string, string> = {
   'audio/webm': 'webm', 'audio/mp4': 'mp4', 'audio/m4a': 'm4a', 'audio/x-m4a': 'm4a',
@@ -78,6 +80,6 @@ export async function POST(request: NextRequest) {
       ...base, model: transcribeModel(), audioSeconds: clientSeconds, costUsd: 0,
       ok: false, errorCode: code, durationMs: Date.now() - started,
     })
-    return fail(502, code, 'Voice-to-text is not available right now. Nothing was changed.')
+    return fail(502, code, 'Voice-to-text is not available right now. Nothing was changed.', e instanceof AiProviderError ? e.detail : null)
   }
 }

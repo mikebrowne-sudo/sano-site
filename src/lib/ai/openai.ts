@@ -10,9 +10,15 @@ import {
 
 export class AiProviderError extends Error {
   code: string
-  constructor(code: string, message: string) {
+  /**
+   * The provider's own reason (error type/code and message). For server
+   * logs and the test environment only: never shown to users in production.
+   */
+  detail: string | null
+  constructor(code: string, message: string, detail: string | null = null) {
     super(message)
     this.code = code
+    this.detail = detail
   }
 }
 
@@ -47,7 +53,14 @@ async function call(path: string, init: RequestInit): Promise<unknown> {
       : res.status === 429 ? 'provider_rate_limited'
       : res.status >= 500 ? 'provider_down'
       : 'provider_rejected'
-    throw new AiProviderError(code, 'The AI service could not complete that.')
+    let detail: string | null = null
+    try {
+      const body = (await res.json()) as { error?: { type?: string; code?: string; param?: string; message?: string } }
+      const e = body?.error
+      if (e) detail = [res.status, e.type, e.code, e.param, e.message].filter(Boolean).join(' | ').slice(0, 400)
+    } catch { /* no readable body */ }
+    console.error('[sano-ai] provider error', path, detail ?? res.status)
+    throw new AiProviderError(code, 'The AI service could not complete that.', detail ?? String(res.status))
   }
   try {
     return await res.json()

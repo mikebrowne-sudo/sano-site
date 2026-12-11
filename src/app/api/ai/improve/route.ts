@@ -15,13 +15,15 @@ import { meaningWarning } from '@/lib/ai/meaning-check'
 import { AiProviderError, completeText } from '@/lib/ai/openai'
 import { recordUsage } from '@/lib/ai/usage'
 import { getServiceSupabase } from '@/lib/supabase-service'
+import { isTestEnv } from '@/lib/test-env'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 26
 
-const fail = (status: number, code: string, error: string) =>
-  NextResponse.json({ ok: false, code, error }, { status })
+// `detail` (the provider's own reason) is only ever returned in a test environment.
+const fail = (status: number, code: string, error: string, detail?: string | null) =>
+  NextResponse.json({ ok: false, code, error, ...(isTestEnv() && detail ? { detail } : {}) }, { status })
 
 export async function POST(request: NextRequest) {
   let body: unknown
@@ -75,6 +77,6 @@ export async function POST(request: NextRequest) {
     await recordUsage(svc, {
       ...base, model: textModel(), costUsd: 0, ok: false, errorCode: code, durationMs: Date.now() - started,
     })
-    return fail(502, code, 'AI is not available right now. Your text has not been changed.')
+    return fail(502, code, 'AI is not available right now. Your text has not been changed.', e instanceof AiProviderError ? e.detail : null)
   }
 }
