@@ -65,14 +65,22 @@ export function SendStatementForm({
         clientId, invoiceIds: chosen.map((l) => l.invoiceId), to, alsoTo, subject, message,
         includeAutopay: includeAutopay && !autopayActive,
       }
-      let res = await sendStatement(input)
-      // A reminder/statement went to them in the last 15 minutes — ask first.
-      if ('error' in res && res.confirmResend) {
-        if (!window.confirm(res.error)) return
-        res = await sendStatement({ ...input, confirmResend: true })
+      // A timed-out send comes back empty (or throws) — it may still have
+      // gone, so never tell them to just "try again".
+      const noAnswer = 'Sending took too long, so it may or may not have gone. Refresh the page and check the past statements before trying again — so they don’t get it twice.'
+      try {
+        let res = await sendStatement(input)
+        // A reminder/statement went to them in the last 15 minutes — ask first.
+        if (res && 'error' in res && res.confirmResend) {
+          if (!window.confirm(res.error)) return
+          res = await sendStatement({ ...input, confirmResend: true })
+        }
+        if (!res) setError(noAnswer)
+        else if ('error' in res) setError(res.error)
+        else setDone(res)
+      } catch {
+        setError(noAnswer)
       }
-      if ('error' in res) setError(res.error)
-      else setDone(res)
     })
   }
 

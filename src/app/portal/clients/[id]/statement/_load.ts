@@ -27,7 +27,7 @@ export async function loadStatementFormProps(
 ): Promise<{ clientName: string; props: StatementFormProps } | null> {
   const { data: client } = await supabase
     .from('clients')
-    .select('id, name, email, accounts_email, invoice_cc_emails, autopay_status')
+    .select('id, name, email, accounts_email, invoice_cc_emails, autopay_status, client_type')
     .eq('id', clientId)
     .maybeSingle()
   if (!client) return null
@@ -38,7 +38,13 @@ export async function loadStatementFormProps(
     supabase.from('statements').select('statement_number, sent_at, total, share_token').eq('client_id', clientId).not('sent_at', 'is', null).order('sent_at', { ascending: false }).limit(5),
   ])
 
-  const greeting = resolveGreeting([(contact?.full_name as string | null) ?? null, client.name as string | null], null)
+  // Greet a person, never the business ("Hi Kauri,"): the primary contact,
+  // then the client name only when the client is a person, not a company.
+  const isCompany = client.client_type === 'company'
+  const greeting = resolveGreeting(
+    [(contact?.full_name as string | null) ?? null, isCompany ? null : (client.name as string | null)],
+    isCompany ? (client.name as string | null) : null,
+  )
   const autopayActive = client.autopay_status === 'active'
   const draft = buildStatementEmail({ greeting, total: statementTotal(lines), count: lines.length, autopayActive })
 

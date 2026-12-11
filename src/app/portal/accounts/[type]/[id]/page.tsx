@@ -283,13 +283,17 @@ async function loadActionPanel(supabase: Supabase, task: AccountsTask, d: TaskDe
             d={d}
             before={before}
             primary={
-              <details className="group">
-                <summary className={`${PRIMARY_BUTTON} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-                  {d.primary.label} <ChevronDown size={18} className="transition-transform group-open:rotate-180" />
-                </summary>
-                {d.primary.hint && <p className="text-xs text-sage-500 text-center mt-2 group-open:hidden">{d.primary.hint}</p>}
-                <div className="mt-4"><SendStatementForm {...statement.props} embedded /></div>
-              </details>
+              // The hint sits outside <details> (a closed details hides
+              // everything but its summary) and goes away once it is open.
+              <div className="[&:has(details[open])>p]:hidden">
+                <details className="group">
+                  <summary className={`${PRIMARY_BUTTON} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                    {d.primary.label} <ChevronDown size={18} className="transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="mt-4"><SendStatementForm {...statement.props} embedded /></div>
+                </details>
+                {d.primary.hint && <p className="text-xs text-sage-500 text-center mt-2">{d.primary.hint}</p>}
+              </div>
             }
           />
         )

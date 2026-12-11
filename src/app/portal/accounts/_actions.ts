@@ -203,7 +203,7 @@ export async function matchBankPayment(invoiceId: string, lineId: string): Promi
 // ─────────────────────────── Follow up later ───────────────────────────
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const fmtDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Pacific/Auckland' })
+const fmtDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 /** Clear (never delete) any open follow-up on this task. Returns how many were cleared. */
 async function clearOpenFollowUps(taskKey: string, userId: string | null): Promise<{ count: number; error?: string }> {

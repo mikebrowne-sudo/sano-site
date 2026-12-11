@@ -83,6 +83,9 @@ export function SendReminderPanel({
     }
     const cc = invoiceCcList(to, ccPrimary && showCc ? [primary] : [], extra.emails)
     startTransition(async () => {
+      // A timed-out send comes back empty (or throws) — it may still have
+      // gone, so never tell them to just "try again".
+      const noAnswer = 'Sending took too long, so it may or may not have gone. Refresh the page and check whether the reminder shows as sent before trying again — so they don’t get it twice.'
       const res = await sendInvoiceReminder({
         invoice_id: invoiceId,
         to,
@@ -90,8 +93,10 @@ export function SendReminderPanel({
         subject,
         message,
         confirmResend: needsConfirm,
-      })
-      if ('error' in res) {
+      }).catch(() => null)
+      if (!res) {
+        setError(noAnswer)
+      } else if ('error' in res) {
         setError(res.error)
         setNeedsConfirm(!!res.confirmResend)
       } else {
