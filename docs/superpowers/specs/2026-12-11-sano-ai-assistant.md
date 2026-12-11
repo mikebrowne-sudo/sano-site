@@ -354,3 +354,38 @@ About 73 wording requests and 1 dictation: **estimated NZ$0.01** in the portal's
 - A burst can still exceed the rate limit by a request or two.
 - An over-size recording is rejected by the hosting platform before the portal sees it, so the user gets the generic "not available" message.
 - The icons have no text labels; first-time users rely on the hover tip or being shown once.
+
+---
+
+## 14. One-tap wording by field (2026-12-11, after Mike's manual test)
+
+Mike's feedback: dictation and the sparkle both worked and kept the meaning, but the result was a basic tidy-up. One tap should produce text that is ready to use.
+
+One tap now shapes the result by field. Nothing in the interface changed.
+
+| Field | What one tap produces |
+|---|---|
+| Quote description | A scope of work: opening sentence, "Included:" list, "Not included:" list only where the text states exclusions, then price and GST wording, then hours or frequency. |
+| Job description | A brief: opening line, "Tasks:", "Do not:", "Not needed:", "Notes:" (each only where the text has something for it). |
+| Instructions for the cleaner | One instruction per line. A "do not" stays a "Do not". |
+| Customer email | A ready-to-send message in short paragraphs, keeping the writer's greeting and sign-off and never adding one. |
+| Text message | One to three plain sentences. |
+| Internal and client notes | Concise facts, one per line. |
+| Completion notes | A factual record: done, not done and why, issues, time taken. |
+| Invoice description | A brief factual description of the work. |
+
+Rules that apply to every style: text with one or two points stays as one or two sentences; nothing moves between included and not included; no exclusion is listed that the text does not state; "no need to" is never turned into "do not"; price and GST wording stay exactly as written.
+
+The meaning check now counts each item under "Not included", "Do not" or "Not needed" as an exclusion kept, so a correctly structured scope does not raise a false warning, while an exclusion moved into "Included" still does.
+
+### Live results on the preview (real model, synthetic text)
+17 one-tap rewrites across three rounds of refinement. Final round, 8 of 8 with no warnings:
+- Two different quotes produced Included / Not included lists with every item on the correct side and the price line intact. The same quote run twice gave the same result.
+- "oven clean only, $95 incl GST" stayed two short lines, with no list.
+- "bathrooms x3", "$890 + GST" and "allow 8 hours, 2 cleaners" all survived.
+- "dog on site called Milo dont let him out" became "Dog on site called Milo. Do not let him out."
+- An email with a greeting and sign-off kept both; one without either had none added.
+
+Faults found and fixed during the rounds: a five-task quote came back as a paragraph; hours per visit was listed as an included item; "no need to do the deck" became "Do not clean the deck"; "don't let him out" was flipped to "Keep Milo inside"; a one-item quote was given a list.
+
+Typical time is unchanged at 2 to 3 seconds.
