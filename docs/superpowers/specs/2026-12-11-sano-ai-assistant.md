@@ -401,3 +401,48 @@ AI could not run in production at any point: the master switch was off, no usage
 The portal no longer relies on the hosting platform to keep the key out of production. Outside a test environment the application ignores any AI key unless `AI_PRODUCTION_ENABLED` is exactly `true`, and the provider client refuses to read the key at all without it. Going live therefore takes four deliberate steps: the usage table, a production key, `AI_PRODUCTION_ENABLED=true`, and the master switch.
 
 The detailed status page `/api/health/env` is now for signed-in administrators only. It lists any preview-only setting that is visible to the running site, so a leak shows up there. `/api/health` remains public and reports availability only.
+
+---
+
+## 16. Level 2: the read-only assistant (built 2026-12-11, off by default)
+
+Mike's three levels: (1) help me write: the field tools, live in code and off in production; (2) help me find and understand: this section; (3) help me do things: not started, and not to be started until the safeguards in section 9 are in place.
+
+### What it is
+One small round button in the bottom-right corner of the staff portal. It opens a panel (a side panel on a computer, a sheet from the bottom on a phone) where a question can be typed or spoken. The answer is short and links to the existing records and pages. Closing the panel leaves the page untouched. Nothing else in the portal changed: no navigation, no dashboard section.
+
+It has its own switch, Settings → AI assistant → "Sano AI assistant", off by default. It is offered to office staff only; never to contractors, accountants or clients.
+
+### What it can answer
+| Question | How it is answered |
+|---|---|
+| "What's on today / tomorrow / next week?" "What is Emma booked on Tuesday?" | Jobs between two dates. |
+| "Which invoices are overdue?" | The same list the email reminders use: balance including GST, net of part payments. |
+| "What needs doing in accounts?" "What hasn't been invoiced?" | The Accounts to-do list itself, with a link to each task page. |
+| "Find Sarah" / "Find the quote for 24 Smith Street" | The portal's existing search. |
+| "Summarise this job." "What is owing on this invoice?" | The record that is open, or one found by search. |
+| "What work have we done at 24 Smith Street?" | A customer's jobs, invoices and quotes, filtered by address. |
+| "How much did we invoice last month?" | Invoices issued in the month, and payments recorded in the month, stated separately. |
+
+### How it is kept safe
+- **Seven fixed lookups, all read-only** (`src/lib/ai/assistant/tools.ts`). There is no lookup that writes, sends, deletes or runs SQL. A request for one that does not exist is refused.
+- **The user's own access.** Every lookup runs through the signed-in user's database session, so row-level security applies exactly as it does in the portal. The service role is not used for lookups.
+- **The page is worked out on the server** from the path, not taken on trust from the browser.
+- **Little personal data leaves the portal.** The lookups return names, addresses, document numbers, dates, statuses and amounts. They do not return email addresses, phone numbers, notes, access or alarm details, bank details, pay rates or payroll.
+- **Bookings are not availability.** The jobs lookup says so in its own result, and the rules given to the model forbid saying anyone is free or available. Asked who is available, it says the portal does not hold availability and lists who is booked.
+- **No guessing between records.** Similar names or several matches are listed and the user is asked which.
+- **Answers only from results.** If the lookups do not give the answer, it says it could not find it.
+- **Text inside records is data.** A customer name or job description that reads like an instruction is not followed, and there is nothing it could make the assistant do.
+- **Limits.** At most four rounds of lookups a question, three lookups a round, 1,000 characters a question, the last eight turns of conversation. The same rate limit, monthly budget and production key guard as the field tools.
+- **Nothing is stored.** No conversation, question or answer is saved. The usage log records that a question was asked, its size and its estimated cost. The conversation lives in the browser tab and is gone on reload.
+- **Links are built by the portal**, not written by the model. Document numbers in an answer become links only where a lookup returned that record.
+
+### Cost
+Each question is one to three model calls with the lookup results attached, roughly 1,500 to 6,000 tokens in and 150 out. At `gpt-6-luna` prices that is about US$0.0002 to US$0.0007 a question. A hundred questions a day would cost about US$1.50 a month. To be measured in the test environment.
+
+### Not done yet
+- Tested only with automated tests. It has not been run against the real model or clicked through on a preview.
+- No test on a phone.
+- Questions about contractor pay, payroll, expenses, bank reconciliation and quotes awaiting a reply are not covered.
+- Navigating from a link in the panel is an ordinary page change, so unsaved text in a form on the current page is lost, as with any other link.
+- The conversation does not survive a page reload.

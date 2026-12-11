@@ -6,6 +6,7 @@ import { PortalTopbar } from './_components/PortalTopbar'
 import { PortalScrollRestoration } from './_components/PortalScrollRestoration'
 import { mfaStep, enforcedStep, mfaEnrolmentRequired } from '@/lib/mfa-gate'
 import { AiProvider } from '@/components/ai/AiProvider'
+import { AssistantButton } from '@/components/ai/AssistantButton'
 import { loadAiClientFlags } from '@/lib/ai/settings'
 import { AI_FLAGS_OFF } from '@/lib/ai/flags'
 
@@ -45,7 +46,10 @@ export default async function PortalLayout({ children }: { children: React.React
         <PortalTopbar email={user.email} financeOnly={financeOnly} />
         <main className="flex-1 p-4 md:p-10 print:p-0">
           <div className="max-w-7xl mx-auto w-full print:max-w-none">
-            <AiProvider flags={aiFlags}>{children}</AiProvider>
+            <AiProvider flags={aiFlags}>
+              {children}
+              <AssistantButton />
+            </AiProvider>
           </div>
         </main>
       </div>

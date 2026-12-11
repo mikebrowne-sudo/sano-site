@@ -29,6 +29,7 @@ export async function updateAiSettings(input: AiSettings): Promise<{ ok: true } 
     ai_enabled: !!input.ai_enabled,
     ai_voice_enabled: !!input.ai_voice_enabled,
     ai_assist_enabled: !!input.ai_assist_enabled,
+    ai_assistant_enabled: !!input.ai_assistant_enabled,
     ai_contractor_enabled: !!input.ai_contractor_enabled,
     ai_monthly_budget_nzd: Math.round(budget * 100) / 100,
   }

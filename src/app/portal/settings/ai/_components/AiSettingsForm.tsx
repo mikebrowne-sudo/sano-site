@@ -50,6 +50,13 @@ export function AiSettingsForm({ initial }: { initial: AiSettings }) {
           disabled={off}
         />
         <Toggle
+          label="Sano AI assistant"
+          description="A small button in the corner of the portal for asking questions in plain words: today's jobs, overdue invoices, what needs doing in accounts, the history at a property. It only looks things up; it cannot change, send or delete anything. Office staff only."
+          checked={values.ai_assistant_enabled}
+          onChange={(v) => set('ai_assistant_enabled', v)}
+          disabled={off}
+        />
+        <Toggle
           label="Contractors"
           description="Also show these helpers in the contractor portal (job notes). Leave off until Mike and Carol have tried them."
           checked={values.ai_contractor_enabled}
