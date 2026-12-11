@@ -51,6 +51,7 @@ export function JobForm({
   invoices,
   lockedByInvoice = false,
   overrideActive = false,
+  from,
 }: {
   job?: JobData
   clients: Client[]
@@ -61,6 +62,8 @@ export function JobForm({
   lockedByInvoice?: boolean
   /** Phase 5B — true when an admin has activated override mode. */
   overrideActive?: boolean
+  /** ?from= on the edit page — 'accounts' keeps the Accounts to-do return bar after saving. */
+  from?: string | string[]
 }) {
   const isEdit = !!job?.id
   // Phase 5B — when locked-not-overridden, the form still renders for
@@ -133,6 +136,7 @@ export function JobForm({
             status,
             contractor_notes: contractorNotes.trim() || undefined,
             force: overrideActive || undefined,
+            from: from === 'accounts' ? 'accounts' : undefined,
           })
         : await createJob(input)
 

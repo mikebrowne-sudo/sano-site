@@ -108,6 +108,13 @@ update public.invoices set scheduled_clean_date = current_date - 3 where id = '0
 update public.jobs set invoice_id = '00000000-0000-4000-e000-000000000007'
 where id = '00000000-0000-4000-d000-000000000006';
 
+-- A job's lead contractor must also be one of its workers, or the job edit
+-- form refuses to save (e.g. adding JOB-0009's price from "Add the price first").
+insert into public.job_workers (job_id, contractor_id, hours_allocated, pay_rate) values
+  ('00000000-0000-4000-d000-000000000004', '00000000-0000-4000-b000-000000000002', 3, 32),
+  ('00000000-0000-4000-d000-000000000005', '00000000-0000-4000-b000-000000000001', 2, 32),
+  ('00000000-0000-4000-d000-000000000006', '00000000-0000-4000-b000-000000000002', 3, 32);
+
 -- Bank: a $195.00 credit for Lena's invoice and a $230.00 credit for Wiremu's (unmatched), plus one unrelated.
 insert into public.bank_transactions (id, unique_id, account, txn_date, tran_type, payee, memo, amount, direction) values
   ('00000000-0000-4000-9000-000000000001', 'TEST-BANK-0001', 'TEST 12-3456-7890123-00', current_date - 19, 'Direct Credit', 'L BROOKS',   'SPRING CLEAN',  195.00, 'in'),
