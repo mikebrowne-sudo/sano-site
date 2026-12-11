@@ -58,28 +58,26 @@ const SECTIONS: Record<TaskKind, SectionDef> = {
     title: 'Send these draft invoices',
     intro: 'The invoice has been made but never sent, so the customer hasn’t been billed.',
     steps: [
-      'Open the invoice (tap its number below).',
-      'Check the price, date and address are right.',
-      'Tap Send.',
+      'Tap an invoice below, then Review and send.',
+      'Check the price, date and address, then tap Send.',
     ],
   },
   invoice_job: {
     title: 'Invoice these finished jobs',
     intro: 'The clean is done but there is no invoice yet.',
     steps: [
-      'Open the job (tap its number below).',
-      'Tap Create invoice. If it says to set a job price, edit the job and add the price first.',
+      'Tap a job below, then Create the invoice. (No price on the job? The button says Add the price first.)',
       'Check the invoice, then tap Send.',
-      'Was the clean free (family, a re-clean, a test)? Tap No charge on the job instead — it then drops off this list.',
+      'Already billed, or the clean was free? Both are under Other options on the same page.',
     ],
   },
   chase_overdue: {
     title: 'Chase overdue payments',
     intro: 'These customers are past their due date. One line per customer — biggest amount first.',
     steps: [
-      'Ring the person listed (or the office number).',
-      'Ask when it will be paid. If they say it’s already paid, get the date and amount and tell Mike so he can find it in the bank.',
-      'If they need the invoice again: open it and tap Send … reminder. To remind several at once: Accounts to-do → Chase overdue payments → Send reminders to several at once.',
+      'Tap a customer below. If a matching payment is already in the bank, it shows at the top — tap That’s the payment and you’re done.',
+      'Otherwise send the reminder (one invoice) or one statement (several) right there. Or ring them — the number is under Other options.',
+      'Sent it, or they’ve promised to pay? Tap Follow up later and pick a date — it comes back by itself.',
     ],
   },
   confirm_job: {
@@ -87,28 +85,26 @@ const SECTIONS: Record<TaskKind, SectionDef> = {
     intro: 'The date has passed but the job was never marked done, so it can’t be invoiced yet.',
     steps: [
       'Check with the cleaner that the clean happened.',
-      'If it did: open the job, tap Mark complete, then Create invoice and Send.',
-      'If it was moved: edit the job and change the date.',
-      'If it was cancelled or is a duplicate: tap Archive job.',
+      'Tap a job below, then Yes, it happened. It moves to Invoice these finished jobs.',
+      'Moved, cancelled or a duplicate? Use Other options on the same page.',
     ],
   },
   maybe_billed: {
     title: 'Check before invoicing — these may already be billed',
-    intro: 'Each job’s invoice was archived (usually because it was a duplicate). Don’t create a new invoice straight away — the clean may already have been billed on another invoice.',
+    intro: 'Each job’s invoice was archived (usually because it was a duplicate), so the clean may already be billed on another invoice. Don’t make a new one straight away.',
     steps: [
-      'Go to Invoices and search for the address.',
-      'If a sent or paid invoice already covers this clean (same address, around the same date): open the job and tap Archive job — the job is a duplicate.',
-      'If nothing covers it: open the job, tap Create invoice, check it and tap Send.',
-      'Not sure? Leave it and ask Mike.',
+      'Tap a job below. It lists this customer’s invoices from around the clean.',
+      'If one covers the clean, tap This invoice covers it — done.',
+      'If none does: Other options → Not billed — invoice it, or archive the job as a duplicate. Not sure? Ask Mike.',
     ],
   },
   payment_not_found: {
     title: 'Marked paid, but no money in the bank',
     intro: 'These invoices say paid, but the payment never showed up in the business bank account.',
     steps: [
-      'Find out how it was paid — ask Mike first, then the customer if needed.',
-      'Paid in cash or into a personal account: open the invoice, tap Paid outside the bank…, choose how, and Save.',
-      'Not paid: open the invoice and tap Mark as unpaid. It then shows as owing so it can be chased. (If it was never sent, it goes back to a draft — tap Send.)',
+      'Tap an invoice below. Any bank payment that could be it is listed — tap That’s the payment to match it.',
+      'Not there? Ask Mike first, then the customer if needed.',
+      'Then on the same page: Paid outside the bank… (cash or a personal account), or Mark as unpaid so it can be chased.',
     ],
   },
 }

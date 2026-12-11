@@ -41,7 +41,7 @@ export async function canSeeAccountsData(supabase: SupabaseClient): Promise<{ ok
 export async function loadAccountsTasks(
   supabase: SupabaseClient,
   today: string = nzToday(),
-  /** 'test' = the admin test view: only is_test records. The visibility check always uses real data. */
+  /** 'live' everywhere in the app; 'test' = only is_test records. The visibility check always uses real data. */
   scope: RecordScope = 'live',
 ): Promise<AccountsTaskList> {
   const problems: LoadProblem[] = []

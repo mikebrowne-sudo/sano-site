@@ -6,10 +6,8 @@
 // (needs-checking items over 90 days) are tucked away so they don't bury this
 // week's work. Never shows "all sorted" unless every section loaded.
 
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { AlertTriangle, CheckCircle2, Clock, FlaskConical, ListChecks, Send } from 'lucide-react'
-import { ACCOUNTS_LIST_PATH, listPath } from '@/lib/accounts-tasks/links'
+import { AlertTriangle, CheckCircle2, Clock, ListChecks, Send } from 'lucide-react'
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
 import { nzToday } from '@/lib/nz-date'
@@ -29,19 +27,17 @@ function kindsIn(tasks: AccountsTask[]): TaskKind[] {
   return Array.from(new Set(tasks.map((t) => t.kind))).sort((a, b) => KIND_ORDER[a] - KIND_ORDER[b])
 }
 
-export default async function AccountsTodoPage({ searchParams }: { searchParams?: { test?: string } }) {
+export default async function AccountsTodoPage() {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!isAdminUser(user)) redirect('/portal')
 
-  // ?test=1 — admin test view: only is_test records, so every button can be tried safely.
-  const test = searchParams?.test === '1'
   const today = nzToday()
-  const list = await loadAccountsTasks(supabase, today, test ? 'test' : 'live')
+  const list = await loadAccountsTasks(supabase, today)
   const hasOverdue = list.tasks.some((t) => t.kind === 'chase_overdue')
   // Customers parked with "Follow up later" are left out of bulk reminders until they're back.
   const parkedInvoiceIds = new Set(list.waiting.flatMap((w) => w.task.kind === 'chase_overdue' ? w.task.customer.invoices.map((i) => i.invoiceId) : []))
-  const reminderCandidates = hasOverdue && !test
+  const reminderCandidates = hasOverdue
     ? await loadReminderCandidates(supabase, today).then((c) => c.filter((x) => !parkedInvoiceIds.has(x.invoiceId))).catch(() => null)
     : null
 
@@ -59,13 +55,6 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
       <p className="text-sm text-sage-500 mb-5">
         Money to chase, invoices to send and records to check. Once something is sorted it drops off by itself.
       </p>
-
-      {test && (
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-lg bg-violet-50 border border-violet-200 px-4 py-3 text-sm text-violet-800">
-          <span className="flex items-center gap-2"><FlaskConical size={16} /> Test view — only test records. Emails go to the test customer’s address.</span>
-          <Link href={ACCOUNTS_LIST_PATH} className="font-medium underline whitespace-nowrap">Back to real list</Link>
-        </div>
-      )}
 
       {list.dataVisible && (
         <div className={`grid gap-2 sm:gap-3 mb-6 ${summary.waiting ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
@@ -93,8 +82,8 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
       {isAllClear(list) && (
         <div className="rounded-xl border border-sage-200 bg-sage-50 px-5 py-6 mb-6 text-center">
           <CheckCircle2 size={28} className="mx-auto text-sage-500 mb-2" />
-          <p className="font-semibold text-sage-800">{test ? 'No test records to work through' : 'All sorted'}</p>
-          <p className="text-sm text-sage-600">{test ? 'Run the test-records seed SQL to add one of each task.' : 'Nothing to chase, send or check right now.'}</p>
+          <p className="font-semibold text-sage-800">All sorted</p>
+          <p className="text-sm text-sage-600">Nothing to chase, send or check right now.</p>
         </div>
       )}
 
@@ -111,7 +100,7 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
       {ready.length > 0 && (
         <Group heading="Ready to do" note="Money you can act on now.">
           {kindsIn(ready).map((kind) => (
-            <KindBlock key={kind} kind={kind} test={test} tasks={ready.filter((t) => t.kind === kind)}>
+            <KindBlock key={kind} kind={kind} tasks={ready.filter((t) => t.kind === kind)}>
               {kind === 'chase_overdue' && reminderCandidates && reminderCandidates.length > 0 && (
                 <details className="border-t border-gray-100 px-4 py-3 group">
                   <summary className="cursor-pointer text-sm font-medium text-sage-700 flex items-center gap-2 list-none">
@@ -128,7 +117,7 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
       {check.length > 0 && (
         <Group heading="To check" note="Find something out first, then sort it.">
           {kindsIn(check).map((kind) => (
-            <KindBlock key={kind} kind={kind} test={test} tasks={check.filter((t) => t.kind === kind)} />
+            <KindBlock key={kind} kind={kind} tasks={check.filter((t) => t.kind === kind)} />
           ))}
         </Group>
       )}
@@ -144,7 +133,7 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
               <div key={kind}>
                 <p className="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-sage-500">{KIND_TITLES[kind]} ({old.filter((t) => t.kind === kind).length})</p>
                 <div className="divide-y divide-gray-100">
-                  {old.filter((t) => t.kind === kind).map((t) => <TaskRow key={t.key} task={t} test={test} />)}
+                  {old.filter((t) => t.kind === kind).map((t) => <TaskRow key={t.key} task={t} />)}
                 </div>
               </div>
             ))}
@@ -159,7 +148,7 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
             <span className="text-xs text-sage-500">back by themselves · tap to show</span>
           </summary>
           <div className="border-t border-gray-100 divide-y divide-gray-100">
-            {list.waiting.map((w) => <WaitingRow key={w.task.key} item={w} test={test} />)}
+            {list.waiting.map((w) => <WaitingRow key={w.task.key} item={w} />)}
           </div>
           <p className="border-t border-gray-100 px-4 py-2 text-xs text-sage-500">
             Each comes back on its date, or sooner if another invoice goes overdue or the amount owing goes up. Nothing on the invoice changes while it waits.
@@ -167,16 +156,9 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
         </details>
       )}
 
-      {!test && (
-        <div className="mt-8">
-          <SendAccountsTodoButton />
-        </div>
-      )}
-      <p className="mt-6 text-xs text-sage-400">
-        {test
-          ? <Link href={ACCOUNTS_LIST_PATH} className="underline">Back to the real list</Link>
-          : <>Trying the buttons? <Link href={listPath(true)} className="underline">Open the test view</Link> (test records only).</>}
-      </p>
+      <div className="mt-8">
+        <SendAccountsTodoButton />
+      </div>
     </div>
   )
 }
@@ -201,7 +183,7 @@ function Group({ heading, note, children }: { heading: string; note: string; chi
   )
 }
 
-function KindBlock({ kind, tasks, test, children }: { kind: TaskKind; tasks: AccountsTask[]; test: boolean; children?: React.ReactNode }) {
+function KindBlock({ kind, tasks, children }: { kind: TaskKind; tasks: AccountsTask[]; children?: React.ReactNode }) {
   const total = kind === 'chase_overdue'
     ? tasks.reduce((s, t) => s + (t.kind === 'chase_overdue' ? t.customer.total : 0), 0)
     : null
@@ -212,7 +194,7 @@ function KindBlock({ kind, tasks, test, children }: { kind: TaskKind; tasks: Acc
         {total != null && <span className="text-sm font-semibold text-red-600 tabular-nums">{money(total)}</span>}
       </div>
       <div className="divide-y divide-gray-100">
-        {tasks.map((t) => <TaskRow key={t.key} task={t} test={test} />)}
+        {tasks.map((t) => <TaskRow key={t.key} task={t} />)}
       </div>
       {children}
     </div>

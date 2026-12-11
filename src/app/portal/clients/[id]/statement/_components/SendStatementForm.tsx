@@ -14,7 +14,7 @@ import { buildStatementEmail, fmtLongDate, fmtMoney, statementTotal, type Statem
 const INPUT = 'w-full rounded-lg border border-sage-200 px-4 py-3 text-sm text-sage-800 placeholder:text-sage-300 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sage-500'
 
 export function SendStatementForm({
-  clientId, lines, defaultTo, defaultAlsoTo, greeting, defaultSubject, defaultMessage, autopayStatus, past,
+  clientId, lines, defaultTo, defaultAlsoTo, greeting, defaultSubject, defaultMessage, autopayStatus, past, embedded = false,
 }: {
   clientId: string
   lines: StatementLine[]
@@ -25,6 +25,8 @@ export function SendStatementForm({
   defaultMessage: string
   autopayStatus: string
   past: Array<{ statement_number: string; sent_at: string; total: number; share_token: string }>
+  /** Shown inside an Accounts to-do task: no Cancel / Back to the client links (the task page has its own). */
+  embedded?: boolean
 }) {
   const autopayActive = autopayStatus === 'active'
   const [picked, setPicked] = useState<Set<string>>(() => new Set(lines.map((l) => l.invoiceId)))
@@ -86,7 +88,7 @@ export function SendStatementForm({
           A payment referenced {done.statementNumber} is matched to these invoices automatically when you import the bank statement.
         </p>
         {done.warning && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">{done.warning}</p>}
-        <Link href={`/portal/clients/${clientId}`} className="mt-3 inline-block text-sm font-medium text-sage-700 hover:text-sage-900">Back to the client</Link>
+        {!embedded && <Link href={`/portal/clients/${clientId}`} className="mt-3 inline-block text-sm font-medium text-sage-700 hover:text-sage-900">Back to the client</Link>}
       </div>
     )
   }
@@ -176,7 +178,7 @@ export function SendStatementForm({
           <Send size={16} />
           {pending ? 'Sending… (making the PDFs takes a moment)' : `Send statement (${fmtMoney(total)})`}
         </button>
-        <Link href={`/portal/clients/${clientId}`} className="text-sm text-sage-600 hover:text-sage-800">Cancel</Link>
+        {!embedded && <Link href={`/portal/clients/${clientId}`} className="text-sm text-sage-600 hover:text-sage-800">Cancel</Link>}
       </div>
 
       {past.length > 0 && (

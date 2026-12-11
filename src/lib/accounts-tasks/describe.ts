@@ -37,6 +37,8 @@ const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`
 const ago = (n: number) => (n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`)
 const withReturn = (path: string) => `${path}${path.includes('?') ? '&' : '?'}${RETURN_PARAM}`
 /** The street part of an address — what invoice search matches best. */
+/** Customers without a client record are keyed by name — they can't have a statement. */
+const hasClientRecord = (clientKey: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clientKey)
 const street = (address: string | null) => (address ?? '').split(',')[0].trim()
 
 export function describeTask(t: AccountsTask): TaskDescription {
@@ -77,16 +79,17 @@ export function describeTask(t: AccountsTask): TaskDescription {
       const call = c.callPhone ?? c.clientPhone
       const others: TaskStep[] = []
       if (call) others.push({ label: `Call ${c.callName ?? c.clientName} — ${call}`, href: `tel:${call.replace(/[^\d+]/g, '')}` })
-      if (n > 1) others.push({ label: 'Send a reminder for one invoice', href: withReturn(`/portal/invoices/${c.invoices[0].invoiceId}`) })
+      const statement = n > 1 && hasClientRecord(c.clientKey)
+      if (statement) others.push({ label: 'Send a reminder for one invoice', href: withReturn(`/portal/invoices/${c.invoices[0].invoiceId}`) })
       return {
         title: c.clientName,
         line: `${n} invoice${n === 1 ? '' : 's'} · oldest ${days(c.oldestDays)} late${c.remindersSent ? ` · ${c.remindersSent} reminder${c.remindersSent === 1 ? '' : 's'} sent` : ''}`,
         amount: c.total,
         what: n === 1 ? 'Chase this payment' : 'Chase these payments',
         why: `${n === 1 ? 'This invoice is' : `${n} invoices are`} past the due date — the oldest by ${days(c.oldestDays)}.${c.remindersSent ? '' : ' No reminder has been sent yet.'}`,
-        primary: n === 1
-          ? { label: 'Send a reminder', href: withReturn(`/portal/invoices/${c.invoices[0].invoiceId}`), hint: 'The reminder wording steps up each time it’s sent.' }
-          : { label: 'Send one statement for all of them', href: withReturn(`/portal/clients/${c.clientKey}/statement`), hint: 'One email listing every invoice they owe, with a Pay Now link.' },
+        primary: statement
+          ? { label: 'Send one statement for all of them', href: withReturn(`/portal/clients/${c.clientKey}/statement`), hint: 'One email listing every invoice they owe, with a Pay Now link.' }
+          : { label: n === 1 ? 'Send a reminder' : 'Send a reminder for the oldest invoice', href: withReturn(`/portal/invoices/${c.invoices[0].invoiceId}`), hint: 'The reminder wording steps up each time it’s sent.' },
         others,
       }
     }
