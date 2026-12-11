@@ -10,6 +10,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getStripeMode } from '@/lib/stripe'
+import { aiConfigured } from '@/lib/ai/config'
+import { loadAiSettings } from '@/lib/ai/settings'
 import { isProductionDatabase, isTestEnv, supabaseUrl, TEST_SUPABASE_REF } from '@/lib/test-env'
 
 export const dynamic = 'force-dynamic'
@@ -47,6 +49,9 @@ export async function GET() {
       ])
     : [false, false]
 
+  // AI: is a provider key present here, and is the master switch on? (yes/no only)
+  const aiSettings = url ? await loadAiSettings() : null
+
   const inbox = !!process.env.SANO_TEST_INBOX?.trim() && !!process.env.RESEND_API_KEY?.trim()
 
   return NextResponse.json(
@@ -60,6 +65,8 @@ export async function GET() {
       stripe: getStripeMode(),
       email: test ? (inbox ? 'test inbox only' : 'not sent') : 'live',
       sms: test ? 'not sent' : 'live',
+      ai_key_present: aiConfigured(),
+      ai_switched_on: !!aiSettings?.ai_enabled,
       site_url: process.env.NEXT_PUBLIC_SITE_URL ?? null,
       commit: process.env.BUILD_COMMIT || null,
     },
