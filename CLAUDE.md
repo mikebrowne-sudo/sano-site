@@ -56,7 +56,7 @@ PR-based merges via GitHub. Full rules and the hard-stop list live in
 
 | Command | What it checks |
 |---|---|
-| `npm test` | Jest. **Documented baseline: 3 failing suites** (`submit-application`, `services`, `Header`) — pre-existing, leave them alone. Anything above 3 is a regression. |
+| `npm test` | Jest. **Baseline: zero failing suites** (since 2026-12-11). Any failure is a regression. |
 | `npx next lint` | Netlify-equivalent lint. **Errors fail Netlify build; Warnings don't.** |
 | `npx tsc --noEmit` | Type check. |
 | `npm run build` | Full Netlify-equivalent build. Heavy; reserve for pre-merge sanity. |
@@ -79,7 +79,7 @@ Both are documented in [`docs/AI/SANO_EXECUTION_MODE.md`](docs/AI/SANO_EXECUTION
 
 ### What "done" means
 
-- Full test suite at baseline (3 failed)
+- Full test suite passing (zero failed)
 - `npx next lint` zero **Error:** lines
 - `npx tsc --noEmit` clean
 - Manual smoke per the spec's verification path (where applicable)

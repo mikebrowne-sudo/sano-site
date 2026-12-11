@@ -16,7 +16,8 @@ describe('SERVICES data', () => {
       expect(service.slug).toBeTruthy()
       expect(service.name).toBeTruthy()
       expect(service.shortDescription).toBeTruthy()
-      expect(service.heroImage).toMatch(/^https:\/\/images\.unsplash\.com/)
+      // A hero image is either one of our own files or an Unsplash photo.
+      expect(service.heroImage).toMatch(/^(\/images\/|https:\/\/images\.unsplash\.com)/)
       expect(service.includes.length).toBeGreaterThanOrEqual(6)
 
       expect(service.metaDescription.length).toBeLessThanOrEqual(160)

@@ -119,7 +119,7 @@ Deployment parity:
 - Do not rely on tests + typecheck alone — `next build` runs ESLint as **errors**, but `npm test` and `npx tsc --noEmit` do not.
 - Run `npx next lint` before any `git push`.
 - Treat ESLint/build failures as blocking, not optional polish.
-- Documented test-suite baseline: 3 pre-existing failing suites (`submit-application`, `services`, `Header`). Anything above that count is a regression.
+- Test-suite baseline: zero failing suites (since 2026-12-11; the three long-standing failures were stale tests and were fixed). Any failure is a regression. The pre-push hook's own baseline number lives in `~/.claude/hooks/sano-pre-push-gauntlet.sh` and is set by Mike.
 
 Workflow tooling:
 - **Pre-push gauntlet hook** (`~/.claude/hooks/sano-pre-push-gauntlet.sh`, wired in user-level settings.json as a `PreToolUse` hook on Bash with `if: "Bash(git push*)"`). Auto-runs `npx next lint` + `npm test` before every `git push` from this repo. Lint errors or test-suite failures above the baseline block the push and surface a `{"continue": false, "stopReason": "..."}` JSON output. Cwd-scoped — silent on non-Sano repos.
