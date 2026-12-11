@@ -192,6 +192,8 @@ What happens to information:
 - **OpenAI processes it in the United States.** There is no New Zealand region. By OpenAI's own published terms (read 2026-12-11): API data is not used to train models; the transcription service is listed with no retention; text sent for wording help and assistant questions may be kept in abuse-monitoring logs for up to 30 days.
 - **What is sent:** the text of the one field being improved; the recording being transcribed; for the assistant, the question plus the lookup results, which contain customer names, addresses, document numbers, dates, statuses and amounts. Email addresses, phone numbers, notes, access details, bank details and pay information are not sent by the assistant.
 
+The draft privacy policy amendment and the privacy impact assessment are in [`AI_PRIVACY.md`](./AI_PRIVACY.md).
+
 To do before go-live (owner's summary, not legal advice):
 
 | # | Item | Done |
