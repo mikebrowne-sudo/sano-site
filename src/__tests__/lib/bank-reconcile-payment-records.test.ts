@@ -3,7 +3,7 @@ import type { BankTxn } from '@/lib/asb-import'
 
 // A bank debit. `uniqueId` and `tranType` are required by BankTxn but
 // irrelevant to debit matching.
-function debit(date: string, amount: number, payee = 'PMT TO FC06-0878-0765722-00'): BankTxn {
+function debit(date: string, amount: number, payee = 'PMT TO FC01-0123-0456789-00'): BankTxn {
   return {
     uniqueId: `${date}-${amount}`,
     date,
@@ -20,7 +20,7 @@ const NO_INVOICES: never[] = []
 describe('reconcile — debits already paid via remittance or pay run', () => {
   const remittance: ReconPaymentRecord = {
     kind: 'remittance',
-    label: 'RA-0042 · VMK LTD',
+    label: 'RA-0042 · A contractor company',
     amount: 2165,
     paymentDate: '2026-09-30',
   }
@@ -35,7 +35,7 @@ describe('reconcile — debits already paid via remittance or pay run', () => {
       paymentRecords: [remittance],
     })
     expect(r.debits[0].status).toBe('already_paid_elsewhere')
-    expect(r.debits[0].paymentRecord?.label).toBe('RA-0042 · VMK LTD')
+    expect(r.debits[0].paymentRecord?.label).toBe('RA-0042 · A contractor company')
     expect(r.summary.debitsToRecord).toBe(0)
     expect(r.summary.debitsPaidElsewhere).toBe(1)
   })
@@ -131,7 +131,7 @@ describe('reconcile — debits already paid via remittance or pay run', () => {
       expenses: [],
       paymentRecords: [
         remittance,
-        { kind: 'remittance', label: 'RA-0041 · VMK LTD', amount: 2625, paymentDate: '2026-09-30' },
+        { kind: 'remittance', label: 'RA-0041 · A contractor company', amount: 2625, paymentDate: '2026-09-30' },
         { kind: 'pay_run', label: 'Pay run 2026-09-28', amount: 505.5, paymentDate: '2026-09-28' },
       ],
     })

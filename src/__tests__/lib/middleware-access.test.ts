@@ -60,7 +60,7 @@ describe('portal access allow-list', () => {
   })
 
   it('signs out any other non-contractor, non-client login', async () => {
-    for (const email of ['hello@sano.nz', 'ups05@hotmail.com', 'random@example.com']) {
+    for (const email of ['hello@sano.nz', 'contractor.c@example.com', 'random@example.com']) {
       as(email)
       expect(await visit('/portal')).toBe('/portal/login?error=no_access')
     }
@@ -81,7 +81,7 @@ describe('portal access allow-list', () => {
   })
 
   it('sends contractors and clients to their own surfaces', async () => {
-    as('kritika55@hotmail.com', { contractor: true })
+    as('contractor.a@example.com', { contractor: true })
     expect(await visit('/portal/invoices')).toBe('/contractor/jobs')
     expect(await visit('/contractor/jobs')).toBeNull()
     as('client@example.com', { client: true })

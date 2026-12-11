@@ -13,7 +13,7 @@ export const PAYSLIP_EMPLOYER = {
 
 const r2 = (n: number) => Math.round(Number(n || 0) * 100) / 100
 
-/** Mask a bank account to its last 4 digits: '•••• 5550'. Empty → null. */
+/** Mask a bank account to its last 4 digits: '•••• 5650'. Empty → null. */
 export function maskBankAccount(account: string | null | undefined): string | null {
   const digits = (account ?? '').replace(/\D/g, '')
   if (digits.length < 4) return account ? '•••• ' + digits : null

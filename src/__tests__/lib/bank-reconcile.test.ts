@@ -6,7 +6,7 @@ const SAMPLE = `Date,Unique Id,Tran Type,Cheque Number,Payee,Memo,Amount
 18/04/2026,2026041801,D/C,,D/C FROM From MS C J BROWNE,start up,1000
 20/04/2026,2026042001,D/C,,"D/C FROM BIRCHALL,TOBI",INV-0018,475
 13/05/2026,2026051301,D/C,,D/C FROM E WORK,78 Browns Rd  Cleaning,867
-8/05/2026,2026050802,BILLPAY,,PMT TO FC06-0878-0765722-00,BILL PAYMENT TO KRITIKA PAYROLL 08-05-26,-1220
+8/05/2026,2026050802,BILLPAY,,PMT TO FC01-0123-0456789-00,BILL PAYMENT TO CONTRACTOR A PAYROLL 08-05-26,-1220
 19/06/2026,2026061901,EFTPOS,,MICROSOFT*MICROSOFT 36,EFTPOS,-179`
 
 const { transactions } = parseAsbCsv(SAMPLE)
@@ -16,7 +16,7 @@ const invoices: ReconInvoice[] = [
   { id: 'b', invoiceNumber: 'INV-0050', status: 'sent', total: 867, datePaid: null }, // matches E Work by amount
 ]
 const expenses: ReconExpense[] = [
-  { amount: 1220, expenseDate: '2026-05-08' }, // matches KRITIKA payroll
+  { amount: 1220, expenseDate: '2026-05-08' }, // matches CONTRACTOR_A payroll
   // Microsoft $179 deliberately NOT recorded
 ]
 

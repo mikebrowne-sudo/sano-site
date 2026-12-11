@@ -20,9 +20,9 @@ describe('buildRemittanceReference', () => {
 })
 
 describe('groupContractorsForRemittance', () => {
-  const kritika = { id: 'k', full_name: 'Kritika Kumar', company_name: 'VMK LTD', gst_number: '130-908-969' }
-  const anishal = { id: 'a', full_name: 'Anishal Kumar', company_name: 'VMK LTD', gst_number: '130908969' }
-  const marina = { id: 'm', full_name: 'Marina Rabangaki', company_name: 'Moi-Ra Enterprise', gst_number: '135-712-264' }
+  const kritika = { id: 'k', full_name: 'Kritika Kumar', company_name: 'VMK LTD', gst_number: '111-222-333' }
+  const anishal = { id: 'a', full_name: 'Anishal Kumar', company_name: 'VMK LTD', gst_number: '111222333' }
+  const marina = { id: 'm', full_name: 'Marina Rabangaki', company_name: 'Moi-Ra Enterprise', gst_number: '111-444-777' }
   const solo = { id: 's', full_name: 'Sam Smith', company_name: null, gst_number: null }
 
   it('combines a couple sharing a GST number into one company remittance', () => {

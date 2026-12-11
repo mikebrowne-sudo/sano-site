@@ -83,8 +83,8 @@ describe('gstWindowForDate — tri-state (registered / not_registered / unresolv
     expect(gstWindowForDate(h, '2026-01-01').resolution).toBe('unresolved')
   })
   it('resolves the registered window for the date', () => {
-    const h = [row({ id: 'r', gstRegistered: true, gstNumber: '135-712-264', effectiveDate: '2026-04-01' })]
-    expect(gstWindowForDate(h, '2026-06-01')).toEqual({ resolution: 'registered', gstHistoryId: 'r', gstRegistered: true, gstNumber: '135-712-264', effectiveDate: '2026-04-01', endDate: null })
+    const h = [row({ id: 'r', gstRegistered: true, gstNumber: '111-444-777', effectiveDate: '2026-04-01' })]
+    expect(gstWindowForDate(h, '2026-06-01')).toEqual({ resolution: 'registered', gstHistoryId: 'r', gstRegistered: true, gstNumber: '111-444-777', effectiveDate: '2026-04-01', endDate: null })
   })
   it('a verified NOT-registered row resolves to not_registered from its effective date', () => {
     const h = [row({ id: 'n', gstRegistered: false, gstNumber: null, effectiveDate: '2026-04-01' })]
@@ -147,7 +147,7 @@ describe('overlapping verified windows resolve deterministically (latest effecti
 describe('cache = status applicable today (date-resolved, not newest verified)', () => {
   // Existing status: not registered from Jan. Verified-today replacement: registered from next month.
   const notRegNow = row({ id: 'now', gstRegistered: false, gstNumber: null, effectiveDate: '2026-01-01', endDate: null })
-  const futureReg = row({ id: 'future', gstRegistered: true, gstNumber: '135-712-264', effectiveDate: '2026-09-01', endDate: null })
+  const futureReg = row({ id: 'future', gstRegistered: true, gstNumber: '111-444-777', effectiveDate: '2026-09-01', endDate: null })
   const history = [notRegNow, futureReg]
 
   it('a future-effective verified registration does NOT become the cache early', () => {
@@ -156,7 +156,7 @@ describe('cache = status applicable today (date-resolved, not newest verified)',
   })
   it('the prior status stays until the effective date, then the cache changes', () => {
     expect(gstWindowForDate(history, '2026-08-31').gstRegistered).toBe(false) // day before
-    expect(gstWindowForDate(history, '2026-09-01')).toMatchObject({ gstRegistered: true, gstNumber: '135-712-264' }) // effective day
+    expect(gstWindowForDate(history, '2026-09-01')).toMatchObject({ gstRegistered: true, gstNumber: '111-444-777' }) // effective day
     expect(gstWindowForDate(history, '2026-10-15').gstRegistered).toBe(true)
   })
   it('after a verified end date the cache shows NOT registered', () => {

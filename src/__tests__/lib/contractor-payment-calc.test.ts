@@ -8,7 +8,7 @@ const SUPPLY = '2026-08-15'
 
 const verifiedChosen = (rate: number, id = 'd'): DeclarationRecord => ({ id, status: 'verified', declarationType: 'contractor_chosen', withholdingRate: rate, expiryDate: null, effectiveDate: '2026-01-01' })
 const verifiedExemption = (expiry: string | null = '2027-01-01'): DeclarationRecord => ({ id: 'e', status: 'verified', declarationType: 'exemption', withholdingRate: null, expiryDate: expiry, effectiveDate: '2026-01-01' })
-const gstRegistered: GstHistoryRecord = { id: 'g', status: 'verified', gstRegistered: true, gstNumber: '135-712-264', effectiveDate: '2026-01-01', endDate: null }
+const gstRegistered: GstHistoryRecord = { id: 'g', status: 'verified', gstRegistered: true, gstNumber: '111-444-777', effectiveDate: '2026-01-01', endDate: null }
 const gstRegisteredNoNumber: GstHistoryRecord = { id: 'gN', status: 'verified', gstRegistered: true, gstNumber: null, effectiveDate: '2026-01-01', endDate: null }
 const gstNotReg: GstHistoryRecord = { id: 'g2', status: 'verified', gstRegistered: false, gstNumber: null, effectiveDate: '2026-01-01', endDate: null }
 

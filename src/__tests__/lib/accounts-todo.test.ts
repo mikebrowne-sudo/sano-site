@@ -23,7 +23,7 @@ const draft = (over: Partial<DraftInvoice> = {}): DraftInvoice => ({
 })
 
 const paidNoMoney = (over: Partial<PaidNoMoney> = {}): PaidNoMoney => ({
-  invoiceId: 'i73', invoiceNumber: 'INV-0073', clientName: 'Inga Matiwane', clientPhone: '027 394 3318',
+  invoiceId: 'i73', invoiceNumber: 'INV-0073', clientName: 'Inga Matiwane', clientPhone: '027 555 0101',
   address: '5/30 Makora Rd', total: 350, datePaid: '2026-06-08', neverIssued: false, ...over,
 })
 
@@ -106,8 +106,8 @@ describe('buildAccountsTodoEmail', () => {
     expect(e.text).not.toContain('office 09 276 4044') // same number isn't repeated
     expect(e.html).toContain('$1,345.00')
 
-    const solo = email(listOf({ overdue: [group({ clientName: 'Bella Masutti', clientPhone: '021 080 8320', callName: null, callPhone: null })] }))!
-    expect(solo.text).toContain('Call 021 080 8320')
+    const solo = email(listOf({ overdue: [group({ clientName: 'Bella Masutti', clientPhone: '021 555 0202', callName: null, callPhone: null })] }))!
+    expect(solo.text).toContain('Call 021 555 0202')
     expect(solo.text).not.toContain('Call the office')
   })
 
@@ -190,14 +190,14 @@ describe('isPaidWithoutMoney', () => {
 
 describe('groupOverdue', () => {
   const row = (over: Partial<OverdueRow>): OverdueRow => ({
-    invoiceId: 'x', invoiceNumber: 'INV-1', clientKey: 'c1', clientName: 'B&T Takapuna', clientPhone: '027 889 3560',
+    invoiceId: 'x', invoiceNumber: 'INV-1', clientKey: 'c1', clientName: 'B&T Takapuna', clientPhone: '027 555 0303',
     amount: 200, daysOverdue: 10, remindersSent: 0, contact: null, ...over,
   })
 
   it('one line per client, biggest total first, calling the oldest invoice’s contact', () => {
     const groups = groupOverdue([
-      row({ invoiceId: 'a', invoiceNumber: 'INV-0419', amount: 400, daysOverdue: 55, contact: { name: 'Monique Baker', phone: '027 889 3560', email: null, source: 'job' } }),
-      row({ invoiceId: 'b', invoiceNumber: 'INV-0286', amount: 200, daysOverdue: 116, remindersSent: 2, contact: { name: 'Cathy Al-jawhar', phone: '021771215', email: null, source: 'job' } }),
+      row({ invoiceId: 'a', invoiceNumber: 'INV-0419', amount: 400, daysOverdue: 55, contact: { name: 'Monique Baker', phone: '027 555 0303', email: null, source: 'job' } }),
+      row({ invoiceId: 'b', invoiceNumber: 'INV-0286', amount: 200, daysOverdue: 116, remindersSent: 2, contact: { name: 'Cathy Al-jawhar', phone: '021555404', email: null, source: 'job' } }),
       row({ invoiceId: 'c', clientKey: 'c2', clientName: 'B&T Onehunga', clientPhone: '09 634 1662', amount: 2005, daysOverdue: 24 }),
     ])
     expect(groups.map((g) => g.clientName)).toEqual(['B&T Onehunga', 'B&T Takapuna'])

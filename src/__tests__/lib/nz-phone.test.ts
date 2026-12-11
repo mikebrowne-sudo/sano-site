@@ -19,30 +19,30 @@ import {
   NZ_COUNTRY_CODE,
 } from '@/lib/nz-phone'
 
-describe('toE164NZ — real contractor numbers', () => {
+describe('toE164NZ — contractor number formats (fictional numbers)', () => {
   it.each([
-    ['0220337295',    '+64220337295'],   // Carol Browne
-    ['022 024 2244',  '+64220242244'],   // Kritika Kumar
-    ['021 0277 0941', '+642102770941'],  // Lose Kalekale
-    ['021 208 5856',  '+64212085856'],   // Marina Rabangaki
-    ['0211685553',    '+64211685553'],   // Michael Browne
-    ['021 026 09416', '+642102609416'],  // Mosese Kalekale
-    ['021 2851527',   '+64212851527'],   // Myrtle McGoon
-    ['0210633476',    '+64210633476'],   // Nasrin Maleki
-    ['022 611 9467',  '+64226119467'],   // Radhika Dhungel
-    ['02203013219',   '+642203013219'],  // Upasni Devi
+    ['0225550000',    '+64225550000'],   // person 1
+    ['022 555 0111',  '+64225550111'],   // person 3
+    ['021 5550 2222', '+642155502222'],  // person 4
+    ['021 555 0333',  '+64215550333'],   // person 5
+    ['0215550444',    '+64215550444'],   // person 2
+    ['021 555 05555', '+642155505555'],  // person 6
+    ['021 5550666',   '+64215550666'],   // person 7
+    ['0215550777',    '+64215550777'],   // person 8
+    ['022 555 0888',  '+64225550888'],   // person 9
+    ['02255509999',   '+642255509999'],  // person 10
   ])('%s → %s', (input, expected) => {
     expect(toE164NZ(input)).toBe(expected)
   })
 })
 
-describe('toE164NZ — real client formats', () => {
+describe('toE164NZ — client number formats (fictional numbers)', () => {
   it.each([
-    ['02041075100',   '+642041075100'],
-    ['021 024 90910', '+642102490910'],
-    ['021 0370447',   '+64210370447'],
-    ['021 349 901',   '+6421349901'],
-    ['02102297496',   '+642102297496'],
+    ['02055511110',   '+642055511110'],
+    ['021 555 12221', '+642155512221'],
+    ['021 5551333',   '+64215551333'],
+    ['021 555 144',   '+6421555144'],
+    ['02155515554',   '+642155515554'],
   ])('%s → %s', (input, expected) => {
     expect(toE164NZ(input)).toBe(expected)
   })
@@ -71,20 +71,20 @@ describe('toE164NZ — formatting is stripped', () => {
 
 describe('toE164NZ — country-code forms', () => {
   it('leaves an existing +64 alone', () => {
-    expect(toE164NZ('+64220337295')).toBe('+64220337295')
+    expect(toE164NZ('+64225550000')).toBe('+64225550000')
   })
 
   it('accepts +64 with spaces', () => {
-    expect(toE164NZ('+64 22 033 7295')).toBe('+64220337295')
+    expect(toE164NZ('+64 22 555 0000')).toBe('+64225550000')
   })
 
   it('handles 0064 and bare 64', () => {
-    expect(toE164NZ('0064220337295')).toBe('+64220337295')
-    expect(toE164NZ('64220337295')).toBe('+64220337295')
+    expect(toE164NZ('0064225550000')).toBe('+64225550000')
+    expect(toE164NZ('64225550000')).toBe('+64225550000')
   })
 
   it('accepts a number pasted without its leading 0', () => {
-    expect(toE164NZ('220337295')).toBe('+64220337295')
+    expect(toE164NZ('225550000')).toBe('+64225550000')
   })
 })
 
@@ -122,7 +122,7 @@ describe('toE164NZ — refuses to guess', () => {
 
 describe('isSmsCapableNZ', () => {
   it('accepts a normalisable number', () => {
-    expect(isSmsCapableNZ('0220337295')).toBe(true)
+    expect(isSmsCapableNZ('0225550000')).toBe(true)
   })
   it.each([null, '', '02', '+61412345678'])('rejects %s', (v) => {
     expect(isSmsCapableNZ(v)).toBe(false)
@@ -130,7 +130,7 @@ describe('isSmsCapableNZ', () => {
 })
 
 describe('isNZMobile — landlines cannot receive SMS', () => {
-  it.each(['0220337295', '021 208 5856', '027 123 4567'])('%s is mobile', (v) => {
+  it.each(['0225550000', '021 555 0333', '027 123 4567'])('%s is mobile', (v) => {
     expect(isNZMobile(v)).toBe(true)
   })
 
@@ -145,7 +145,7 @@ describe('isNZMobile — landlines cannot receive SMS', () => {
 
 describe('formatNZPhoneDisplay', () => {
   it('groups a mobile for reading', () => {
-    expect(formatNZPhoneDisplay('+64220337295')).toBe('022 033 7295')
+    expect(formatNZPhoneDisplay('+64225550000')).toBe('022 555 0000')
   })
 
   it('passes junk through unchanged rather than mangling it', () => {

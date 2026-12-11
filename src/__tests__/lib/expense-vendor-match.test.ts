@@ -15,13 +15,13 @@ const VENDORS: VendorCandidate[] = [
   { vendor: 'JB Hi-FI', category: 'capital_expense', gst_inclusive: true },
   { vendor: 'Waitakere - Auckland Council', category: 'rubbish_removal', gst_inclusive: true },
   { vendor: 'Copy Booth Auckland', category: 'marketing', gst_inclusive: true },
-  { vendor: 'VMK LTD', category: 'wages_payroll', gst_inclusive: true },
+  { vendor: 'A contractor company', category: 'wages_payroll', gst_inclusive: true },
   { vendor: 'Moi-Ra Limited', category: 'wages_payroll', gst_inclusive: true },
 ]
 
 describe('cleanExpensePayee', () => {
   it('strips bank transaction prefixes', () => {
-    expect(cleanExpensePayee('PMT TO FC06-0878-0765722-00')).toBe('fc06-0878-0765722-00')
+    expect(cleanExpensePayee('PMT TO FC01-0123-0456789-00')).toBe('fc01-0123-0456789-00')
     expect(cleanExpensePayee('AUTOMATIC PAYMENT Elantis')).toBe('elantis')
   })
 
@@ -87,9 +87,9 @@ describe('matchExpenseVendor — the real recurring payees', () => {
 
 describe('matchExpenseVendor — refuses to guess', () => {
   it('returns null for an opaque account-number payee', () => {
-    // 'PMT TO FC06-0878-0765722-00' is a contractor payment; it carries no
+    // 'PMT TO FC01-0123-0456789-00' is a contractor payment; it carries no
     // vendor signal at all and must never prefill a category.
-    expect(matchExpenseVendor('PMT TO FC06-0878-0765722-00', VENDORS)).toBeNull()
+    expect(matchExpenseVendor('PMT TO FC01-0123-0456789-00', VENDORS)).toBeNull()
   })
 
   it('returns null when nothing matches', () => {

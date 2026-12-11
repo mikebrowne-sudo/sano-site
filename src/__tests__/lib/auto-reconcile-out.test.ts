@@ -71,7 +71,7 @@ describe('money-out auto-reconcile', () => {
   it('treats a transfer to Sano’s own -51 account as internal, not an expense', () => {
     expect(ownAccountTransfer('TO 12-3627- 0005597-51 PAYE - Carol', OWN)).toBe(true)
     expect(ownAccountTransfer('TO 12-3627-0005597-00', OWN)).toBe(false)
-    expect(ownAccountTransfer('PMT TO FC12-3051-0345555-50', OWN)).toBe(false)
+    expect(ownAccountTransfer('PMT TO FC12-3000-0123456-50', OWN)).toBe(false)
     const r = go({ debits: [debit({ amount: 94.5, payee: 'FN TRANSFER', memo: 'TO 12-3627- 0005597-51 PAYE - Carol' })] })
     expect(r.proposals[0].kind).toBe('internal_transfer')
   })

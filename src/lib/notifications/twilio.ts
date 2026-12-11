@@ -89,8 +89,8 @@ export async function sendTwilioSms(input: SendTwilioSmsInput): Promise<SendTwil
   if (!body.trim()) return { ok: false, error: 'Message body is required.' }
 
   // Twilio requires E.164 and rejects a local number with error 21211. Every
-  // phone in this DB is stored as a person types it ("0220337295",
-  // "022 024 2244"), and this used to pass the raw string through — which is
+  // phone in this DB is stored as a person types it ("0225550000",
+  // "022 555 0111"), and this used to pass the raw string through — which is
   // why no SMS has ever sent. Normalising HERE covers every caller: the cron,
   // manual sends, and the admin test panel.
   const e164 = toE164NZ(to)

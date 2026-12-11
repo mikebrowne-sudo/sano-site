@@ -7,7 +7,7 @@ import type { GstHistoryRecord } from '@/lib/contractor-gst-history'
 
 const chosen = (r: number): DeclarationRecord => ({ id: 'd', status: 'verified', declarationType: 'contractor_chosen', withholdingRate: r, effectiveDate: '2026-01-01', expiryDate: null })
 const gstNotReg: GstHistoryRecord = { id: 'g', status: 'verified', gstRegistered: false, gstNumber: null, effectiveDate: '2026-01-01', endDate: null }
-const gstReg: GstHistoryRecord = { id: 'gr', status: 'verified', gstRegistered: true, gstNumber: '135-712-264', effectiveDate: '2026-01-01', endDate: null }
+const gstReg: GstHistoryRecord = { id: 'gr', status: 'verified', gstRegistered: true, gstNumber: '111-444-777', effectiveDate: '2026-01-01', endDate: null }
 
 const calc = (over: Partial<PaymentCalcInput>) => computeContractorPayment({
   scheduleId: 'sch-1', scheduleVersionKey: 'v1', paymentMethod: 'fixed_monthly',

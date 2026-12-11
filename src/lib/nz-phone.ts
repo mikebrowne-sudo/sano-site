@@ -2,12 +2,12 @@
 //
 // Twilio requires E.164 (`+64211234567`) and rejects a local number outright
 // with error 21211. Every phone in this database is stored the way a person
-// types it — `0220337295`, `022 024 2244`, `021 0277 0941` — and the sender
+// types it — `0225550000`, `022 555 0111`, `021 5550 2222` — and the sender
 // passed that string straight through, so SMS could never have worked.
 //
 // The rule (confirmed with Mike): drop the leading 0, prefix +64.
-//   0220337295      → +64220337295
-//   022 024 2244    → +64220242244
+//   0225550000      → +64225550000
+//   022 555 0111    → +64225550111
 //   09 123 4567     → +6491234567   (landlines work the same way)
 //
 // Formatting is stripped, an existing +64 is left alone, and anything that
@@ -64,7 +64,7 @@ export function toE164NZ(raw: string | null | undefined): string | null {
     return isPlausibleNational(national) ? `${NZ_COUNTRY_CODE}${national}` : null
   }
 
-  // No leading 0 and no country code — e.g. "220337295" pasted without it.
+  // No leading 0 and no country code — e.g. "225550000" pasted without it.
   return isPlausibleNational(cleaned) ? `${NZ_COUNTRY_CODE}${cleaned}` : null
 }
 
@@ -99,7 +99,7 @@ export function formatNZPhoneDisplay(raw: string | null | undefined): string {
   if (!e164) return (raw ?? '').trim()
   const national = `0${e164.slice(NZ_COUNTRY_CODE.length)}`
   // Grouped for reading, not for dialling: 3-digit prefix, then the rest split
-  // in half so the trailing group carries any odd digit (022 033 7295).
+  // in half so the trailing group carries any odd digit (022 555 0000).
   if (national.startsWith('02')) {
     const prefix = national.slice(0, 3)
     const rest = national.slice(3)
