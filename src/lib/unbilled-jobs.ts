@@ -152,7 +152,7 @@ const SELECT = `
 export async function loadUnbilledJobs(
   supabase: SupabaseClient,
   today: string = nzToday(),
-  /** 'test' = only is_test jobs (Accounts to-do test view). */
+  /** 'test' = only is_test jobs (the app always uses 'live'). */
   scope: 'live' | 'test' = 'live',
 ): Promise<UnbilledJob[]> {
   const isTest = scope === 'test'

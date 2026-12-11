@@ -74,16 +74,20 @@ export function OverdueRemindersList({ candidates }: { candidates: ReminderCandi
     setRunning(true)
     for (const g of pending) {
       setStates((s) => ({ ...s, [g.key]: { kind: 'sending' } }))
+      // A send that runs past the time limit comes back empty (or throws) but
+      // may still have gone — say so instead of a raw error.
+      const noAnswer = 'Took too long to hear back — it may have gone. Refresh the list and check before retrying.'
       try {
         const res = await sendCustomerReminders(g.invoices.map((i) => i.invoiceId))
-        if ('error' in res) setStates((s) => ({ ...s, [g.key]: { kind: 'error', message: res.error } }))
+        if (!res) setStates((s) => ({ ...s, [g.key]: { kind: 'error', message: noAnswer } }))
+        else if ('error' in res) setStates((s) => ({ ...s, [g.key]: { kind: 'error', message: res.error } }))
         else {
           setStates((s) => { const n = { ...s }; delete n[g.key]; return n })
           setSentIds((prev) => new Set([...Array.from(prev), ...g.invoices.map((i) => i.invoiceId)]))
           setTicked((prev) => { const n = new Set(prev); g.invoices.forEach((i) => n.delete(i.invoiceId)); return n })
         }
-      } catch (e) {
-        setStates((s) => ({ ...s, [g.key]: { kind: 'error', message: e instanceof Error ? e.message : 'Something went wrong.' } }))
+      } catch {
+        setStates((s) => ({ ...s, [g.key]: { kind: 'error', message: noAnswer } }))
       }
     }
     setRunning(false)

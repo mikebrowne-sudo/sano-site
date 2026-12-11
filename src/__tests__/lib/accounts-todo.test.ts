@@ -94,8 +94,8 @@ describe('buildAccountsTodoEmail', () => {
 
   it('never tells Carol to just invoice a check-first job', () => {
     const e = email(listOf({ unbilled: [job({ stage: 'check_archived', daysPast: 20 })] }))!
-    expect(e.text).toContain('Don’t create a new invoice straight away')
-    expect(e.text).toContain('search for the address')
+    expect(e.text).toContain('Don’t make a new one straight away')
+    expect(e.text).toContain('This invoice covers it')
     expect(e.text).not.toContain('INVOICE THESE FINISHED JOBS')
   })
 

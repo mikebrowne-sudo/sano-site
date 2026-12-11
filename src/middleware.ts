@@ -3,6 +3,7 @@ import { supabaseUrl } from '@/lib/test-env'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isAccountantEmail, isAdminEmail } from '@/lib/is-admin'
 import { mfaStep, enforcedStep, mfaEnrolmentRequired, isMfaExempt, mfaRedirectPath } from '@/lib/mfa-gate'
+import { loginUrlFor } from '@/lib/portal-next'
 
 // Portal route prefixes a read-only accountant (finance) login may access.
 // Everything else under /portal is redirected to the finance area for them.
@@ -69,7 +70,8 @@ export async function middleware(request: NextRequest) {
   // ── Not logged in ───────────────────────────────────
   if (!user) {
     if (isPortal && !isPortalLogin && !isPortalCallback && !isResetPassword && !isForgotPassword) {
-      return NextResponse.redirect(new URL('/portal/login', request.url))
+      // Come back here after signing in (e.g. a task link from the Accounts to-do email).
+      return NextResponse.redirect(new URL(loginUrlFor(path + request.nextUrl.search), request.url))
     }
     if (isContractor && !isContractorLogin) {
       return NextResponse.redirect(new URL('/contractor/login', request.url))

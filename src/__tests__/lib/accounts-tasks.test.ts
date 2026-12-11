@@ -205,12 +205,24 @@ describe('describeTask', () => {
     expect(single.primary.href).toBe('/portal/invoices/i527?from=accounts')
     expect(single.others).toContainEqual(expect.objectContaining({ label: 'Call Jo — 021 555 123', href: 'tel:021555123' }))
 
-    const many = describeTask(one({ overdue: [customer({ invoices: [
+    const two = [
+      { invoiceId: 'i527', invoiceNumber: 'INV-0527', amount: 1000, daysOverdue: 27 },
+      { invoiceId: 'i600', invoiceNumber: 'INV-0600', amount: 1005, daysOverdue: 5 },
+    ]
+    const clientId = '0b7c1d2e-3f40-4a5b-8c6d-7e8f9a0b1c2d'
+    const many = describeTask(one({ overdue: [customer({ clientKey: clientId, invoices: two })] }))
+    expect(many.primary.href).toBe(`/portal/clients/${clientId}/statement?from=accounts`)
+    expect(many.what).toBe('Chase these payments')
+  })
+
+  it('overdue, several invoices but no client record (keyed by name): reminder for the oldest, never a broken statement link', () => {
+    const d = describeTask(one({ overdue: [customer({ clientKey: 'B&T Onehunga', invoices: [
       { invoiceId: 'i527', invoiceNumber: 'INV-0527', amount: 1000, daysOverdue: 27 },
       { invoiceId: 'i600', invoiceNumber: 'INV-0600', amount: 1005, daysOverdue: 5 },
     ] })] }))
-    expect(many.primary.href).toBe('/portal/clients/c1/statement?from=accounts')
-    expect(many.what).toBe('Chase these payments')
+    expect(d.primary.href).toBe('/portal/invoices/i527?from=accounts')
+    expect(d.primary.label).toBe('Send a reminder for the oldest invoice')
+    expect(d.others.some((o) => o.href.includes('/statement'))).toBe(false)
   })
 
   it('maybe billed: searches invoices by street before anything is invoiced', () => {

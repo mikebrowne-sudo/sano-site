@@ -12,7 +12,7 @@ import { ARCHIVE_REASONS, NO_CHARGE_REASONS, reasonText } from '@/lib/accounts-t
 import { recentChaseNote } from '@/lib/recent-chase'
 import { activityLabel } from '@/lib/accounts-tasks/activity'
 import { staffNameFromEmail } from '@/lib/staff-names'
-import { listPath, taskPath } from '@/lib/accounts-tasks/links'
+import { taskPath } from '@/lib/accounts-tasks/links'
 import { createInvoiceFromJobCore } from '@/lib/invoice-from-job'
 import type { AccountsTask } from '@/lib/accounts-tasks/types'
 
@@ -114,12 +114,11 @@ describe('activity + names', () => {
   })
 })
 
-describe('test view links', () => {
-  const t = { key: 'job:j1' } as AccountsTask
-  it('stays in the test view', () => {
-    expect(listPath(true)).toBe('/portal/accounts?test=1')
-    expect(taskPath(t, { test: true })).toBe('/portal/accounts/job/j1?test=1')
-    expect(taskPath(t)).toBe('/portal/accounts/job/j1')
+describe('task links', () => {
+  it('links each record to its own task page', () => {
+    expect(taskPath({ key: 'job:j1' } as AccountsTask)).toBe('/portal/accounts/job/j1')
+    expect(taskPath({ key: 'customer:Jo Smith' } as AccountsTask)).toBe('/portal/accounts/customer/Jo%20Smith')
+    expect(taskPath({ key: 'nonsense' } as AccountsTask)).toBe('/portal/accounts')
   })
 })
 

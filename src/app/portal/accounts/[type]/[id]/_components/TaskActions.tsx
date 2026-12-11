@@ -228,16 +228,13 @@ export function JobActions({ jobId, kind, hasPrice, editHref, candidates }: {
   )
 }
 
-export function BankMatchList({ invoiceId, invoiceNumber, amount, candidates, testMode }: {
+export function BankMatchList({ invoiceId, invoiceNumber, amount, candidates }: {
   invoiceId: string; invoiceNumber: string
   /** What will be matched: the amount still unmatched on the invoice. */
   amount: number
-  candidates: BankCandidate[] | null; testMode: boolean
+  candidates: BankCandidate[] | null
 }) {
   const { pending, notice, error, run } = useTaskAction()
-  if (testMode) {
-    return <p className="text-xs text-sage-500">Bank matching is off for test records — test invoices are never matched to real bank payments.</p>
-  }
   if (candidates === null) return <p className="text-sm text-red-700">Couldn’t check the bank for this one. Try Reports → Reconcile.</p>
   if (candidates.length === 0) return <p className="text-sm text-sage-600">No unmatched bank payment for this amount around that date.</p>
   return (
@@ -282,7 +279,7 @@ export interface FollowUpChoices {
 }
 
 /** Park the task until a date. Max 30 days; the note is optional. */
-function FollowUpForm({ taskKey, choices, test, submitLabel }: { taskKey: string; choices: FollowUpChoices; test: boolean; submitLabel?: string }) {
+function FollowUpForm({ taskKey, choices, submitLabel }: { taskKey: string; choices: FollowUpChoices; submitLabel?: string }) {
   const { pending, notice, error, run } = useTaskAction()
   const [date, setDate] = useState('')
   const [note, setNote] = useState('')
@@ -326,7 +323,7 @@ function FollowUpForm({ taskKey, choices, test, submitLabel }: { taskKey: string
       <button
         type="button"
         disabled={pending || !date}
-        onClick={() => run(() => setFollowUp(taskKey, date, note, test))}
+        onClick={() => run(() => setFollowUp(taskKey, date, note))}
         className={`${SECONDARY} mt-3 w-full`}
       >
         {pending ? <Loader2 size={16} className="animate-spin" /> : <Clock size={16} />}
@@ -338,20 +335,20 @@ function FollowUpForm({ taskKey, choices, test, submitLabel }: { taskKey: string
 }
 
 /** "Follow up later" option on an overdue-customer or payment-not-found task. */
-export function FollowUpLater({ taskKey, choices, test }: { taskKey: string; choices: FollowUpChoices; test: boolean }) {
+export function FollowUpLater({ taskKey, choices, hint }: { taskKey: string; choices: FollowUpChoices; hint?: string }) {
   return (
     <div className="mx-5 mb-5 rounded-lg border border-gray-100">
-      <Option title="Follow up later" hint="Promised to pay, or waiting to hear back? Park it until a date — it comes back by itself.">
-        <FollowUpForm taskKey={taskKey} choices={choices} test={test} />
+      <Option title="Follow up later" hint={hint ?? 'Promised to pay, or waiting to hear back? Park it until a date — it comes back by itself.'}>
+        <FollowUpForm taskKey={taskKey} choices={choices} />
       </Option>
     </div>
   )
 }
 
 /** On a parked task: when it's back, the note, and a way to bring it back now or move the date. */
-export function WaitingBanner({ taskKey, on, note, setBy, setAt, choices, test }: {
+export function WaitingBanner({ taskKey, on, note, setBy, setAt, choices }: {
   taskKey: string; on: string; note: string | null; setBy: string | null; setAt: string
-  choices: FollowUpChoices; test: boolean
+  choices: FollowUpChoices
 }) {
   const { pending, notice, error, run } = useTaskAction()
   return (
@@ -366,7 +363,7 @@ export function WaitingBanner({ taskKey, on, note, setBy, setAt, choices, test }
         <Feedback notice={notice} error={error} />
       </div>
       <Option title="Change the date">
-        <FollowUpForm taskKey={taskKey} choices={choices} test={test} submitLabel="Move it to" />
+        <FollowUpForm taskKey={taskKey} choices={choices} submitLabel="Move it to" />
       </Option>
     </div>
   )

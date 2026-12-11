@@ -203,7 +203,7 @@ export async function matchBankPayment(invoiceId: string, lineId: string): Promi
 // ─────────────────────────── Follow up later ───────────────────────────
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const fmtDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Pacific/Auckland' })
+const fmtDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 /** Clear (never delete) any open follow-up on this task. Returns how many were cleared. */
 async function clearOpenFollowUps(taskKey: string, userId: string | null): Promise<{ count: number; error?: string }> {
@@ -221,7 +221,7 @@ async function clearOpenFollowUps(taskKey: string, userId: string | null): Promi
  * amount owing goes up — so what it covers is worked out here, from the
  * live records, not taken from the page.
  */
-export async function setFollowUp(taskKey: string, followUpOn: string, note: string, test = false): Promise<TaskActionResult> {
+export async function setFollowUp(taskKey: string, followUpOn: string, note: string): Promise<TaskActionResult> {
   await assertAdminAction()
   const k = parseTaskKey(taskKey)
   if (!k || k.type === 'job') return { error: 'Only overdue customers and payment checks can be followed up later.' }
@@ -231,7 +231,7 @@ export async function setFollowUp(taskKey: string, followUpOn: string, note: str
   const cleanNote = (note ?? '').trim().slice(0, FOLLOW_UP_NOTE_MAX) || null
 
   const supabase = createClient()
-  const list = await loadAccountsTasks(supabase, today, test ? 'test' : 'live')
+  const list = await loadAccountsTasks(supabase, today)
   const task = [...list.tasks, ...list.waiting.map((w) => w.task)].find((t) => t.key === taskKey)
   if (!task || !canFollowUp(task.kind)) {
     const unsure = !list.dataVisible || list.problems.some((p) => p.section === 'overdue' || p.section === 'payments')

@@ -11,11 +11,11 @@ import { taskPath } from '@/lib/accounts-tasks/links'
 const money = (n: number) => new Intl.NumberFormat('en-NZ', { style: 'currency', currency: 'NZD' }).format(n)
 const fmtDay = (ymd: string) => new Date(`${ymd.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
-export function TaskRow({ task, test = false }: { task: AccountsTask; test?: boolean }) {
+export function TaskRow({ task }: { task: AccountsTask }) {
   const d = describeTask(task)
   return (
     <Link
-      href={taskPath(task, { test })}
+      href={taskPath(task)}
       className="flex items-center gap-3 px-4 py-3 min-h-[56px] hover:bg-sage-50 active:bg-sage-100 transition-colors"
     >
       <div className="min-w-0 flex-1">
@@ -32,12 +32,12 @@ export function TaskRow({ task, test = false }: { task: AccountsTask; test?: boo
 }
 
 /** A task parked with "Follow up later": who, when it's back, the note. */
-export function WaitingRow({ item, test = false }: { item: WaitingTask; test?: boolean }) {
+export function WaitingRow({ item }: { item: WaitingTask }) {
   const d = describeTask(item.task)
   const f = item.followUp
   return (
     <Link
-      href={taskPath(item.task, { test })}
+      href={taskPath(item.task)}
       className="flex items-center gap-3 px-4 py-3 min-h-[56px] hover:bg-sage-50 active:bg-sage-100 transition-colors"
     >
       <div className="min-w-0 flex-1">

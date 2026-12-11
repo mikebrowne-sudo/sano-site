@@ -95,9 +95,11 @@ describe('portal access allow-list', () => {
     expect(mockSignOut).not.toHaveBeenCalled()
   })
 
-  it('still sends signed-out visitors to the login page', async () => {
+  it('still sends signed-out visitors to the login page — remembering where they were going', async () => {
     as(null)
-    expect(await visit('/portal/invoices')).toBe('/portal/login')
+    expect(await visit('/portal/invoices')).toBe('/portal/login?next=%2Fportal%2Finvoices')
+    expect(await visit('/portal/accounts/customer/c1?x=1')).toBe('/portal/login?next=%2Fportal%2Faccounts%2Fcustomer%2Fc1%3Fx%3D1')
+    expect(await visit('/portal')).toBe('/portal/login')
   })
 })
 

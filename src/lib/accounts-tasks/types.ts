@@ -108,8 +108,8 @@ export interface AccountsTaskList {
 export const OLD_TASK_DAYS = 90
 
 /**
- * Which records the list is built from. 'live' = real work (is_test = false).
- * 'test' = only is_test records, for the admin test view (/portal/accounts?test=1)
- * so every button can be tried without touching real customers or money.
+ * Which records the list is built from. 'live' = real work (is_test = false) —
+ * what every page and email uses. 'test' = only is_test records (kept for the
+ * loaders' tests; testing now happens in the separate test database).
  */
 export type RecordScope = 'live' | 'test'
