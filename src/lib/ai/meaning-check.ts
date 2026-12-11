@@ -17,10 +17,10 @@ function countMatches(text: string, re: RegExp): number {
 
 // "not", "no", contractions, exclusions and the common one-word forms a
 // rewrite uses instead ("could not access" -> "inaccessible").
-const NEGATION = /\b(?:not|no|never|none|nothing|nobody|nor|neither|without|except|excluding|excludes?|excluded|exclusions?|unable|cannot|inaccessible|unavailable|incomplete|unfinished|undone|missed|skipped|declined|refused|[a-z]+n['’]t|cant|dont|didnt|wont|couldnt|wasnt|isnt)\b/gi
+const NEGATION = /\b(?:not|no|never|none|nothing|nobody|nor|neither|without|except|excluding|excludes?|excluded|exclusions?|unable|cannot|inaccessible|unavailable|incomplete|unfinished|undone|missed|skip|skipped|declined|refused|[a-z]+n['’]t|cant|dont|didnt|wont|couldnt|wasnt|isnt)\b/gi
 
 // A heading that makes every line under it an exclusion or a prohibition.
-const NEGATIVE_HEADING = /^(?:not included|not done|exclusions?|excluded|excludes|do not|don['’]t|does not include)\s*:?\s*$/i
+const NEGATIVE_HEADING = /^(?:not included|not done|not needed|not required|exclusions?|excluded|excludes|do not|don['’]t|does not include)\s*:?\s*$/i
 
 /**
  * Negations in a text, counting each line listed under a heading such as

@@ -76,52 +76,62 @@ const ACTION_BRIEF: Record<ImproveAction, string> = {
 // What one tap of the sparkle produces, by field. The aim is text that is
 // ready to use with little or no editing, not a grammar pass. Every style
 // only rearranges and rewords what is already there.
-const SHORT = 'If the text is only one or two short points, write one or two plain sentences instead of a list. Never pad it out.'
+const SHORT = 'FIRST decide the size: if the text mentions fewer than three separate items or tasks, do not use any headings or lists at all. Write one or two plain sentences (with the price on its own last line if there is one) and stop. Never pad a short text out.'
+const TIDY = "Write common shorthand out in full where the meaning is certain (bed to bedroom, bath to bathroom, mins to minutes), capitalise people's names and place names, and add missing apostrophes."
 const IMPROVE_STYLE: Record<AiPurpose, string> = {
   quote_description: [
-    'Rewrite it as a customer-ready scope of work, laid out like this:',
-    '1. An opening sentence saying what the service is, plus where and who for if the text says.',
-    '2. A line reading "Included:" then one line per included item, each starting with "• " and a capital letter. Keep any quantity or limit on its own item (for example "• Windows, inside only").',
+    SHORT,
+    'Otherwise rewrite it as a customer-ready scope of work, laid out like this:',
+    '1. An opening sentence saying what the service is, plus where, who for and the size of the property if the text says (for example "End of tenancy clean of the 3 bedroom, 2 bathroom home at ...").',
+    '2. A line reading "Included:" then one line per included item of work, each starting with "• " and a capital letter. Keep any quantity or limit on its own item (for example "• Windows, inside only"). Only work goes in this list: time allowed, hours per visit and frequency do not.',
     '3. Only if the text says something is excluded, not included or not done: a blank line, a line reading "Not included:", then one "• " line per excluded item.',
-    '4. Last, on their own lines and exactly as written: price and GST wording, then any dates, times or frequency.',
+    '4. Last, on their own lines: the price and GST wording exactly as written, then any time allowed, hours per visit, frequency, dates or times.',
     'An item stays on the side the text puts it: never move anything between included and not included, and never list an exclusion the text does not state.',
     'No sales line, no thanks, no sign-off.',
-    SHORT,
+    TIDY,
   ].join('\n'),
   invoice_description: [
     'Rewrite it as a clear, factual description of the work for an invoice.',
     'One opening sentence saying what was done and where if stated. If there are three or more separate items, follow with one "• " line per item.',
     'Keep amounts, GST wording, dates and references exactly as written. No sales tone.',
+    TIDY,
     SHORT,
   ].join('\n'),
   job_description: [
-    'Rewrite it as a practical brief for the person doing the job, laid out like this:',
+    SHORT,
+    'Otherwise rewrite it as a practical brief for the person doing the job, laid out like this:',
     '1. An opening line: what the job is and where, plus when if the text says.',
     '2. A line reading "Tasks:" then one line per task, each starting with "- " and a verb (Vacuum, Mop, Wipe).',
-    '3. Only if the text says something must not be done or touched: a line reading "Do not:" then one "- " line each.',
-    '4. Only if the text mentions them: a line reading "Notes:" then one "- " line each for access, keys, alarm, pets, parking, timing or deadlines.',
+    '3. Only if the text says something must NOT be done or touched (do not, don\'t, never): a line reading "Do not:" then one "- " line each, worded as the thing not to do.',
+    '4. Only if the text says something can be left, skipped or is not needed (skip, no need to, leave): a line reading "Not needed:" then one "- " line each. Never turn "no need to" into "do not".',
+    '5. Only if the text mentions them: a line reading "Notes:" then one "- " line each for access, keys, alarm, pets, parking, timing or deadlines.',
     'Keep every quantity, time and deadline exactly as written.',
-    SHORT,
+    TIDY,
   ].join('\n'),
   staff_instructions: [
     'Rewrite it as clear instructions for the cleaner, easy to follow on a phone.',
-    'One instruction per line, each starting with "- " and a verb. Put anything they must NOT do in its own lines starting "- Do not".',
+    'One instruction per line, each starting with "- ". Start with a verb where it reads naturally.',
+    'A "do not" or "don\'t" in the text stays a "Do not" line about the same thing: write "- Do not let Milo out", never the opposite phrasing "- Keep Milo inside". "Skip" stays "Skip".',
+    'A plain fact (for example "the alarm is off") stays a plain statement; do not turn it into an instruction.',
     'Keep names (including pets), quantities, times and where things are exactly as written. Direct and plain, no softening.',
+    TIDY,
     SHORT,
   ].join('\n'),
   completion_notes: [
-    'Rewrite it as a clear, factual record of the job, in the writer\'s own voice.',
+    "Rewrite it as a clear, factual record of the job, in the writer's own voice.",
     'Short plain sentences in this order where the text covers them: what was done; what was not done and why; any damage or issues, including anything that was already there; time taken.',
     'Keep every observation. Do not soften or drop anything negative.',
   ].join('\n'),
   internal_notes: [
     'Rewrite it as concise, factual internal notes.',
     'One fact per line. With three or more facts, start each line with "- ". No filler, no greetings, no softening, no sales tone.',
+    TIDY,
     SHORT,
   ].join('\n'),
   client_notes: [
     'Rewrite it as concise, factual notes about this customer or property.',
     'One fact per line. With three or more facts, start each line with "- ". Keep preferences, access details, pets and payment habits exactly as stated. No filler.',
+    TIDY,
     SHORT,
   ].join('\n'),
   customer_email: [
@@ -129,13 +139,16 @@ const IMPROVE_STYLE: Record<AiPurpose, string> = {
     'Keep the greeting and sign-off the writer used. If there is no greeting or sign-off, do not add one, and never invent a name.',
     'Lead with the main point. Short paragraphs with a blank line between them. Put a date, time or amount the customer needs to act on in a clear sentence of its own.',
     'Warm and natural, as one person writing to another. Do not add apologies, offers, reasons or reassurance that are not in the text.',
+    TIDY,
   ].join('\n'),
   customer_sms: [
     'Rewrite it as a short, friendly text message: one to three sentences, plain text, no lists.',
     'Keep the name, address, day and time exactly as written.',
+    TIDY,
   ].join('\n'),
   general: 'Improve the wording so it is clear, natural and ready to use. Fix spelling, grammar and punctuation. Use short lines starting with "- " only if the text is clearly a list of three or more items.',
 }
+
 
 const RULES = [
   'You rewrite text for Sano, a cleaning company in Auckland, New Zealand.',
