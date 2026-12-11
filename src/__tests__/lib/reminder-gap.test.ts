@@ -141,16 +141,34 @@ describe('parkRecentlyChased', () => {
     expect(waiting).toHaveLength(0)
   })
 
-  it("a follow-up Carol set wins — waiting or just come back", () => {
+  it("a waiting follow-up Carol set wins", () => {
     const parked = applyFollowUps([customer({ waitDays: 4 })], [fu({ followUpOn: '2026-12-20' })], TODAY)
     const a = parkRecentlyChased(parked, TODAY)
     expect(a.waiting).toHaveLength(1)
     expect(a.waiting[0].followUp.auto).toBeUndefined()
+  })
 
-    const back = applyFollowUps([customer({ waitDays: 4 })], [fu({ followUpOn: TODAY })], TODAY)
-    const b = parkRecentlyChased(back, TODAY)
-    expect(b.tasks).toHaveLength(1)
-    expect(b.waiting).toHaveLength(0)
+  it("back on its date: a chase sent before the date doesn't hide it, one sent since does", () => {
+    const back = applyFollowUps([customer({ waitDays: 4, lastChasedOn: '2026-12-08' })], [fu({ followUpOn: TODAY })], TODAY)
+    expect(parkRecentlyChased(back, TODAY).tasks).toHaveLength(1)
+
+    const chasedSince = applyFollowUps([customer({ waitDays: 7, lastChasedOn: TODAY })], [fu({ followUpOn: TODAY })], TODAY)
+    const r = parkRecentlyChased(chasedSince, TODAY)
+    expect(r.tasks).toHaveLength(0)
+    expect(r.waiting[0].followUp).toMatchObject({ auto: 'recent_chase', followUpOn: '2026-12-18' })
+  })
+
+  it("back early (another invoice went overdue): parked again once every invoice has been chased", () => {
+    const twoInvoices = { invoices: [
+      { invoiceId: 'i1', invoiceNumber: 'INV-0500', amount: 2005, daysOverdue: 27 },
+      { invoiceId: 'i2', invoiceNumber: 'INV-0510', amount: 100, daysOverdue: 2 },
+    ] }
+    const early = (waitDays: number | null) =>
+      applyFollowUps([customer({ ...twoInvoices, waitDays, lastChasedOn: TODAY })], [fu({ followUpOn: '2026-12-15' })], TODAY)
+    expect(early(7).tasks[0].followUp?.returned).toBe('new_invoice')
+    expect(parkRecentlyChased(early(7), TODAY).waiting).toHaveLength(1)
+    // the new invoice hasn't been chased yet
+    expect(parkRecentlyChased(early(null), TODAY).tasks).toHaveLength(1)
   })
 })
 

@@ -112,8 +112,13 @@ export function applyFollowUps(tasks: AccountsTask[], followUps: FollowUp[], tod
  * Reminders go at least 7 days apart, so a customer whose overdue invoices
  * were ALL chased (reminder, statement or text) in the last 7 days has nothing
  * to do yet: it waits by itself and comes back when the first can be chased
- * again. One new, never-chased overdue invoice keeps it on the list. A
- * follow-up Carol set (waiting, or just come back) always wins.
+ * again. One new, never-chased overdue invoice keeps it on the list.
+ *
+ * A follow-up Carol set wins while it's waiting. Once it's back, a chase
+ * sent since then parks it again: back on its date → chased on or after that
+ * date (a reminder sent BEFORE a "promised Friday" date doesn't hide the
+ * Friday check); back early → every invoice, the new one included, has been
+ * chased in the last 7 days.
  */
 export function parkRecentlyChased(
   r: { tasks: AccountsTask[]; waiting: WaitingTask[] },
@@ -122,8 +127,11 @@ export function parkRecentlyChased(
   const tasks: AccountsTask[] = []
   const waiting = [...r.waiting]
   for (const t of r.tasks) {
-    const wait = t.kind === 'chase_overdue' && !t.followUp ? t.customer.waitDays ?? null : null
-    if (t.kind !== 'chase_overdue' || !wait || wait <= 0) { tasks.push(t); continue }
+    const wait = t.kind === 'chase_overdue' ? t.customer.waitDays ?? null : null
+    const back = t.kind === 'chase_overdue' ? t.followUp : undefined
+    const chasedSinceBack = !back || back.returned !== 'due'
+      || (t.kind === 'chase_overdue' && (t.customer.lastChasedOn ?? '') >= back.on)
+    if (t.kind !== 'chase_overdue' || !wait || wait <= 0 || !chasedSinceBack) { tasks.push(t); continue }
     waiting.push({
       task: t,
       followUp: {
