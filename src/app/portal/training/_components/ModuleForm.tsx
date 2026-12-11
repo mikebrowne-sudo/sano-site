@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { createModule, updateModule } from '../_actions'
 import { ChevronDown } from 'lucide-react'
@@ -91,11 +92,13 @@ export function ModuleForm({ module }: { module?: ModuleData }) {
         <label className="block mt-4">
           <span className="block text-sm font-semibold text-sage-800 mb-1.5">Description</span>
           <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief summary shown in lists" className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm resize-y" />
+          <AiFieldTools value={description} onChange={setDescription} purpose="general" />
         </label>
       </Section>
 
       <Section title="Content">
         <textarea rows={12} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Full training content…" className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm resize-y font-mono" />
+        <AiFieldTools value={content} onChange={setContent} purpose="general" />
       </Section>
 
       <Section title="Linked document">

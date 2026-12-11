@@ -4,6 +4,7 @@
 // anyone (past client, someone met in person): their name, phone and/or email,
 // and an editable message. Not tied to a job.
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { Send, Check, X, MinusCircle, UserPlus } from 'lucide-react'
 import { requestCustomReview, type CustomReviewResult } from '../_actions'
@@ -82,6 +83,7 @@ export function CustomReviewRequest() {
           rows={5}
           className={`${field} resize-y`}
         />
+        <AiFieldTools value={message} onChange={(s) => { setMessage(s); setEdited(true) }} purpose="customer_sms" />
       </label>
       <p className="text-[10px] text-sage-400 mb-3">The Google review link is added automatically — text appends it; email shows a &ldquo;Leave a Google review&rdquo; button.</p>
 

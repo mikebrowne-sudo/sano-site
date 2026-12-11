@@ -5,6 +5,7 @@
 // live recalculated total. Reason is required when the invoice has been
 // sent or paid; saving never resends or changes status / paid state.
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil, Plus, Trash2, X, Loader2, AlertTriangle } from 'lucide-react'
@@ -112,6 +113,7 @@ export function EditInvoiceFinancials({
               <button type="button" onClick={() => setLines((p) => p.filter((_, j) => j !== i))} className="text-sage-400 hover:text-red-600" aria-label={`Remove line ${i + 1}`}><Trash2 size={15} /></button>
             </div>
             <textarea rows={2} value={l.description} onChange={(e) => setLines((p) => p.map((x, j) => j === i ? { ...x, description: e.target.value } : x))} placeholder="Optional description" className={clsx(input, 'w-full resize-y')} aria-label={`Line ${i + 1} description`} />
+            <AiFieldTools value={l.description} onChange={(s) => setLines((p) => p.map((x, j) => j === i ? { ...x, description: s } : x))} purpose="invoice_description" />
           </div>
         ))}
       </div>
