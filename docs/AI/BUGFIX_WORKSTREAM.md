@@ -2,6 +2,8 @@
 
 Found during the Sano AI audit (2026-12-11). Each item is its own small PR. Nothing here is bundled with AI work. Line references were taken at `main` = #717.
 
+**Progress at 2026-12-11:** items 1, 2, 3 and 6 are fixed and merged (#732, #733, #734; #737 for the tests). Items 4 and 5 sit with the Accounts action centre. Item 7 is not started.
+
 Order is by risk to money and customers, then effort.
 
 | # | Item | Status | Size | Needs DB change |
