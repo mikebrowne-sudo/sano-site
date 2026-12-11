@@ -9,7 +9,7 @@
 // the usage estimate and the monthly budget stop — the real bill is
 // whatever the provider invoices, so re-check them when a model changes.
 
-export type AiFeature = 'transcribe' | 'improve'
+export type AiFeature = 'transcribe' | 'improve' | 'assistant'
 
 export const AI_PROVIDER = 'openai' as const
 

@@ -174,13 +174,14 @@ export interface UsageSummary {
   failed: number
   dictations: number
   improvements: number
+  questions: number
   audioMinutes: number
 }
 
 /** This month's figures for the settings page. */
 export async function loadUsageSummary(svc: SB, now: Date = new Date()): Promise<UsageSummary> {
   const empty: UsageSummary = {
-    available: false, monthSpendNzd: 0, requests: 0, failed: 0, dictations: 0, improvements: 0, audioMinutes: 0,
+    available: false, monthSpendNzd: 0, requests: 0, failed: 0, dictations: 0, improvements: 0, questions: 0, audioMinutes: 0,
   }
   try {
     const { data, error } = await svc
@@ -199,6 +200,7 @@ export async function loadUsageSummary(svc: SB, now: Date = new Date()): Promise
       failed: rows.filter((r) => !r.ok).length,
       dictations: rows.filter((r) => r.feature === 'transcribe' && r.ok).length,
       improvements: rows.filter((r) => r.feature === 'improve' && r.ok).length,
+      questions: rows.filter((r) => r.feature === 'assistant' && r.ok).length,
       audioMinutes: Math.round((secs / 60) * 10) / 10,
     }
   } catch {

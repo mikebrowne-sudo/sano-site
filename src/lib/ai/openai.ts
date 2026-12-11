@@ -157,3 +157,67 @@ export async function completeText(
     truncated: choice?.finish_reason === 'length',
   }
 }
+
+// ── Tool calling (the assistant) ──────────────────────────────────────
+
+export interface ToolSpec {
+  name: string
+  description: string
+  /** JSON Schema for the arguments. */
+  parameters: Record<string, unknown>
+}
+
+export interface ToolCall {
+  id: string
+  name: string
+  /** Raw JSON string from the model. Parse and validate before use. */
+  arguments: string
+}
+
+export type ToolMessage =
+  | { role: 'system' | 'user'; content: string }
+  | { role: 'assistant'; content: string | null; tool_calls?: { id: string; type: 'function'; function: { name: string; arguments: string } }[] }
+  | { role: 'tool'; tool_call_id: string; content: string }
+
+export interface ToolTurn {
+  text: string
+  toolCalls: ToolCall[]
+  model: string
+  inputTokens: number
+  outputTokens: number
+  truncated: boolean
+}
+
+/** One model turn that may ask for tools. The caller runs them and calls again. */
+export async function completeWithTools(messages: ToolMessage[], tools: ToolSpec[], maxOutputTokens: number): Promise<ToolTurn> {
+  const model = textModel()
+  const body: Record<string, unknown> = {
+    model,
+    messages,
+    max_completion_tokens: maxOutputTokens,
+    tools: tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })),
+  }
+  const effort = textReasoningEffort()
+  if (effort) body.reasoning_effort = effort
+
+  const json = (await call('/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })) as {
+    choices?: { message?: { content?: unknown; tool_calls?: { id?: string; function?: { name?: string; arguments?: string } }[] }; finish_reason?: string }[]
+    usage?: { prompt_tokens?: number; completion_tokens?: number }
+  }
+  const choice = json.choices?.[0]
+  const toolCalls = (choice?.message?.tool_calls ?? [])
+    .filter((c) => c.id && c.function?.name)
+    .map((c) => ({ id: c.id as string, name: c.function!.name as string, arguments: c.function!.arguments ?? '{}' }))
+  return {
+    text: typeof choice?.message?.content === 'string' ? choice.message.content.trim() : '',
+    toolCalls,
+    model,
+    inputTokens: json.usage?.prompt_tokens ?? 0,
+    outputTokens: json.usage?.completion_tokens ?? 0,
+    truncated: choice?.finish_reason === 'length',
+  }
+}
