@@ -33,10 +33,10 @@ function useTaskAction() {
     setNotice(null)
     start(async () => {
       const r = await fn()
+      if (!r) return // the action redirected (Create the invoice opens the new invoice)
       if ('error' in r) { setError({ text: r.error, href: r.href, hrefLabel: r.hrefLabel }); return }
       setNotice(r.message)
-      if (r.href) router.push(r.href)
-      else router.refresh()
+      router.refresh()
     })
   }
   return { pending, notice, error, run }

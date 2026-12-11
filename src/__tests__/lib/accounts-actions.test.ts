@@ -10,7 +10,7 @@ jest.mock('@/lib/card-payments', () => ({ applyQuoteCardPayment: jest.fn().mockR
 import { bankWindow, rankBankCandidates, rankCoverCandidates, streetKey, type BankLineInput, type CoverInvoiceInput } from '@/lib/accounts-tasks/candidates'
 import { ARCHIVE_REASONS, NO_CHARGE_REASONS, reasonText } from '@/lib/accounts-tasks/reasons'
 import { recentChaseNote } from '@/lib/recent-chase'
-import { activityLabel } from '@/lib/accounts-tasks/activity'
+import { activityLabel, activityText, collapseRepeats, dropStatementEchoes } from '@/lib/accounts-tasks/activity'
 import { staffNameFromEmail } from '@/lib/staff-names'
 import { taskPath } from '@/lib/accounts-tasks/links'
 import { createInvoiceFromJobCore } from '@/lib/invoice-from-job'
@@ -105,6 +105,24 @@ describe('activity + names', () => {
     expect(activityLabel('job.no_charge_set', 'Family or friends')).toBe('Marked No charge — Family or friends')
     expect(activityLabel('client.statement_sent', null)).toBe('Statement sent')
     expect(activityLabel('job.some_new_thing', null)).toBe('Some new thing')
+    expect(activityLabel('invoice.sent', null)).toBe('Invoice sent')
+    expect(activityLabel('invoice.sent', null, 'statement')).toBe('Invoice sent on a statement')
+  })
+  it('drops the per-invoice rows a statement send also logs', () => {
+    const st = { action: 'client.statement_sent', at: '2026-12-11T04:19:30Z', by: 'u', reason: null }
+    const echo = { action: 'invoice.sent', at: '2026-12-11T04:19:31Z', by: 'u', reason: null, source: 'statement' }
+    const own = { action: 'invoice.sent', at: '2026-12-11T04:19:31Z', by: 'u', reason: null, source: null }
+    const old = { ...echo, at: '2026-12-01T00:00:00Z' }
+    expect(dropStatementEchoes([st, echo, echo, own, old])).toEqual([st, own, old])
+    expect(dropStatementEchoes([echo, own])).toEqual([echo, own])
+  })
+  it('shows a combined reminder once, with the invoice count', () => {
+    const a = { action: 'invoice.reminder_sent', at: '2026-12-11T04:54:02Z', by: 'u', reason: null }
+    const b = { ...a, at: '2026-12-11T04:54:01Z' }
+    const later = { ...a, at: '2026-12-11T05:30:00Z' }
+    const st = { action: 'client.statement_sent', at: '2026-12-11T04:19:30Z', by: 'u', reason: null }
+    const rows = collapseRepeats([later, a, b, st, st])
+    expect(rows.map(activityText)).toEqual(['Reminder sent', 'Reminder sent (2 invoices)', 'Statement sent', 'Statement sent'])
   })
   it('turns staff emails into first names', () => {
     expect(staffNameFromEmail('michael@sano.nz')).toBe('Mike')
@@ -181,6 +199,16 @@ describe('createInvoiceFromJobCore', () => {
     const res = await createInvoiceFromJobCore(client as never, 'j1')
     expect(res).toEqual({ invoiceId: 'new-inv' })
     expect(inserts.find((i) => i.table === 'invoices')?.payload).toMatchObject({ job_id: 'j1', is_test: true })
+  })
+
+  it('a prepaid client with no quote gets a cash-sale invoice (not the client-only "prepaid")', async () => {
+    const { client, inserts } = fakeSupabase({
+      ...baseHandlers(JOB),
+      clients: () => ({ data: { payment_type: 'prepaid', payment_terms: null }, error: null }),
+      invoices: (op) => (op.kind === 'insert' ? { data: { id: 'new-inv' }, error: null } : { data: null, error: null }),
+    })
+    await createInvoiceFromJobCore(client as never, 'j1')
+    expect(inserts.find((i) => i.table === 'invoices')?.payload).toMatchObject({ payment_type: 'cash_sale' })
   })
 
   it('a live job still makes a live invoice', async () => {

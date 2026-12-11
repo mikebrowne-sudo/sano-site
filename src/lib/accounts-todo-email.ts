@@ -13,6 +13,7 @@ import { EMAIL_MIN_DAYS } from './unbilled-jobs'
 import { ACCOUNTS_LIST_PATH, taskPath } from './accounts-tasks/links'
 import { KIND_ORDER } from './accounts-tasks/classify'
 import { returnedNote } from './accounts-tasks/followups'
+import { chasedSummary } from './accounts-tasks/describe'
 import { OLD_TASK_DAYS, type AccountsTask, type AccountsTaskList, type TaskKind } from './accounts-tasks/types'
 
 export const ACCOUNTS_TODO_RECIPIENTS = ['carol@sano.nz', 'michael@sano.nz']
@@ -139,7 +140,7 @@ function itemCore(t: AccountsTask, base: string): Item {
       const list = g.invoices.map((i) => `${i.invoiceNumber} ${money(i.amount)} (${days(i.daysOverdue)} late)`).join(', ')
       return {
         href, label: g.clientName,
-        detail: `${who}. ${list}.${g.remindersSent > 0 ? ` Reminders already sent: ${g.remindersSent}.` : ''}`,
+        detail: `${who}. ${list}.${chasedSummary(g.remindersSent, g.statementsSent) ? ` Already sent: ${chasedSummary(g.remindersSent, g.statementsSent)}.` : ''}`,
         amount: money(g.total),
       }
     }
@@ -280,7 +281,7 @@ export function buildAccountsTodoEmail(input: AccountsTodoInput): AccountsTodoEm
       <p>Here’s what needs sorting in the accounts: <strong>${esc(summary)}</strong>.</p>
       <p><a href="${esc(listUrl)}" style="${BUTTON}">Open the accounts to-do list</a></p>
       ${problemHtml}
-      <p style="color:#6b7280;font-size:13px">Tap any number to open it. Once something is sorted it disappears from the next email by itself — there’s nothing to tick off.</p>
+      <p style="color:#6b7280;font-size:13px">Tap any job, invoice or customer to open it. Once something is sorted it disappears from the next email by itself — there’s nothing to tick off.</p>
       ${groupsHtml}
       ${oldHtml}
       ${waitingHtml}

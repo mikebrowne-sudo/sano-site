@@ -204,6 +204,8 @@ interface UpdateJobInput extends JobInput {
   // PR D — required reason when an admin overrides the job-identity lock
   // (changing address/client on a job with contractor payment history).
   identity_override_reason?: string
+  /** Opened from an Accounts to-do task: land back on the job with its "Back to the task" bar. */
+  from?: 'accounts'
 }
 
 export async function updateJob(input: UpdateJobInput) {
@@ -632,7 +634,7 @@ export async function updateJob(input: UpdateJobInput) {
 
   revalidatePath(`/portal/jobs/${input.id}`)
   revalidatePath('/portal/jobs')
-  redirect(`/portal/jobs/${input.id}`)
+  redirect(`/portal/jobs/${input.id}${input.from === 'accounts' ? '?from=accounts' : ''}`)
 }
 
 export async function duplicateJob(jobId: string) {

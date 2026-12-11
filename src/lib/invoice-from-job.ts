@@ -95,8 +95,15 @@ export async function createInvoiceFromJobCore(
     scope_size?: string | null
     notes?: string | null
   } | null
+  // Clients say 'prepaid' | 'on_account'; invoices only take 'cash_sale' |
+  // 'on_account'. Map like a new quote does (prepaid → cash_sale) — passing
+  // 'prepaid' through broke Create invoice for every prepaid client's job
+  // that had no quote (invoices_payment_type_check).
+  const clientPaymentType = client?.payment_type === 'prepaid' ? 'cash_sale'
+    : client?.payment_type === 'on_account' ? 'on_account'
+    : null
   const paymentType = (q?.payment_type as string | null)
-    ?? (client?.payment_type as string | null)
+    ?? clientPaymentType
     ?? 'on_account'
   const paymentTerms = (client?.payment_terms as string | null) ?? null
 
