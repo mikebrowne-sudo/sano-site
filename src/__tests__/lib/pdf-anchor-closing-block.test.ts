@@ -32,6 +32,36 @@ describe('anchorClosingBlock', () => {
     expect(calls.length).toBeLessThanOrEqual(8)
   })
 
+  describe('fast path (estimate from the page height)', () => {
+    const A4 = 1122.5
+    it('one-page document: exact estimate → 2 captures, flush within 4px', async () => {
+      const { calls, render } = fakeRender(1, 437)
+      const pdf = await anchorClosingBlock(page, render, async () => 1 * A4 - 437)
+      expect(calls.length).toBe(2)
+      const used = spacerOf(pdf)
+      expect(used).toBeLessThanOrEqual(437)
+      expect(437 - used).toBeLessThanOrEqual(5)
+    })
+
+    it('a page-break gap makes the estimate too high → searches below it, never adds a page', async () => {
+      // Continuous height says 640px free, but a pushed block left only 437.
+      const { render } = fakeRender(2, 437)
+      const pdf = await anchorClosingBlock(page, render, async () => 2 * A4 - 640)
+      const used = spacerOf(pdf)
+      expect(used).toBeLessThanOrEqual(437)
+      expect(437 - used).toBeLessThanOrEqual(16)
+    })
+
+    it('no height (or nonsense) → the normal search', async () => {
+      for (const h of [null, 0, 99999]) {
+        const { render } = fakeRender(1, 300)
+        const used = spacerOf(await anchorClosingBlock(page, render, async () => h))
+        expect(used).toBeLessThanOrEqual(300)
+        expect(300 - used).toBeLessThanOrEqual(16)
+      }
+    })
+  })
+
   it('falls back to the spacer-free render when no spacer fits', async () => {
     const { render } = fakeRender(3, 0)
     const pdf = await anchorClosingBlock(page, render)

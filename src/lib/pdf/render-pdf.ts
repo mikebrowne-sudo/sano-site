@@ -113,10 +113,18 @@ function pdfPageCount(buf: Buffer): number {
  *   • Fallback: if no better-than-zero render is found, return the spacer-free
  *     render (closing block immediately after content — never a blank page,
  *     never clipped).
+ *
+ * Fast path (when `continuousHeight` is given): break gaps only ever ADD
+ * height, so `pages × A4 height − the page's continuous height` is an upper
+ * bound on the free space — and exact when nothing was pushed to a new page,
+ * which is every one-page document. We try just under it first; if the real
+ * PDF keeps its page count we are within GUESS_MARGIN_PX of flush and stop
+ * (2 captures instead of ~8). If it spills, the search runs below the guess.
  */
 export async function anchorClosingBlock(
   page: Awaited<ReturnType<Awaited<ReturnType<typeof puppeteer.launch>>['newPage']>>,
   basePdf: (spacerPx: number) => Promise<Buffer>,
+  continuousHeight?: () => Promise<number | null>,
 ): Promise<Buffer> {
   const MAX_ITERS = 12
   const ONE_PAGE_PX = 1123 // A4 @ 96dpi; only the search upper bound, not a layout constant
@@ -124,6 +132,8 @@ export async function anchorClosingBlock(
   // closing block is invisible (~4mm), and each probe is a full PDF capture
   // (~1s on Netlify), which is what pushed sends past the time limit.
   const TOLERANCE_PX = 16
+  const A4_PX = 1122.5 // 297mm @ 96dpi, for the fast-path estimate
+  const GUESS_MARGIN_PX = 4 // absorbs rounding; ~1mm, invisible
 
   // Baseline render with no spacer — defines the natural page count and is the
   // safe fallback.
@@ -134,6 +144,16 @@ export async function anchorClosingBlock(
   let hi = ONE_PAGE_PX
   let best = 0
   let bestPdf = naturalPdf
+
+  const height = continuousHeight ? await continuousHeight() : null
+  if (height && height > 0) {
+    const guess = Math.floor(naturalPages * A4_PX - height) - GUESS_MARGIN_PX
+    if (guess > 0 && guess < ONE_PAGE_PX) {
+      const pdf = await basePdf(guess)
+      if (pdfPageCount(pdf) <= naturalPages) return pdf
+      hi = guess - 1 // something was pushed to a new page — search below
+    }
+  }
 
   for (let i = 0; i < MAX_ITERS && hi - lo >= TOLERANCE_PX; i++) {
     const mid = Math.floor((lo + hi) / 2)
@@ -178,10 +198,33 @@ export async function renderPdfFromUrl(
 
     await page.emulateMediaType('print')
 
+    // Quote / invoice / statement documents (the anchored ones) are drawn
+    // entirely on the server. Lay them out at the A4 page width, and wait for
+    // the page plus its images and web fonts — not for the network to go idle
+    // (link prefetches, analytics, the preview toolbar), which cost ~3s a PDF.
+    // Every other PDF keeps the old, cautious wait.
+    const documentPage = !!opts.anchorClosingBlock
+    if (documentPage) await page.setViewport({ width: 794, height: 1123 })
+
     const navResponse = await page.goto(targetUrl, {
-      waitUntil: 'networkidle0',
+      waitUntil: documentPage ? 'load' : 'networkidle0',
       timeout: opts.navigationTimeoutMs ?? 30_000,
     })
+
+    if (documentPage && navResponse?.ok()) {
+      await page.evaluate(async () => {
+        const imgs = Array.from(document.images)
+        imgs.forEach((img) => { img.loading = 'eager' })
+        const ready = Promise.all([
+          ...imgs.map((img) => img.complete ? null : new Promise((done) => {
+            img.addEventListener('load', done, { once: true })
+            img.addEventListener('error', done, { once: true })
+          })),
+          document.fonts.ready,
+        ])
+        await Promise.race([ready, new Promise((done) => setTimeout(done, 5000))])
+      })
+    }
 
     if (t) t.gotoMs = lap()
 
@@ -218,7 +261,8 @@ export async function renderPdfFromUrl(
       }, spacerPx)
       return capture()
     }
-    return await anchorClosingBlock(page, renderAt)
+    const continuousHeight = () => page.evaluate(() => document.documentElement.scrollHeight)
+    return await anchorClosingBlock(page, renderAt, continuousHeight)
   } finally {
     if (browser) await browser.close()
   }
