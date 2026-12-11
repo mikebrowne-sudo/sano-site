@@ -102,6 +102,24 @@ set deleted_at = coalesce(deleted_at, now()),
     job_number = job_number || '-old-' || to_char(now(), 'YYMMDDHH24MISS')
 where is_test and client_id in (select id from tc) and job_number not like '%-old-%';
 
+-- Clear (not delete) any "Follow up later" left on the test records. Skipped if that table isn't there yet.
+do $$
+begin
+  if to_regclass('public.accounts_followups') is not null then
+    update public.accounts_followups f
+    set cleared_at = now()
+    where f.cleared_at is null
+      and (
+        f.task_key in (select 'customer:' || c.id::text from public.clients c where c.name like 'TEST Accounts to-do%')
+        or f.task_key in (
+          select 'invoice:' || i.id::text from public.invoices i
+          join public.clients c on c.id = i.client_id
+          where i.is_test and c.name like 'TEST Accounts to-do%'
+        )
+      );
+  end if;
+end $$;
+
 update public.clients
 set is_archived = true,
     name = name || ' (old ' || to_char(now(), 'YYMMDD HH24MI') || ')'

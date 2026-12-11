@@ -111,7 +111,7 @@ describe('classifyAccountsTasks', () => {
       overdue: [customer({ clientKey: 'a', total: 2005 }), customer({ clientKey: 'b', total: 1690.5 })],
       paidNoMoney: [paid()],
     }))
-    expect(s).toEqual({ total: 5, ready: 3, check: 1, old: 1, overdueTotal: 3695.5, overdueCustomers: 2 })
+    expect(s).toEqual({ total: 5, ready: 3, check: 1, old: 1, overdueTotal: 3695.5, overdueCustomers: 2, waiting: 0 })
   })
 
   it('links each task to its task page, and knows the record behind it', () => {

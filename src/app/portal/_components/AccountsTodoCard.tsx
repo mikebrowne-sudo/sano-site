@@ -3,7 +3,7 @@
 // the data was visible — a load failure shows as a failure, never as zero.
 
 import Link from 'next/link'
-import { AlertTriangle, ArrowRight, CheckCircle2, ListChecks } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CheckCircle2, Clock, ListChecks } from 'lucide-react'
 import type { AccountsTaskList } from '@/lib/accounts-tasks/types'
 import { isAllClear } from '@/lib/accounts-tasks/load'
 import { describeTask } from '@/lib/accounts-tasks/describe'
@@ -61,6 +61,11 @@ export function AccountsTodoCard({ list }: { list: AccountsTaskList | null }) {
                 )
               })}
             </ul>
+          )}
+          {list.summary.waiting > 0 && (
+            <Link href={`${ACCOUNTS_LIST_PATH}#waiting`} className="flex items-center gap-2 px-5 py-2.5 text-xs text-sage-600 border-t border-gray-100 hover:bg-sage-50/60">
+              <Clock size={13} /> {list.summary.waiting} waiting to follow up — {list.summary.waiting === 1 ? 'comes' : 'come'} back by {list.summary.waiting === 1 ? 'itself' : 'themselves'}
+            </Link>
           )}
         </>
       )}

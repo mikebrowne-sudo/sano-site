@@ -8,18 +8,18 @@
 
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { AlertTriangle, CheckCircle2, FlaskConical, ListChecks, Send } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, FlaskConical, ListChecks, Send } from 'lucide-react'
 import { ACCOUNTS_LIST_PATH, listPath } from '@/lib/accounts-tasks/links'
 import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
 import { nzToday } from '@/lib/nz-date'
-import { loadAccountsTasks, isAllClear } from '@/lib/accounts-tasks/load'
+import { loadAccountsTasks, isAllClear, isOnlyWaiting } from '@/lib/accounts-tasks/load'
 import { KIND_TITLES } from '@/lib/accounts-tasks/describe'
 import { KIND_ORDER } from '@/lib/accounts-tasks/classify'
 import { OLD_TASK_DAYS, type AccountsTask, type TaskKind } from '@/lib/accounts-tasks/types'
 import { loadReminderCandidates } from '@/lib/invoice-reminder-candidates'
 import { OverdueRemindersList } from '../alerts/_components/BulkRemindersPanel'
-import { TaskRow, money } from './_components/TaskRow'
+import { TaskRow, WaitingRow, money } from './_components/TaskRow'
 import { SendAccountsTodoButton } from './_components/SendAccountsTodoButton'
 
 // "Send reminders" renders invoice PDFs inside this page's server action.
@@ -39,7 +39,11 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
   const today = nzToday()
   const list = await loadAccountsTasks(supabase, today, test ? 'test' : 'live')
   const hasOverdue = list.tasks.some((t) => t.kind === 'chase_overdue')
-  const reminderCandidates = hasOverdue && !test ? await loadReminderCandidates(supabase, today).catch(() => null) : null
+  // Customers parked with "Follow up later" are left out of bulk reminders until they're back.
+  const parkedInvoiceIds = new Set(list.waiting.flatMap((w) => w.task.kind === 'chase_overdue' ? w.task.customer.invoices.map((i) => i.invoiceId) : []))
+  const reminderCandidates = hasOverdue && !test
+    ? await loadReminderCandidates(supabase, today).then((c) => c.filter((x) => !parkedInvoiceIds.has(x.invoiceId))).catch(() => null)
+    : null
 
   const ready = list.tasks.filter((t) => t.group === 'ready')
   const check = list.tasks.filter((t) => t.group === 'check')
@@ -64,7 +68,7 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
       )}
 
       {list.dataVisible && (
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
+        <div className={`grid gap-2 sm:gap-3 mb-6 ${summary.waiting ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
           <Stat label="Ready to do" value={String(summary.ready)} tone={summary.ready ? 'red' : 'sage'} />
           <Stat label="To check" value={String(summary.check)} tone={summary.check ? 'amber' : 'sage'} />
           <Stat
@@ -72,6 +76,7 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
             value={money(summary.overdueTotal)}
             tone={summary.overdueTotal ? 'red' : 'sage'}
           />
+          {summary.waiting > 0 && <Stat label="Waiting to follow up" value={String(summary.waiting)} tone="sage" />}
         </div>
       )}
 
@@ -90,6 +95,16 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
           <CheckCircle2 size={28} className="mx-auto text-sage-500 mb-2" />
           <p className="font-semibold text-sage-800">{test ? 'No test records to work through' : 'All sorted'}</p>
           <p className="text-sm text-sage-600">{test ? 'Run the test-records seed SQL to add one of each task.' : 'Nothing to chase, send or check right now.'}</p>
+        </div>
+      )}
+
+      {isOnlyWaiting(list) && (
+        <div className="rounded-xl border border-sage-200 bg-sage-50 px-5 py-6 mb-6 text-center">
+          <Clock size={28} className="mx-auto text-sage-500 mb-2" />
+          <p className="font-semibold text-sage-800">Nothing to do right now</p>
+          <p className="text-sm text-sage-600">
+            {list.waiting.length} parked to follow up later — {list.waiting.length === 1 ? 'it comes' : 'they come'} back to the list by {list.waiting.length === 1 ? 'itself' : 'themselves'}.
+          </p>
         </div>
       )}
 
@@ -134,6 +149,21 @@ export default async function AccountsTodoPage({ searchParams }: { searchParams?
               </div>
             ))}
           </div>
+        </details>
+      )}
+
+      {list.waiting.length > 0 && (
+        <details className="mb-6 rounded-xl border border-gray-100 bg-white shadow-sm" id="waiting">
+          <summary className="cursor-pointer px-4 py-3 flex items-center justify-between gap-2 list-none">
+            <span className="flex items-center gap-2 font-semibold text-sage-800"><Clock size={16} className="text-sage-500" /> Waiting to follow up ({list.waiting.length})</span>
+            <span className="text-xs text-sage-500">back by themselves · tap to show</span>
+          </summary>
+          <div className="border-t border-gray-100 divide-y divide-gray-100">
+            {list.waiting.map((w) => <WaitingRow key={w.task.key} item={w} test={test} />)}
+          </div>
+          <p className="border-t border-gray-100 px-4 py-2 text-xs text-sage-500">
+            Each comes back on its date, or sooner if another invoice goes overdue or the amount owing goes up. Nothing on the invoice changes while it waits.
+          </p>
         </details>
       )}
 

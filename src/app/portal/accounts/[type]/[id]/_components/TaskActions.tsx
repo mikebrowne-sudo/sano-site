@@ -9,10 +9,10 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { ArrowRight, CheckCircle2, ChevronDown, Landmark, Link2, Loader2 } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronDown, Clock, Landmark, Link2, Loader2 } from 'lucide-react'
 import {
-  archiveJobWithReason, confirmJobHappened, createInvoiceForTask, linkCoveringInvoice, markNoCharge, matchBankPayment,
-  type TaskActionResult,
+  archiveJobWithReason, clearFollowUp, confirmJobHappened, createInvoiceForTask, linkCoveringInvoice, markNoCharge, matchBankPayment,
+  setFollowUp, type TaskActionResult,
 } from '@/app/portal/accounts/_actions'
 import { ARCHIVE_REASONS, NO_CHARGE_REASONS, type Reason } from '@/lib/accounts-tasks/reasons'
 import type { BankCandidate, CoverCandidate } from '@/lib/accounts-tasks/candidates'
@@ -265,6 +265,123 @@ export function BankMatchList({ invoiceId, invoiceNumber, amount, candidates, te
           </li>
         ))}
       </ul>
+      <Feedback notice={notice} error={error} />
+    </div>
+  )
+}
+
+// ─────────────────────────── Follow up later ───────────────────────────
+
+const fmtDay = (ymd: string) => new Date(`${ymd.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+export interface FollowUpChoices {
+  /** Tomorrow · Monday · In a week — worked out on the server in NZ time. */
+  picks: Array<{ label: string; date: string }>
+  minDate: string
+  maxDate: string
+}
+
+/** Park the task until a date. Max 30 days; the note is optional. */
+function FollowUpForm({ taskKey, choices, test, submitLabel }: { taskKey: string; choices: FollowUpChoices; test: boolean; submitLabel?: string }) {
+  const { pending, notice, error, run } = useTaskAction()
+  const [date, setDate] = useState('')
+  const [note, setNote] = useState('')
+  return (
+    <div>
+      <p className="text-xs font-medium text-sage-700 mb-2">Bring it back on</p>
+      <div className="flex flex-wrap gap-2">
+        {choices.picks.map((p) => (
+          <button
+            key={p.label}
+            type="button"
+            onClick={() => setDate(p.date)}
+            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${date === p.date ? 'border-sage-600 bg-sage-600 text-white' : 'border-sage-300 bg-white text-sage-800 hover:bg-sage-50'}`}
+          >
+            {p.label} <span className={`text-xs ${date === p.date ? 'text-sage-100' : 'text-sage-500'}`}>{fmtDay(p.date)}</span>
+          </button>
+        ))}
+      </div>
+      <label className="block mt-3 text-xs font-medium text-sage-700">
+        Or pick a date (up to 30 days)
+        <input
+          type="date"
+          value={date}
+          min={choices.minDate}
+          max={choices.maxDate}
+          onChange={(e) => setDate(e.target.value)}
+          className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-base"
+        />
+      </label>
+      <label className="block mt-3 text-xs font-medium text-sage-700">
+        Note (optional)
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={2}
+          maxLength={500}
+          placeholder="e.g. Promised to pay on Friday · Waiting to hear from Mike"
+          className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-base"
+        />
+      </label>
+      <button
+        type="button"
+        disabled={pending || !date}
+        onClick={() => run(() => setFollowUp(taskKey, date, note, test))}
+        className={`${SECONDARY} mt-3 w-full`}
+      >
+        {pending ? <Loader2 size={16} className="animate-spin" /> : <Clock size={16} />}
+        {date ? `${submitLabel ?? 'Park it until'} ${fmtDay(date)}` : 'Pick a date first'}
+      </button>
+      <Feedback notice={notice} error={error} />
+    </div>
+  )
+}
+
+/** "Follow up later" option on an overdue-customer or payment-not-found task. */
+export function FollowUpLater({ taskKey, choices, test }: { taskKey: string; choices: FollowUpChoices; test: boolean }) {
+  return (
+    <div className="mx-5 mb-5 rounded-lg border border-gray-100">
+      <Option title="Follow up later" hint="Promised to pay, or waiting to hear back? Park it until a date — it comes back by itself.">
+        <FollowUpForm taskKey={taskKey} choices={choices} test={test} />
+      </Option>
+    </div>
+  )
+}
+
+/** On a parked task: when it's back, the note, and a way to bring it back now or move the date. */
+export function WaitingBanner({ taskKey, on, note, setBy, setAt, choices, test }: {
+  taskKey: string; on: string; note: string | null; setBy: string | null; setAt: string
+  choices: FollowUpChoices; test: boolean
+}) {
+  const { pending, notice, error, run } = useTaskAction()
+  return (
+    <div className="mb-4 rounded-xl border border-sage-200 bg-sage-50">
+      <div className="px-4 py-3">
+        <p className="flex items-center gap-2 font-semibold text-sage-800"><Clock size={16} /> Waiting to follow up — back on {fmtDay(on)}</p>
+        {note && <p className="mt-1 text-sm text-sage-700">“{note}”</p>}
+        <p className="mt-1 text-xs text-sage-500">Parked{setBy ? ` by ${setBy}` : ''} on {new Date(setAt).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', timeZone: 'Pacific/Auckland' })}. It comes back sooner if another invoice goes overdue or the amount goes up.</p>
+        <button type="button" disabled={pending} onClick={() => run(() => clearFollowUp(taskKey))} className={`${SECONDARY} mt-3`}>
+          {pending ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />} Bring it back now
+        </button>
+        <Feedback notice={notice} error={error} />
+      </div>
+      <Option title="Change the date">
+        <FollowUpForm taskKey={taskKey} choices={choices} test={test} submitLabel="Move it to" />
+      </Option>
+    </div>
+  )
+}
+
+/** On a task that's come back from Waiting: why, the note left with it, and a way to clear it. */
+export function ReturnedBanner({ taskKey, text, note }: { taskKey: string; text: string; note: string | null }) {
+  const { pending, notice, error, run } = useTaskAction()
+  return (
+    <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p className="flex items-center gap-2 font-semibold"><Clock size={15} /> {text}</p>
+      {note && <p className="mt-1">“{note}”</p>}
+      <button type="button" disabled={pending} onClick={() => run(() => clearFollowUp(taskKey))} className="mt-2 text-xs font-medium underline disabled:opacity-50">
+        {pending ? 'Clearing…' : 'Clear this note'}
+      </button>
       <Feedback notice={notice} error={error} />
     </div>
   )

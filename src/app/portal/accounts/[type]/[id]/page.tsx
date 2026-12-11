@@ -27,7 +27,8 @@ import { REMINDER_LABEL, type ReminderStage } from '@/lib/invoice-reminders'
 import { PaidNoMoneyPanel } from '@/app/portal/invoices/[id]/_components/PaidNoMoneyPanel'
 import { money } from '../../_components/TaskRow'
 import { loadSortedState } from './_sorted'
-import { BankMatchList, JobActions } from './_components/TaskActions'
+import { BankMatchList, FollowUpLater, JobActions, ReturnedBanner, WaitingBanner, type FollowUpChoices } from './_components/TaskActions'
+import { FOLLOW_UP_MAX_DAYS, canFollowUp, quickPicks, returnedNote } from '@/lib/accounts-tasks/followups'
 
 // Matching a bank payment runs the reconciliation in this page's action.
 export const maxDuration = 60
@@ -39,6 +40,7 @@ const SECTIONS_FOR: Record<RecordType, TaskSection[]> = {
 }
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Pacific/Auckland' })
+const fmtDay = (ymd: string) => new Date(`${ymd.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 const fmtWhen = (iso: string) => new Date(iso).toLocaleString('en-NZ', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Auckland' })
 
 type Supabase = ReturnType<typeof createClient>
@@ -59,7 +61,8 @@ export default async function AccountsTaskPage({ params, searchParams }: {
 
   const today = nzToday()
   const list = await loadAccountsTasks(supabase, today, test ? 'test' : 'live')
-  const found = findTaskForRecord(list.tasks, type, id)
+  // Parked ("Follow up later") tasks still open here — with their Waiting banner.
+  const found = findTaskForRecord(list.tasks, type, id) ?? findTaskForRecord(list.waiting.map((w) => w.task), type, id)
 
   if (!found) {
     // A test record opened without ?test=1 (e.g. via the return bar) belongs in the test view.
@@ -96,20 +99,35 @@ export default async function AccountsTaskPage({ params, searchParams }: {
 
   const { task, moved } = found
   const d = describeTask(task)
+  const parked = list.waiting.find((w) => w.task.key === task.key) ?? null
   const position = list.tasks.findIndex((t) => t.key === task.key) + 1
   const next = nextTask(list.tasks, task)
-  const [extras, activity, actions] = await Promise.all([
+  const followable = canFollowUp(task.kind)
+  const choices: FollowUpChoices = { picks: quickPicks(today), minDate: shiftDays(today, 1), maxDate: shiftDays(today, FOLLOW_UP_MAX_DAYS) }
+  const [extras, activity, actions, parkedBy] = await Promise.all([
     loadExtras(supabase, task),
     loadActivityWithNames(supabase, entityIdsFor(task), user?.id ?? null),
     loadActionPanel(supabase, task, d, today, test),
+    parked?.followUp.createdBy
+      ? (parked.followUp.createdBy === user?.id ? Promise.resolve('you') : loadStaffNames([parked.followUp.createdBy]).then((m) => m.get(parked.followUp.createdBy!) ?? null))
+      : Promise.resolve(null),
   ])
 
   return (
-    <Shell test={test} position={`${position} of ${list.tasks.length}`}>
+    <Shell test={test} position={parked ? 'Waiting' : `${position} of ${list.tasks.length}`}>
       {moved && (
         <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-2 mb-4 text-sm text-amber-800">
           {movedNote(task, id)}
         </div>
+      )}
+      {parked && (
+        <WaitingBanner
+          taskKey={task.key} on={parked.followUp.followUpOn} note={parked.followUp.note}
+          setBy={parkedBy} setAt={parked.followUp.createdAt} choices={choices} test={test}
+        />
+      )}
+      {!parked && task.followUp && (
+        <ReturnedBanner taskKey={task.key} text={returnedNote(task.followUp, fmtDay)} note={task.followUp.note} />
       )}
 
       <div className="rounded-xl border border-gray-100 bg-white shadow-sm overflow-hidden">
@@ -132,6 +150,7 @@ export default async function AccountsTaskPage({ params, searchParams }: {
         </div>
 
         {actions ?? <LinkActions d={d} />}
+        {followable && !parked && <FollowUpLater taskKey={task.key} choices={choices} test={test} />}
       </div>
 
       <Activity rows={activity} />

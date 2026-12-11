@@ -38,7 +38,14 @@ export interface DraftInvoice {
   recurring: boolean
 }
 
-interface TaskBase { key: string; group: TaskGroup; ageDays: number }
+/** Why a parked task is back on the list: its date came, or things changed. */
+export type FollowUpReturn = 'due' | 'new_invoice' | 'amount_up'
+
+interface TaskBase {
+  key: string; group: TaskGroup; ageDays: number
+  /** Set when the task was parked with "Follow up later" and has come back. */
+  followUp?: { on: string; note: string | null; returned: FollowUpReturn }
+}
 
 export type AccountsTask =
   | (TaskBase & { kind: 'send_draft'; draft: DraftInvoice })
@@ -46,7 +53,7 @@ export type AccountsTask =
   | (TaskBase & { kind: 'chase_overdue'; customer: OverdueClientGroup })
   | (TaskBase & { kind: 'payment_not_found'; payment: PaidNoMoney })
 
-export type TaskSection = 'access' | 'drafts' | 'jobs' | 'overdue' | 'payments'
+export type TaskSection = 'access' | 'drafts' | 'jobs' | 'overdue' | 'payments' | 'followups'
 
 /** A part of the list that couldn't be loaded — shown, never silently dropped. */
 export interface LoadProblem {
@@ -62,13 +69,35 @@ export interface AccountsSummary {
   ready: number
   check: number
   old: number
+  /** Includes customers parked in Waiting — it's still money owed. */
   overdueTotal: number
   overdueCustomers: number
+  /** Parked with "Follow up later" — always counted, never invisible. */
+  waiting: number
 }
+
+/** What a follow-up covered when it was set, so a change brings it back early. */
+export interface FollowUpCovers { invoiceIds: string[]; amount: number }
+
+export interface FollowUp {
+  id: string
+  taskKey: string
+  /** YYYY-MM-DD — back on the list that day. */
+  followUpOn: string
+  note: string | null
+  covers: FollowUpCovers | null
+  createdBy: string | null
+  createdAt: string
+}
+
+/** A task parked with "Follow up later" until its date. */
+export interface WaitingTask { task: AccountsTask; followUp: FollowUp }
 
 export interface AccountsTaskList {
   today: string
   tasks: AccountsTask[]
+  /** Parked with "Follow up later" — not in tasks until their date (or until something changes). */
+  waiting: WaitingTask[]
   problems: LoadProblem[]
   /** False when the session can't see the accounts data at all (bad key, RLS) — never an all-clear. */
   dataVisible: boolean

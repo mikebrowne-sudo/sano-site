@@ -21,6 +21,10 @@ import { setJobNoCharge } from '@/app/portal/jobs/[id]/_actions-no-charge'
 import { archiveJob } from '@/app/portal/_actions/archive'
 import { linkInvoiceToJob } from '@/app/portal/clients/_actions-cleanup'
 import { reconcileBankTransaction } from '@/app/portal/finance/reconcile/_actions'
+import { nzToday } from '@/lib/nz-date'
+import { loadAccountsTasks } from '@/lib/accounts-tasks/load'
+import { parseTaskKey } from '@/lib/accounts-tasks/links'
+import { FOLLOW_UP_MAX_DAYS, FOLLOW_UP_NOTE_MAX, canFollowUp, coversFor, validateFollowUpDate } from '@/lib/accounts-tasks/followups'
 
 export type TaskActionResult =
   | { ok: true; message: string; href?: string }
@@ -37,7 +41,8 @@ function refresh(extra: string[] = []) {
   for (const p of extra) revalidatePath(p)
 }
 
-async function audit(action: string, table: string, id: string, after: Record<string, unknown>) {
+/** entity_id is a uuid column; a customer keyed by name (no client record) is audited by its key in `after`. */
+async function audit(action: string, table: string, id: string | null, after: Record<string, unknown>) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   await supabase.from('audit_log').insert({
@@ -193,4 +198,79 @@ export async function matchBankPayment(invoiceId: string, lineId: string): Promi
   await audit('invoice.bank_matched', 'invoices', inv.id, { bank_transaction_id: lineId, amount, txn_date: date })
   refresh([`/portal/invoices/${inv.id}`, '/portal/finance/reconcile'])
   return { ok: true, message: `Matched ${fmtMoney(amount)} to the bank payment on ${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', timeZone: 'UTC' })}.` }
+}
+
+// ─────────────────────────── Follow up later ───────────────────────────
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const fmtDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Pacific/Auckland' })
+
+/** Clear (never delete) any open follow-up on this task. Returns how many were cleared. */
+async function clearOpenFollowUps(taskKey: string, userId: string | null): Promise<{ count: number; error?: string }> {
+  const supabase = createClient()
+  const { count, error } = await supabase.from('accounts_followups')
+    .update({ cleared_at: new Date().toISOString(), cleared_by: userId }, { count: 'exact' })
+    .eq('task_key', taskKey).is('cleared_at', null)
+  return error ? { count: 0, error: error.message } : { count: count ?? 0 }
+}
+
+/**
+ * "Follow up later": park an overdue customer or a payment-not-found invoice
+ * until a date (at most 30 days away). Nothing on the invoice changes. It
+ * comes back on the date, or sooner if another invoice goes overdue or the
+ * amount owing goes up — so what it covers is worked out here, from the
+ * live records, not taken from the page.
+ */
+export async function setFollowUp(taskKey: string, followUpOn: string, note: string, test = false): Promise<TaskActionResult> {
+  await assertAdminAction()
+  const k = parseTaskKey(taskKey)
+  if (!k || k.type === 'job') return { error: 'Only overdue customers and payment checks can be followed up later.' }
+  const today = nzToday()
+  const dateError = validateFollowUpDate(followUpOn, today)
+  if (dateError) return { error: dateError }
+  const cleanNote = (note ?? '').trim().slice(0, FOLLOW_UP_NOTE_MAX) || null
+
+  const supabase = createClient()
+  const list = await loadAccountsTasks(supabase, today, test ? 'test' : 'live')
+  const task = [...list.tasks, ...list.waiting.map((w) => w.task)].find((t) => t.key === taskKey)
+  if (!task || !canFollowUp(task.kind)) {
+    const unsure = !list.dataVisible || list.problems.some((p) => p.section === 'overdue' || p.section === 'payments')
+    return { error: unsure
+      ? 'Couldn’t check this one right now — refresh and try again.'
+      : 'This one doesn’t need following up any more — it’s been sorted. Refresh the list.' }
+  }
+  const covers = coversFor(task)
+
+  const { data: { user } } = await supabase.auth.getUser()
+  const cleared = await clearOpenFollowUps(taskKey, user?.id ?? null)
+  if (cleared.error) return { error: `Couldn’t save the follow-up (${cleared.error}). Try again — if it keeps happening, tell Mike.` }
+  const { error } = await supabase.from('accounts_followups').insert({
+    task_key: taskKey, follow_up_on: followUpOn, note: cleanNote, covers, created_by: user?.id ?? null,
+  })
+  if (error) return { error: `Couldn’t save the follow-up (${error.message}). Try again — if it keeps happening, tell Mike.` }
+
+  await audit('accounts.follow_up_set', k.type === 'customer' ? 'clients' : 'invoices', UUID.test(k.id) ? k.id : null, {
+    task_key: taskKey, follow_up_on: followUpOn, note: cleanNote, covers,
+    reason: `back on ${fmtDay(followUpOn)}${cleanNote ? ` — ${cleanNote}` : ''}`,
+  })
+  refresh()
+  return {
+    ok: true,
+    message: `Parked until ${fmtDay(followUpOn)} — it’s in “Waiting to follow up” and comes back to the list by itself (sooner if ${task.kind === 'chase_overdue' ? 'another invoice goes overdue or the amount goes up' : 'anything changes'}). Max ${FOLLOW_UP_MAX_DAYS} days.`,
+  }
+}
+
+/** Bring a parked task back to the list now (or clear a follow-up note that's come due). */
+export async function clearFollowUp(taskKey: string): Promise<TaskActionResult> {
+  await assertAdminAction()
+  const k = parseTaskKey(taskKey)
+  if (!k || k.type === 'job') return { error: 'That link is broken — go back to the list.' }
+  const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const cleared = await clearOpenFollowUps(taskKey, user?.id ?? null)
+  if (cleared.error) return { error: `Couldn’t bring it back (${cleared.error}). Try again — if it keeps happening, tell Mike.` }
+  if (cleared.count === 0) return { ok: true, message: 'It’s already back on the list.' }
+  await audit('accounts.follow_up_cleared', k.type === 'customer' ? 'clients' : 'invoices', UUID.test(k.id) ? k.id : null, { task_key: taskKey })
+  refresh()
+  return { ok: true, message: 'Back on the list.' }
 }

@@ -12,6 +12,7 @@
 import { EMAIL_MIN_DAYS } from './unbilled-jobs'
 import { ACCOUNTS_LIST_PATH, taskPath } from './accounts-tasks/links'
 import { KIND_ORDER } from './accounts-tasks/classify'
+import { returnedNote } from './accounts-tasks/followups'
 import { OLD_TASK_DAYS, type AccountsTask, type AccountsTaskList, type TaskKind } from './accounts-tasks/types'
 
 export const ACCOUNTS_TODO_RECIPIENTS = ['carol@sano.nz', 'michael@sano.nz']
@@ -114,7 +115,15 @@ const SECTIONS: Record<TaskKind, SectionDef> = {
 
 interface Item { href: string; label: string; detail: string; amount: string }
 
+/** A task back from "Follow up later" says why it's back, and repeats the note left with it. */
 function itemFor(t: AccountsTask, base: string): Item {
+  const it = itemCore(t, base)
+  if (!t.followUp) return it
+  const why = returnedNote(t.followUp, fmtDate) + (t.followUp.note ? ` — note: “${t.followUp.note}”` : '')
+  return { ...it, detail: `${why}. ${it.detail}` }
+}
+
+function itemCore(t: AccountsTask, base: string): Item {
   const href = `${base}${taskPath(t)}`
   switch (t.kind) {
     case 'send_draft': {
@@ -189,12 +198,14 @@ function failureEmail(list: AccountsTaskList, base: string): AccountsTodoEmail {
 export function buildAccountsTodoEmail(input: AccountsTodoInput): AccountsTodoEmail | null {
   const { list } = input
   const base = input.siteUrl.replace(/\/$/, '')
-  const sectionsFailed = list.problems.filter((p) => p.section !== 'access').length
+  // The four core sections; follow-up dates failing only means parked items show as normal.
+  const sectionsFailed = list.problems.filter((p) => p.section !== 'access' && p.section !== 'followups').length
   if (!list.dataVisible || sectionsFailed >= 4) return failureEmail(list, base)
 
   const tasks = list.tasks.filter(inEmail)
   const old = list.tasks.filter((t) => t.group === 'old')
-  if (tasks.length === 0 && old.length === 0 && list.problems.length === 0) return null
+  const waiting = list.waiting
+  if (tasks.length === 0 && old.length === 0 && waiting.length === 0 && list.problems.length === 0) return null
 
   const ready = tasks.filter((t) => t.group === 'ready')
   const check = tasks.filter((t) => t.group === 'check')
@@ -220,6 +231,7 @@ export function buildAccountsTodoEmail(input: AccountsTodoInput): AccountsTodoEm
     ready.length ? `${ready.length} ready to do` : '',
     check.length ? `${check.length} to check` : '',
     overdue.length ? `${money(overdueTotal)} overdue from ${plural(overdue.length, 'customer')}` : '',
+    waiting.length ? `${waiting.length} waiting to follow up` : '',
   ].filter(Boolean)
   const summary = summaryBits.length ? summaryBits.join(' · ') : 'nothing new to action'
   const listUrl = `${base}${ACCOUNTS_LIST_PATH}`
@@ -238,6 +250,14 @@ export function buildAccountsTodoEmail(input: AccountsTodoInput): AccountsTodoEm
   const oldHtml = old.length === 0 ? '' : `
     <h2 style="margin:28px 0 4px;font-size:15px;color:#1f2937">Old records to tidy up (${old.length})</h2>
     <p style="margin:0;color:#374151">${esc(plural(old.length, 'job'))} from over ${OLD_TASK_DAYS} days ago to confirm or check. They’re on the list in the portal, not in this email — work through them when there’s time. <a href="${esc(listUrl)}" style="color:#3d5a45;font-weight:bold">Open the list</a></p>`
+
+  // Parked with "Follow up later": one line, soonest first. They come back by themselves.
+  const nextBack = waiting[0]?.followUp.followUpOn
+  const waitingLine = waiting.length === 0 ? '' :
+    `${plural(waiting.length, 'item')} parked until a follow-up date${nextBack ? ` (the next is back on ${fmtDate(nextBack)})` : ''}. They come back to the list by themselves — sooner if another invoice goes overdue or the amount goes up.`
+  const waitingHtml = waiting.length === 0 ? '' : `
+    <h2 style="margin:28px 0 4px;font-size:15px;color:#1f2937">Waiting to follow up (${waiting.length})</h2>
+    <p style="margin:0;color:#374151">${esc(waitingLine)} <a href="${esc(listUrl)}" style="color:#3d5a45;font-weight:bold">Open the list</a></p>`
 
   const groupsHtml = groups.map((g) => `
     <h2 style="margin:32px 0 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#6b7280">${esc(g.heading)}</h2>
@@ -267,6 +287,7 @@ export function buildAccountsTodoEmail(input: AccountsTodoInput): AccountsTodoEm
       <p style="color:#6b7280;font-size:13px">Tap any number to open it. Once something is sorted it disappears from the next email by itself — there’s nothing to tick off.</p>
       ${groupsHtml}
       ${oldHtml}
+      ${waitingHtml}
       <p style="margin-top:28px;color:#6b7280;font-size:13px">This email comes every Monday and Thursday morning. Jobs only show here once they’re ${EMAIL_MIN_DAYS}+ days past.</p>
     </div>`
 
@@ -290,6 +311,7 @@ export function buildAccountsTodoEmail(input: AccountsTodoInput): AccountsTodoEm
       ]),
     ]),
     ...(old.length ? ['', `OLD RECORDS TO TIDY UP (${old.length}): ${plural(old.length, 'job')} from over ${OLD_TASK_DAYS} days ago — on the list in the portal: ${listUrl}`] : []),
+    ...(waiting.length ? ['', `WAITING TO FOLLOW UP (${waiting.length}): ${waitingLine} ${listUrl}`] : []),
   ].join('\n')
 
   return { subject, html, text, count: tasks.length, to: ACCOUNTS_TODO_RECIPIENTS, failed: false }
