@@ -35,7 +35,65 @@ export interface UsageRow {
   durationMs?: number
 }
 
-/** Write the usage row. Never throws — logging must not break a request. */
+export interface UsageStart {
+  userId: string
+  role: AiRole
+  feature: AiFeature
+  action: string
+  purpose: string | null
+  model: string
+}
+
+/**
+ * Record that a request has STARTED, before any limit is checked or the
+ * provider is called. Counting comes after recording, so a burst of
+ * simultaneous requests cannot all slip under the limit together.
+ * Returns the row id, or null if the log could not be written (the caller
+ * then refuses the request).
+ */
+export async function startUsage(svc: SB, row: UsageStart): Promise<string | null> {
+  try {
+    const { data, error } = await svc.from('ai_usage').insert({
+      user_id: row.userId, actor_role: row.role, provider: AI_PROVIDER, feature: row.feature,
+      action: row.action, purpose: row.purpose, model: row.model, cost_usd: 0, ok: false, error_code: 'started',
+    }).select('id').single()
+    if (error || !data) return null
+    return (data as { id: string }).id
+  } catch {
+    return null
+  }
+}
+
+export interface UsageFinish {
+  model?: string
+  inputTokens?: number
+  outputTokens?: number
+  audioSeconds?: number
+  costUsd?: number
+  ok: boolean
+  errorCode?: string | null
+  durationMs?: number
+}
+
+/** Complete the row written by startUsage. Never throws. */
+export async function finishUsage(svc: SB, id: string, done: UsageFinish): Promise<void> {
+  try {
+    await svc.from('ai_usage').update({
+      ...(done.model ? { model: done.model } : {}),
+      input_tokens: done.inputTokens ?? null,
+      output_tokens: done.outputTokens ?? null,
+      audio_seconds: done.audioSeconds ?? null,
+      cost_usd: done.costUsd ?? 0,
+      ok: done.ok,
+      error_code: done.ok ? null : (done.errorCode ?? 'error'),
+      duration_ms: done.durationMs ?? null,
+    }).eq('id', id)
+  } catch {
+    /* swallow */
+  }
+}
+
+/** Write a complete usage row in one go. Never throws. */
 export async function recordUsage(svc: SB, row: UsageRow): Promise<void> {
   try {
     await svc.from('ai_usage').insert({
@@ -73,9 +131,14 @@ export type LimitCheck =
   | { ok: true; monthSpendNzd: number }
   | { ok: false; code: 'usage_unavailable' | 'budget_reached' | 'rate_limited'; message: string }
 
+// Requests refused for being over a limit do not themselves count towards
+// the rate limit, or one burst would lock a user out indefinitely.
+const COUNTED = 'error_code.is.null,error_code.not.in.(rate_limited,budget_reached)'
+
 /**
- * Budget + rate limit, measured from the usage log. Call before every
- * provider request.
+ * Budget + rate limit, measured from the usage log. Call AFTER startUsage
+ * has recorded this request, and before the provider is called: the
+ * counts include the request being checked.
  */
 export async function checkLimits(svc: SB, userId: string, budgetNzd: number, now: Date = new Date()): Promise<LimitCheck> {
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()
@@ -83,8 +146,8 @@ export async function checkLimits(svc: SB, userId: string, budgetNzd: number, no
 
   const [month, day, minute] = await Promise.all([
     svc.from('ai_usage').select('cost_usd').gte('created_at', nzMonthStartIso(now)).limit(20000),
-    svc.from('ai_usage').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', dayAgo),
-    svc.from('ai_usage').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', minuteAgo),
+    svc.from('ai_usage').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', dayAgo).or(COUNTED),
+    svc.from('ai_usage').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', minuteAgo).or(COUNTED),
   ])
 
   if (month.error || day.error || minute.error) {
@@ -98,7 +161,7 @@ export async function checkLimits(svc: SB, userId: string, budgetNzd: number, no
   if (monthSpendNzd >= budgetNzd) {
     return { ok: false, code: 'budget_reached', message: 'The monthly AI budget has been reached.' }
   }
-  if ((minute.count ?? 0) >= RATE_LIMIT_PER_MINUTE || (day.count ?? 0) >= RATE_LIMIT_PER_DAY) {
+  if ((minute.count ?? 0) > RATE_LIMIT_PER_MINUTE || (day.count ?? 0) > RATE_LIMIT_PER_DAY) {
     return { ok: false, code: 'rate_limited', message: 'Too many AI requests. Try again shortly.' }
   }
   return { ok: true, monthSpendNzd }

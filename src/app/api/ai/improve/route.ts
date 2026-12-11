@@ -13,7 +13,7 @@ import {
 } from '@/lib/ai/improve'
 import { meaningWarning } from '@/lib/ai/meaning-check'
 import { AiProviderError, completeText } from '@/lib/ai/openai'
-import { recordUsage } from '@/lib/ai/usage'
+import { finishUsage } from '@/lib/ai/usage'
 import { getServiceSupabase } from '@/lib/supabase-service'
 import { isTestEnv } from '@/lib/test-env'
 
@@ -45,42 +45,35 @@ export async function POST(request: NextRequest) {
   if (!text.trim()) return fail(400, 'empty', 'There is no text to improve yet.')
   if (text.length > MAX_IMPROVE_CHARS) return fail(400, 'too_long', 'That text is too long to improve in one go.')
 
-  const auth = await authoriseAi('improve')
+  const auth = await authoriseAi('improve', { action, purpose, model: trial?.model ?? textModel() })
   if (!auth.ok) return fail(auth.status, auth.code, auth.message)
 
   const svc = getServiceSupabase()
   const started = Date.now()
-  const base = {
-    userId: auth.actor.userId, role: auth.actor.role, feature: 'improve' as const,
-    action, purpose,
-  }
+  const usageId = auth.actor.usageId
 
   try {
     const result = await completeText(buildImproveMessages(text, action, purpose), maxOutputTokensFor(text), trial)
     const costUsd = estimateTextCostUsd(result.inputTokens, result.outputTokens, result.model)
     const improved = cleanModelOutput(result.text)
+    const usage = {
+      model: result.model, inputTokens: result.inputTokens, outputTokens: result.outputTokens,
+      costUsd, durationMs: Date.now() - started,
+    }
 
     if (!improved || result.truncated) {
-      await recordUsage(svc, {
-        ...base, model: result.model, inputTokens: result.inputTokens, outputTokens: result.outputTokens,
-        costUsd, ok: false, errorCode: result.truncated ? 'truncated' : 'empty_reply', durationMs: Date.now() - started,
-      })
+      await finishUsage(svc, usageId, { ...usage, ok: false, errorCode: result.truncated ? 'truncated' : 'empty_reply' })
       return fail(502, 'no_result', 'AI could not improve that. Your text has not been changed.')
     }
 
-    await recordUsage(svc, {
-      ...base, model: result.model, inputTokens: result.inputTokens, outputTokens: result.outputTokens,
-      costUsd, ok: true, durationMs: Date.now() - started,
-    })
+    await finishUsage(svc, usageId, { ...usage, ok: true })
 
     // The application, not the model, checks that the substance survived.
     const warning = meaningWarning(text, improved, action)
     return NextResponse.json({ ok: true, text: improved, warning })
   } catch (e) {
     const code = e instanceof AiProviderError ? e.code : 'error'
-    await recordUsage(svc, {
-      ...base, model: textModel(), costUsd: 0, ok: false, errorCode: code, durationMs: Date.now() - started,
-    })
+    await finishUsage(svc, usageId, { ok: false, errorCode: code, durationMs: Date.now() - started })
     return fail(502, code, 'AI is not available right now. Your text has not been changed.', e instanceof AiProviderError ? e.detail : null)
   }
 }

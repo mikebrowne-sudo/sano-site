@@ -49,7 +49,7 @@ function fakeSvc(opts: { monthRows?: { cost_usd: number }[]; day?: number; minut
     from() {
       const result = results[call++]
       const chain: Record<string, unknown> = {}
-      for (const m of ['select', 'gte', 'eq', 'limit']) chain[m] = () => chain
+      for (const m of ['select', 'gte', 'eq', 'limit', 'or']) chain[m] = () => chain
       chain.then = (resolve: (v: unknown) => unknown) => Promise.resolve(result).then(resolve)
       return chain
     },
@@ -71,8 +71,11 @@ describe('checkLimits', () => {
   it('stops everything with a zero budget', async () => {
     expect(await run(fakeSvc({}), 0)).toMatchObject({ ok: false, code: 'budget_reached' })
   })
-  it('rate limits a burst', async () => {
-    const r = await run(fakeSvc({ minute: RATE_LIMIT_PER_MINUTE }))
+  it('allows exactly the limit (the count includes the request being checked)', async () => {
+    expect(await run(fakeSvc({ minute: RATE_LIMIT_PER_MINUTE }))).toMatchObject({ ok: true })
+  })
+  it('rate limits the request after that', async () => {
+    const r = await run(fakeSvc({ minute: RATE_LIMIT_PER_MINUTE + 1 }))
     expect(r).toMatchObject({ ok: false, code: 'rate_limited' })
   })
   it('fails closed when the usage log cannot be read', async () => {

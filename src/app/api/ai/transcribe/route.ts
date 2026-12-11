@@ -16,7 +16,7 @@ import {
 import { isAiPurpose } from '@/lib/ai/improve'
 import { AiProviderError, transcribeAudio } from '@/lib/ai/openai'
 import { TRANSCRIBE_HINT } from '@/lib/ai/transcribe-hint'
-import { recordUsage } from '@/lib/ai/usage'
+import { finishUsage } from '@/lib/ai/usage'
 import { getServiceSupabase } from '@/lib/supabase-service'
 import { isTestEnv } from '@/lib/test-env'
 
@@ -58,31 +58,25 @@ export async function POST(request: NextRequest) {
   const claimed = Number(form.get('seconds'))
   const clientSeconds = Number.isFinite(claimed) ? Math.min(Math.max(claimed, 1), MAX_DICTATION_SECONDS + 10) : MAX_DICTATION_SECONDS
 
-  const auth = await authoriseAi('transcribe')
+  const auth = await authoriseAi('transcribe', { action: 'dictate', purpose, model: trialModel ?? transcribeModel() })
   if (!auth.ok) return fail(auth.status, auth.code, auth.message)
 
   const svc = getServiceSupabase()
   const started = Date.now()
-  const base = {
-    userId: auth.actor.userId, role: auth.actor.role, feature: 'transcribe' as const,
-    action: 'dictate', purpose,
-  }
+  const usageId = auth.actor.usageId
 
   try {
     const result = await transcribeAudio({ audio, filename: `dictation.${ext}`, hint: TRANSCRIBE_HINT, model: trialModel })
     const seconds = result.seconds ?? clientSeconds
-    await recordUsage(svc, {
-      ...base, model: result.model, audioSeconds: seconds,
+    await finishUsage(svc, usageId, {
+      model: result.model, audioSeconds: seconds,
       costUsd: estimateTranscribeCostUsd(seconds, result.model), ok: true, durationMs: Date.now() - started,
     })
     if (!result.text) return fail(422, 'no_speech', 'No speech was picked up. Try again.')
     return NextResponse.json({ ok: true, text: result.text })
   } catch (e) {
     const code = e instanceof AiProviderError ? e.code : 'error'
-    await recordUsage(svc, {
-      ...base, model: transcribeModel(), audioSeconds: clientSeconds, costUsd: 0,
-      ok: false, errorCode: code, durationMs: Date.now() - started,
-    })
+    await finishUsage(svc, usageId, { audioSeconds: clientSeconds, ok: false, errorCode: code, durationMs: Date.now() - started })
     return fail(502, code, 'Voice-to-text is not available right now. Nothing was changed.', e instanceof AiProviderError ? e.detail : null)
   }
 }

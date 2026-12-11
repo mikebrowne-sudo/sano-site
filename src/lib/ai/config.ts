@@ -25,14 +25,20 @@ export function transcribeModel(): string {
   return process.env.AI_TRANSCRIBE_MODEL?.trim() || 'gpt-transcribe'
 }
 export function textModel(): string {
-  return process.env.AI_TEXT_MODEL?.trim() || 'gpt-5-mini'
+  // Chosen by live evaluation on 2026-12-11: 12/12 meaning-preservation cases,
+  // about 2 s a request, and available without organisation verification
+  // (gpt-5-mini is not).
+  return process.env.AI_TEXT_MODEL?.trim() || 'gpt-6-luna'
 }
 /**
  * Optional. Only sent when set — not every text model accepts it, and the
  * accepted values differ by model (e.g. "low", or "none" on newer ones).
  */
 export function textReasoningEffort(): string | null {
-  return process.env.AI_TEXT_REASONING_EFFORT?.trim() || null
+  const set = process.env.AI_TEXT_REASONING_EFFORT?.trim()
+  if (set) return set === 'default' ? null : set
+  // Rewording needs no deliberation; "none" keeps gpt-6 models quick.
+  return textModel().startsWith('gpt-6') ? 'none' : null
 }
 export function providerTimeoutMs(): number {
   const n = Number(process.env.AI_PROVIDER_TIMEOUT_MS)

@@ -12,11 +12,19 @@ import { getServiceSupabase } from '@/lib/supabase-service'
 import { isAdminUser } from '@/lib/is-admin'
 import { aiConfigured, type AiFeature } from './config'
 import { flagsForRole, loadAiSettings, type AiRole } from './settings'
-import { checkLimits } from './usage'
+import { checkLimits, finishUsage, startUsage } from './usage'
 
 export interface AiActor {
   userId: string
   role: AiRole
+  /** The usage-log row for this request; complete it with finishUsage. */
+  usageId: string
+}
+
+export interface AiRequestInfo {
+  action: string
+  purpose: string | null
+  model: string
 }
 
 export type AiAuthResult =
@@ -25,7 +33,7 @@ export type AiAuthResult =
 
 const deny = (status: number, code: string, message: string): AiAuthResult => ({ ok: false, status, code, message })
 
-export async function authoriseAi(feature: AiFeature): Promise<AiAuthResult> {
+export async function authoriseAi(feature: AiFeature, info: AiRequestInfo): Promise<AiAuthResult> {
   if (!aiConfigured()) return deny(503, 'not_configured', 'AI is not set up.')
 
   const supabase = createClient()
@@ -52,10 +60,16 @@ export async function authoriseAi(feature: AiFeature): Promise<AiAuthResult> {
   const allowed = feature === 'transcribe' ? flags.voice : flags.assist
   if (!allowed) return deny(403, 'disabled', 'This AI feature is switched off.')
 
-  const limits = await checkLimits(getServiceSupabase(), user.id, settings.ai_monthly_budget_nzd)
+  // Record first, then count: see startUsage.
+  const svc = getServiceSupabase()
+  const usageId = await startUsage(svc, { userId: user.id, role, feature, ...info })
+  if (!usageId) return deny(503, 'usage_unavailable', 'AI is not available right now.')
+
+  const limits = await checkLimits(svc, user.id, settings.ai_monthly_budget_nzd)
   if (!limits.ok) {
+    await finishUsage(svc, usageId, { ok: false, errorCode: limits.code })
     return deny(limits.code === 'rate_limited' ? 429 : 503, limits.code, limits.message)
   }
 
-  return { ok: true, actor: { userId: user.id, role } }
+  return { ok: true, actor: { userId: user.id, role, usageId } }
 }
