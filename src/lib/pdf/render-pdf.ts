@@ -114,12 +114,15 @@ function pdfPageCount(buf: Buffer): number {
  *     render (closing block immediately after content — never a blank page,
  *     never clipped).
  *
- * Fast path (when `continuousHeight` is given): break gaps only ever ADD
- * height, so `pages × A4 height − the page's continuous height` is an upper
- * bound on the free space — and exact when nothing was pushed to a new page,
- * which is every one-page document. We try just under it first; if the real
- * PDF keeps its page count we are within GUESS_MARGIN_PX of flush and stop
- * (2 captures instead of ~8). If it spills, the search runs below the guess.
+ * Fast path (when `continuousHeight` is given): `pages × A4 height − the
+ * page's continuous height` is where the spacer should land. The spacer is an
+ * empty block that can split across a page break, so it fills the gap a pushed
+ * closing block leaves — the estimate is exact for one-page documents and
+ * multi-page ones alike, give or take sub-pixel rounding. It is only too high
+ * when a block ABOVE the spacer was pushed to a new page. So: try the estimate,
+ * step a pixel either way to land flush, and keep the best render that holds
+ * the page count — 3 captures instead of ~12. If even the pixel below spills,
+ * fall back to the binary search below it.
  */
 export async function anchorClosingBlock(
   page: Awaited<ReturnType<Awaited<ReturnType<typeof puppeteer.launch>>['newPage']>>,
@@ -128,17 +131,13 @@ export async function anchorClosingBlock(
 ): Promise<Buffer> {
   const MAX_ITERS = 12
   const ONE_PAGE_PX = 1123 // A4 @ 96dpi; only the search upper bound, not a layout constant
-  // Stop once the window is narrower than this. A gap this small under the
-  // closing block is invisible (~4mm), and each probe is a full PDF capture
-  // (~1s on Netlify), which is what pushed sends past the time limit.
-  const TOLERANCE_PX = 16
-  const A4_PX = 1122.5 // 297mm @ 96dpi, for the fast-path estimate
-  const GUESS_MARGIN_PX = 4 // absorbs rounding; ~1mm, invisible
+  const A4_PX = 297 * 96 / 25.4 // 1122.52 — for the fast-path estimate
 
   // Baseline render with no spacer — defines the natural page count and is the
   // safe fallback.
   const naturalPdf = await basePdf(0)
   const naturalPages = pdfPageCount(naturalPdf)
+  const fits = (pdf: Buffer) => pdfPageCount(pdf) <= naturalPages
 
   let lo = 0
   let hi = ONE_PAGE_PX
@@ -147,19 +146,26 @@ export async function anchorClosingBlock(
 
   const height = continuousHeight ? await continuousHeight() : null
   if (height && height > 0) {
-    const guess = Math.floor(naturalPages * A4_PX - height) - GUESS_MARGIN_PX
-    if (guess > 0 && guess < ONE_PAGE_PX) {
-      const pdf = await basePdf(guess)
-      if (pdfPageCount(pdf) <= naturalPages) return pdf
-      hi = guess - 1 // something was pushed to a new page — search below
+    const guess = Math.floor(naturalPages * A4_PX - height)
+    // Up to two pages: a closing block pushed onto a fresh last page needs the
+    // spacer to fill the rest of the page before it as well.
+    if (guess > 1 && guess < 2 * ONE_PAGE_PX) {
+      const atGuess = await basePdf(guess)
+      if (fits(atGuess)) {
+        const above = await basePdf(guess + 1)
+        return fits(above) ? above : atGuess
+      }
+      const below = await basePdf(guess - 1)
+      if (fits(below)) return below
+      hi = Math.min(ONE_PAGE_PX, guess - 2) // a block above was pushed — search below
     }
   }
 
-  for (let i = 0; i < MAX_ITERS && hi - lo >= TOLERANCE_PX; i++) {
+  for (let i = 0; i < MAX_ITERS && lo <= hi; i++) {
     const mid = Math.floor((lo + hi) / 2)
     if (mid === 0) break
     const pdf = await basePdf(mid)
-    if (pdfPageCount(pdf) > naturalPages) {
+    if (!fits(pdf)) {
       hi = mid - 1 // this spacer spilled onto a new page — reduce
     } else {
       best = mid // fits — keep it and try to push further down
