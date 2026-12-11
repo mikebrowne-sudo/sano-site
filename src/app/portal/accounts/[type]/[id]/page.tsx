@@ -18,7 +18,7 @@ import { createClient } from '@/lib/supabase-server'
 import { isAdminUser } from '@/lib/is-admin'
 import { nzToday } from '@/lib/nz-date'
 import { loadAccountsTasks } from '@/lib/accounts-tasks/load'
-import { describeTask, type TaskDescription } from '@/lib/accounts-tasks/describe'
+import { describeTask, CHASE_NEXT_STEP, type TaskDescription } from '@/lib/accounts-tasks/describe'
 import { ACCOUNTS_LIST_PATH, findTaskForRecord, nextTask, taskPath, type RecordType } from '@/lib/accounts-tasks/links'
 import type { AccountsTask, TaskSection } from '@/lib/accounts-tasks/types'
 import { bankWindow, loadBankCandidates, loadCoverCandidates, shiftDays, type BankCandidate, type CoverCandidate } from '@/lib/accounts-tasks/candidates'
@@ -274,7 +274,7 @@ async function loadActionPanel(supabase: Supabase, task: AccountsTask, d: TaskDe
       )
       // One invoice: the invoice page's reminder panel, right here.
       if (reminder) {
-        return <LinkActions d={d} before={before} primary={<div className="[&>section]:mb-0"><SendReminderPanel {...reminder} /></div>} />
+        return <LinkActions d={d} before={before} primary={<div className="[&>section]:mb-0"><SendReminderPanel {...reminder} nextStep={CHASE_NEXT_STEP} /></div>} />
       }
       // Several: one statement for all of them, opened in place.
       if (statement && statement.props.lines.length > 0) {
@@ -404,20 +404,32 @@ function NextAndBack({ next }: { next: AccountsTask | null }) {
 async function loadExtras(supabase: Supabase, task: AccountsTask): Promise<React.ReactNode> {
   if (task.kind === 'chase_overdue') {
     const ids = task.customer.invoices.map((i) => i.invoiceId)
-    const { data } = await supabase.from('invoice_reminders').select('invoice_id, stage, sent_at').in('invoice_id', ids).order('sent_at', { ascending: false })
+    const [{ data }, { data: stms }] = await Promise.all([
+      supabase.from('invoice_reminders').select('invoice_id, stage, sent_at').in('invoice_id', ids).order('sent_at', { ascending: false }),
+      supabase.from('statements').select('statement_number, sent_at, invoice_ids').not('sent_at', 'is', null).overlaps('invoice_ids', ids).order('sent_at', { ascending: false }),
+    ])
     const last = new Map<string, { stage: number; sent_at: string }>()
     for (const r of (data ?? []) as Array<{ invoice_id: string; stage: number; sent_at: string }>) if (!last.has(r.invoice_id)) last.set(r.invoice_id, r)
+    // A statement listing the invoice is a chase too — show whichever is newer.
+    const lastStatement = new Map<string, { statement_number: string; sent_at: string }>()
+    for (const st of (stms ?? []) as Array<{ statement_number: string; sent_at: string; invoice_ids: string[] | null }>) {
+      for (const id of st.invoice_ids ?? []) if (!lastStatement.has(id)) lastStatement.set(id, st)
+    }
     return (
       <ul className="mt-3 divide-y divide-sage-100 border-t border-sage-100">
         {task.customer.invoices.map((i) => {
           const r = last.get(i.invoiceId)
+          const st = lastStatement.get(i.invoiceId)
+          const chase = st && (!r || st.sent_at > r.sent_at)
+            ? `Last chased: statement ${st.statement_number}, ${fmtDate(st.sent_at)}`
+            : r ? `Last reminder: ${REMINDER_LABEL[r.stage as ReminderStage] ?? `Reminder ${r.stage}`}, ${fmtDate(r.sent_at)}` : 'No reminder sent yet'
           return (
             <li key={i.invoiceId} className="flex items-start justify-between gap-3 py-2 text-sm">
               <span className="min-w-0">
                 <Link href={`/portal/invoices/${i.invoiceId}?from=accounts`} className="font-medium text-sage-800 underline">{i.invoiceNumber}</Link>
                 <span className="text-sage-600"> · {i.daysOverdue} day{i.daysOverdue === 1 ? '' : 's'} late</span>
                 <span className="block text-xs text-sage-500">
-                  {r ? `Last reminder: ${REMINDER_LABEL[r.stage as ReminderStage] ?? `Reminder ${r.stage}`}, ${fmtDate(r.sent_at)}` : 'No reminder sent yet'}
+                  {chase}
                 </span>
               </span>
               <span className="tabular-nums text-sage-800 whitespace-nowrap">{money(i.amount)}</span>

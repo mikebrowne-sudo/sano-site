@@ -16,6 +16,8 @@ export interface OverdueRow {
   amount: number
   daysOverdue: number
   remindersSent: number
+  /** Sent statements that listed this invoice — a chase as much as a reminder. */
+  statementsSent?: number
   contact: CallContact | null
 }
 
@@ -27,6 +29,7 @@ export interface OverdueClientGroup {
   total: number
   oldestDays: number
   remindersSent: number
+  statementsSent?: number
   callName: string | null
   callPhone: string | null
   invoices: Array<{ invoiceId: string; invoiceNumber: string; amount: number; daysOverdue: number }>
@@ -50,6 +53,7 @@ export function groupOverdue(rows: OverdueRow[]): OverdueClientGroup[] {
       total: round2(list.reduce((s, r) => s + r.amount, 0)),
       oldestDays: oldestFirst[0].daysOverdue,
       remindersSent: Math.max(...list.map((r) => r.remindersSent)),
+      statementsSent: Math.max(...list.map((r) => r.statementsSent ?? 0)),
       callName: caller?.contact?.name ?? null,
       callPhone: caller?.contact?.phone ?? null,
       invoices: oldestFirst.map((r) => ({ invoiceId: r.invoiceId, invoiceNumber: r.invoiceNumber, amount: r.amount, daysOverdue: r.daysOverdue })),
@@ -75,6 +79,15 @@ export async function loadOverdueByClient(supabase: SupabaseClient, today: strin
   const extra = new Map(((data ?? []) as unknown as Extra[]).map((r) => [r.id, r]))
   const contacts = await loadCallContacts(supabase, Array.from(extra.values()))
 
+  // Statements count as a chase too. Best effort: a failure here just means
+  // no statement count, never a missing task.
+  const statementsSent = new Map<string, number>()
+  const { data: stms } = await supabase.from('statements').select('invoice_ids')
+    .not('sent_at', 'is', null).overlaps('invoice_ids', candidates.map((c) => c.invoiceId))
+  for (const s of (stms ?? []) as Array<{ invoice_ids: string[] | null }>) {
+    for (const id of s.invoice_ids ?? []) statementsSent.set(id, (statementsSent.get(id) ?? 0) + 1)
+  }
+
   const rows: OverdueRow[] = []
   for (const c of candidates) {
     const x = extra.get(c.invoiceId)
@@ -89,6 +102,7 @@ export async function loadOverdueByClient(supabase: SupabaseClient, today: strin
       amount: c.amountDue,
       daysOverdue: c.daysOverdue,
       remindersSent: c.sentCount,
+      statementsSent: statementsSent.get(c.invoiceId) ?? 0,
       contact: contacts.get(c.invoiceId) ?? null,
     })
   }

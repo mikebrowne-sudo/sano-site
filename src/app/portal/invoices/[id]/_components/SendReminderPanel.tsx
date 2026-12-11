@@ -36,6 +36,7 @@ export function SendReminderPanel({
   clientReference,
   history,
   shareUrl,
+  nextStep,
 }: {
   invoiceId: string
   invoiceNumber: string
@@ -52,6 +53,8 @@ export function SendReminderPanel({
   history: ReminderHistoryRow[]
   /** Customer link to the invoice (shown in the email's button). */
   shareUrl: string
+  /** What to do once it's sent (the Accounts to-do task page says: follow up later). */
+  nextStep?: string
 }) {
   const stage = nextReminderStage(history.length)
   const status = reminderStatus(daysOverdue, history.length)
@@ -152,6 +155,10 @@ export function SendReminderPanel({
           </button>
         ) : null}
       </div>
+
+      {sentStage && nextStep && (
+        <p className="border-t border-gray-100 px-5 py-3 text-sm text-sage-700">{nextStep}</p>
+      )}
 
       {open && !sentStage && (
         <div className="space-y-4 border-t border-gray-100 px-5 py-5">

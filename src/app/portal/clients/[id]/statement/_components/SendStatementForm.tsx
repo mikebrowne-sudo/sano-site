@@ -10,6 +10,7 @@ import { CheckCircle, FileText, Send } from 'lucide-react'
 import clsx from 'clsx'
 import { sendStatement } from '../_actions'
 import { buildStatementEmail, fmtLongDate, fmtMoney, statementTotal, type StatementLine } from '@/lib/statements'
+import { CHASE_NEXT_STEP } from '@/lib/accounts-tasks/describe'
 
 const INPUT = 'w-full rounded-lg border border-sage-200 px-4 py-3 text-sm text-sage-800 placeholder:text-sage-300 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sage-500'
 
@@ -96,6 +97,7 @@ export function SendStatementForm({
           A payment referenced {done.statementNumber} is matched to these invoices automatically when you import the bank statement.
         </p>
         {done.warning && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">{done.warning}</p>}
+        {embedded && <p className="mt-2 text-sm font-medium text-emerald-800">{CHASE_NEXT_STEP}</p>}
         {!embedded && <Link href={`/portal/clients/${clientId}`} className="mt-3 inline-block text-sm font-medium text-sage-700 hover:text-sage-900">Back to the client</Link>}
       </div>
     )
