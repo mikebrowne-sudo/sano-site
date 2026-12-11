@@ -10,6 +10,7 @@
 // never the legacy mark-paid flow, which is what creates "paid, no money".
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase-server'
 import { assertAdminAction } from '@/lib/require-admin'
 import { createInvoiceFromJobCore } from '@/lib/invoice-from-job'
@@ -27,7 +28,7 @@ import { parseTaskKey } from '@/lib/accounts-tasks/links'
 import { FOLLOW_UP_MAX_DAYS, FOLLOW_UP_NOTE_MAX, canFollowUp, coversFor, validateFollowUpDate } from '@/lib/accounts-tasks/followups'
 
 export type TaskActionResult =
-  | { ok: true; message: string; href?: string }
+  | { ok: true; message: string }
   | { error: string; href?: string; hrefLabel?: string }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -116,7 +117,10 @@ export async function createInvoiceForTask(jobId: string, opts: { notCoveredConf
   }
   await audit('invoice.created_from_job', 'invoices', made.invoiceId, { job_id: jobId, not_covered_confirmed: !!opts.notCoveredConfirmed })
   refresh([`/portal/jobs/${jobId}`])
-  return { ok: true, message: 'Invoice made. Check it, then tap Send.', href: `/portal/invoices/${made.invoiceId}?from=accounts` }
+  // Open the new invoice with a server redirect, like every other "create
+  // invoice" button. A client router.push after this action left the page
+  // stuck on "Invoice made" with the router frozen (seen on the test preview).
+  redirect(`/portal/invoices/${made.invoiceId}?from=accounts`)
 }
 
 /** "It was free" — No charge, with a reason. */

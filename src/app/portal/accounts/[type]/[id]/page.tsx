@@ -332,7 +332,7 @@ async function loadActivityWithNames(supabase: Supabase, ids: string[], myId: st
   const rows = await loadActivity(supabase as never, ids)
   const names = await loadStaffNames(rows.map((r) => r.by))
   return rows.map((r) => ({
-    label: activityLabel(r.action, r.reason),
+    label: activityLabel(r.action, r.reason, r.source),
     at: r.at,
     who: r.by && r.by === myId ? 'you' : r.by ? names.get(r.by) ?? null : null,
   }))
