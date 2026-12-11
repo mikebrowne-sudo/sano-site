@@ -49,6 +49,8 @@ jobs:
       SRC: ${{ secrets.SUPABASE_DB_URL }}
       DEST: ${{ secrets.TEST_SUPABASE_DB_URL }}
       PROD_REF: rcfzlvablzehyawmrdqs
+      # The one database this workflow is allowed to change (project sano-test).
+      TEST_REF: sfwxsnfvryuaxkczcikw
       ACTION: ${{ github.event.inputs.action || 'check' }}
       PG: docker run --rm -i --network host -v ${{ github.workspace }}/work:/work -w /work postgres:17
       # Configuration only. Never add a table that holds people, jobs or money.
@@ -66,13 +68,31 @@ jobs:
           [ -n "$DEST" ] || { echo "::error::TEST_SUPABASE_DB_URL secret is not set"; exit 1; }
           case "$SRC"  in *"$PROD_REF"*) ;; *) echo "::error::SUPABASE_DB_URL is not the production project. Refusing."; exit 1;; esac
           case "$DEST" in *"$PROD_REF"*) echo "::error::TEST_SUPABASE_DB_URL points at PRODUCTION. Refusing."; exit 1;; esac
+          case "$DEST" in *"$TEST_REF"*) ;; *) echo "::error::TEST_SUPABASE_DB_URL is not the sano-test project ($TEST_REF). Refusing."; exit 1;; esac
+          [ "$SRC" != "$DEST" ] || { echo "::error::Both secrets are the same connection. Refusing."; exit 1; }
+          echo "Destination connection string names project $TEST_REF (sano-test) and not production."
           mkdir -p work
           cp docs/db/test-seed.sql work/seed.sql
           # The destination must not contain production's data: production has
-          # hundreds of invoices, a test database a handful.
-          n=$($PG psql "$DEST" -X -q -t -A -c "select case when to_regclass('public.invoices') is null then 0 else (select count(*) from public.invoices) end")
+          # hundreds of invoices, a test database a handful. On a brand-new
+          # database the table does not exist yet, so look for it first (a
+          # single query cannot do both: the table name is resolved before any
+          # condition is evaluated).
+          exists=$($PG psql "$DEST" -X -q -t -A -v ON_ERROR_STOP=1 -c "select (to_regclass('public.invoices') is not null)::int")
+          if [ "$exists" = "1" ]; then
+            n=$($PG psql "$DEST" -X -q -t -A -v ON_ERROR_STOP=1 -c "select count(*) from public.invoices")
+          elif [ "$exists" = "0" ]; then
+            n=0
+            echo "The destination has no invoices table yet (new database)."
+          else
+            echo "::error::Could not read the destination database. Refusing."; exit 1
+          fi
           echo "Invoices in the destination: $n"
           [ "$n" -lt 50 ] || { echo "::error::The destination has $n invoices. That does not look like a test database. Refusing."; exit 1; }
+          # Production has many logins; a test database has a handful.
+          u=$($PG psql "$DEST" -X -q -t -A -v ON_ERROR_STOP=1 -c "select count(*) from auth.users")
+          echo "Logins in the destination: $u"
+          [ "$u" -lt 15 ] || { echo "::error::The destination has $u logins. That does not look like a test database. Refusing."; exit 1; }
 
       - name: Capture production structure (read-only)
         run: |
