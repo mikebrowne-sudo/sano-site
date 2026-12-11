@@ -9,6 +9,7 @@
 // Yes → done in one tap. Took longer → a short form, and the overrun goes to
 // Carol for sign-off (the contractor's figure never moves pay on its own).
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle, Clock, Loader2, AlertTriangle } from 'lucide-react'
@@ -135,6 +136,7 @@ export function ConfirmHoursCard({
               placeholder="e.g. oven needed a second pass, extra rubbish to remove"
               className="w-full rounded-xl border-2 border-sage-300 px-4 py-3 text-base text-sage-800 resize-y focus:outline-none focus:ring-2 focus:ring-sage-500"
             />
+            <AiFieldTools value={reason} onChange={setReason} purpose="completion_notes" />
           </label>
           <div className="flex gap-2">
             <button

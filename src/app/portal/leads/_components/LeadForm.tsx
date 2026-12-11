@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import clsx from 'clsx'
 import { createLeadAction, updateLeadAction, type LeadInput } from '../_actions'
@@ -119,6 +120,7 @@ export function LeadForm({ lead }: { lead?: SalesLead }) {
             rows={4}
             className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm"
           />
+          <AiFieldTools value={notes} onChange={setNotes} purpose="internal_notes" />
         </label>
       </section>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2, FileText } from 'lucide-react'
@@ -186,6 +187,7 @@ export function MonthlyInvoiceForm({
             <span className="block text-sm font-medium text-sage-700 mb-1">Invoice notes</span>
             <textarea className={input} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Contract rate: $630.00 + GST per week ($724.50 incl. GST)" />
+            <AiFieldTools value={notes} onChange={setNotes} purpose="invoice_description" />
             <span className="block text-xs text-sage-500 mt-1">Printed in the Notes box on the invoice. Prefilled from the client&apos;s recurring schedule.</span>
           </label>
 

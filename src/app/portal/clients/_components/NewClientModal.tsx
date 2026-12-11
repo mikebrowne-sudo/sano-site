@@ -17,6 +17,7 @@
 // save; the standalone page redirects, the modal caller closes the
 // overlay and pre-selects the new client.
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { X, Search, AlertCircle } from 'lucide-react'
 import {
@@ -281,6 +282,7 @@ export function NewClientModal({ inline = false, onCancel, onCreated }: Props) {
           placeholder="Any extra context — billing quirks, preferred days, gate codes, etc."
           className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
         />
+        <AiFieldTools value={notes} onChange={setNotes} purpose="client_notes" />
       </Section>
 
       {/* Duplicate panel */}

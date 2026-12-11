@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { CheckCircle, FileText, Send } from 'lucide-react'
 import clsx from 'clsx'
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { sendStatement } from '../_actions'
 import { buildStatementEmail, fmtLongDate, fmtMoney, statementTotal, type StatementLine } from '@/lib/statements'
 import { CHASE_NEXT_STEP } from '@/lib/accounts-tasks/describe'
@@ -176,6 +177,7 @@ export function SendStatementForm({
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-sage-800">Message</span>
           <textarea rows={9} value={message} onChange={(e) => { setMessage(e.target.value); setEdited(true) }} className={clsx(INPUT, 'resize-y leading-relaxed')} />
+          <AiFieldTools value={message} onChange={(v) => { setMessage(v); setEdited(true) }} purpose="customer_email" />
           <span className="mt-1 block text-[11px] text-sage-500">
             Added underneath automatically: the invoice list and total, bank details with the statement number as the reference, a Pay online button (when card payment is allowed on every invoice), a link to view the statement, and the statement as a PDF. Each invoice is linked, not attached.
           </span>

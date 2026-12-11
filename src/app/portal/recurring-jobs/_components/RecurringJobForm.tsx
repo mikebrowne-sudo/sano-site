@@ -1,5 +1,7 @@
 'use client'
 
+import type { AiPurpose } from '@/lib/ai/improve'
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { createRecurringJob, updateRecurringJob } from '../_actions'
 import { ChevronDown } from 'lucide-react'
@@ -179,7 +181,7 @@ export function RecurringJobForm({
       <Section title="Job Details">
         <Field label="Title" value={title} onChange={setTitle} placeholder="e.g. Weekly clean — Smith residence" />
         <Field label="Address" value={address} onChange={setAddress} className="mt-4" />
-        <TextArea label="Description" value={description} onChange={setDescription} className="mt-4" />
+        <TextArea label="Description" value={description} onChange={setDescription} className="mt-4" ai="job_description" />
       </Section>
 
       {/* Contractor */}
@@ -316,6 +318,7 @@ export function RecurringJobForm({
           <textarea value={invoiceNote} onChange={(e) => setInvoiceNote(e.target.value)} rows={2}
             placeholder="e.g. Contract rate: $630.00 + GST per week ($724.50 incl. GST)"
             className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y" />
+          <AiFieldTools value={invoiceNote} onChange={setInvoiceNote} purpose="invoice_description" />
           <span className="block text-[11px] text-sage-500 mt-1">Printed in the Notes box of each invoice. Customer-facing only — it is not shown on jobs or to the contractor.</span>
         </label>
         <p className="text-[11px] text-sage-400 mt-2">
@@ -348,11 +351,12 @@ function Field({ label, required, className, value, onChange, ...rest }: { label
   )
 }
 
-function TextArea({ label, value, onChange, className }: { label: string; value: string; onChange: (v: string) => void; className?: string }) {
+function TextArea({ label, value, onChange, className, ai }: { label: string; value: string; onChange: (v: string) => void; className?: string; ai?: AiPurpose }) {
   return (
     <label className={clsx('block', className)}>
       <span className="block text-sm font-semibold text-sage-800 mb-1.5">{label}</span>
       <textarea rows={3} value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y" />
+      {ai && <AiFieldTools value={value} onChange={onChange} purpose={ai} />}
     </label>
   )
 }
