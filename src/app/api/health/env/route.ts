@@ -7,6 +7,7 @@
 //
 // Separate from /api/health, which stays dependency-free for uptime checks.
 
+import { createHash } from 'crypto'
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getStripeMode } from '@/lib/stripe'
@@ -27,6 +28,24 @@ async function keyWorks(url: string, key: string | undefined): Promise<boolean> 
     return !error
   } catch {
     return false
+  }
+}
+
+/**
+ * Describe a secret without revealing it: how long it is, whether it has the
+ * form of a real provider key, and a short one-way fingerprint so two
+ * environments can be compared ("is this the same value?"). The fingerprint
+ * cannot be turned back into the value.
+ */
+function describeSecret(raw: string | undefined) {
+  const v = (raw ?? '').trim()
+  if (!v) return { present: false as const }
+  return {
+    present: true as const,
+    length: v.length,
+    looks_like_a_real_key: /^sk-[A-Za-z0-9_-]{30,}$/.test(v),
+    only_mask_characters: /^[*•x.\-_\s]+$/i.test(v),
+    fingerprint: createHash('sha256').update(v).digest('hex').slice(0, 8),
   }
 }
 
@@ -81,6 +100,8 @@ export async function GET() {
       email: test ? (inbox ? 'test inbox only' : 'not sent') : 'live',
       sms: test ? 'not sent' : 'live',
       ai_key_present: aiKeyPresent(),
+      ai_key_shape: describeSecret(process.env.OPENAI_API_KEY),
+      deploy_context: process.env.CONTEXT ?? null,
       ai_usable_here: aiConfigured(),
       ai_switched_on: !!aiSettings?.ai_enabled,
       preview_only_settings_visible: PREVIEW_ONLY.filter((k) => !!process.env[k]?.trim()),
