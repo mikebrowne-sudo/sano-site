@@ -1,5 +1,7 @@
 'use client'
 
+import type { AiPurpose } from '@/lib/ai/improve'
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import {
   type CommercialQuoteDetails,
   type SectorCategory,
@@ -561,6 +563,7 @@ export function CommercialDetailsSection({
                       rows={4}
                       placeholder={'Degrease kitchen extraction filters\nSteam clean upholstered seating\nWash internal glass, both sides'}
                       disabled={disabled}
+                      ai="customer_list"
                     />
                   </div>
                   <button
@@ -691,6 +694,7 @@ export function CommercialDetailsSection({
             label="Corridors / stairs notes"
             value={value.corridors_stairs_notes}
             onChange={(v) => set('corridors_stairs_notes', v)}
+            ai="internal_notes"
             rows={2}
             disabled={disabled}
           />
@@ -698,6 +702,7 @@ export function CommercialDetailsSection({
             label="External glass notes"
             value={value.external_glass_notes}
             onChange={(v) => set('external_glass_notes', v)}
+            ai="internal_notes"
             rows={2}
             disabled={disabled}
           />
@@ -736,6 +741,7 @@ export function CommercialDetailsSection({
               label="Restricted areas — notes"
               value={value.restricted_areas_notes}
               onChange={(v) => set('restricted_areas_notes', v)}
+              ai="internal_notes"
               rows={2}
               placeholder="Where, why, and any access conditions"
               disabled={disabled}
@@ -762,6 +768,7 @@ export function CommercialDetailsSection({
           label="Assumptions"
           value={value.assumptions}
           onChange={(v) => set('assumptions', v)}
+          ai="customer_list"
           rows={3}
           placeholder="e.g. Bin liners supplied by client. No window cleaning above 2 m."
           disabled={disabled}
@@ -771,6 +778,7 @@ export function CommercialDetailsSection({
             label="Exclusions"
             value={value.exclusions}
             onChange={(v) => set('exclusions', v)}
+            ai="customer_list"
             rows={3}
             placeholder="e.g. Exterior glass, carpet deep clean, specialist surfaces."
             disabled={disabled}
@@ -781,6 +789,7 @@ export function CommercialDetailsSection({
             label="Compliance notes"
             value={value.compliance_notes}
             onChange={(v) => set('compliance_notes', v)}
+            ai="customer_paragraph"
             rows={2}
             placeholder="e.g. Site induction required. HACCP protocol applies in kitchen."
             disabled={disabled}
@@ -853,10 +862,10 @@ function NumberInput({
 }
 
 function TextareaInput({
-  label, value, onChange, rows = 3, placeholder, disabled,
+  label, value, onChange, rows = 3, placeholder, disabled, ai,
 }: {
   label: string; value: string; onChange: (v: string) => void
-  rows?: number; placeholder?: string; disabled?: boolean
+  rows?: number; placeholder?: string; disabled?: boolean; ai?: AiPurpose
 }) {
   return (
     <label className="block">
@@ -869,6 +878,7 @@ function TextareaInput({
         disabled={disabled}
         className="w-full rounded-lg border border-sage-200 px-3 py-2 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm resize-y disabled:opacity-50 disabled:bg-sage-50"
       />
+      {ai && <AiFieldTools value={value} onChange={onChange} purpose={ai} disabled={disabled} />}
     </label>
   )
 }

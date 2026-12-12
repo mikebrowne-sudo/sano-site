@@ -1,5 +1,7 @@
 'use client'
 
+import type { AiPurpose } from '@/lib/ai/improve'
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { updateQuote } from '../_actions'
 import { createNewVersion } from '../../_actions-versioning'
@@ -802,7 +804,7 @@ export function EditQuoteForm({
           <Field label="Preferred dates" value={preferredDates} onChange={setPreferredDates} />
           <Field label="Scheduled clean date" type="date" value={scheduledCleanDate} onChange={setScheduledCleanDate} />
         </div>
-        <TextArea label="Notes" value={notes} onChange={setNotes} className="mt-4" />
+        <TextArea label="Notes" value={notes} onChange={setNotes} className="mt-4" ai="general" />
         <p className="text-xs text-sage-500 mt-1">Notes are for additional information only and do not affect the quote total.</p>
         {noteLooksLikePrice(notes) && (
           <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
@@ -1003,6 +1005,7 @@ export function EditQuoteForm({
                   onChange={(e) => updateAddon(a.key, 'description', e.target.value)}
                   className="mt-2 w-full rounded-lg border border-sage-200 px-4 py-2.5 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
                 />
+                <AiFieldTools value={a.description} onChange={(s) => updateAddon(a.key, 'description', s)} purpose="quote_description" />
               </div>
             ))}
           </div>
@@ -1142,11 +1145,13 @@ function TextArea({
   value,
   onChange,
   className,
+  ai,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
   className?: string
+  ai?: AiPurpose
 }) {
   return (
     <label className={clsx('block', className)}>
@@ -1157,6 +1162,7 @@ function TextArea({
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
       />
+      {ai && <AiFieldTools value={value} onChange={onChange} purpose={ai} />}
     </label>
   )
 }

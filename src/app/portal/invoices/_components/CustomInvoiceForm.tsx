@@ -135,6 +135,7 @@ export function CustomInvoiceForm({ clients }: { clients: ClientOption[] }) {
         placeholder="e.g. Two-bedroom end-of-tenancy clean including oven and fridge interior."
         value={serviceDescription}
         onChange={setServiceDescription}
+        ai="invoice_description"
         hint="Customer-facing wording — appears on the printed invoice and the share link as the main description."
         error={fieldErrors.service_description}
       />
@@ -145,6 +146,7 @@ export function CustomInvoiceForm({ clients }: { clients: ClientOption[] }) {
         placeholder="Internal notes or supporting wording. Renders in the Notes section if filled."
         value={notes}
         onChange={setNotes}
+        ai="invoice_description"
         error={fieldErrors.notes}
       />
 

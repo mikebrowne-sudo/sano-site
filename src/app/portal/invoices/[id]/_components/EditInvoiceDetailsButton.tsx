@@ -4,6 +4,7 @@
 // required when the invoice has already been sent; saving never resends
 // or touches totals / status / paid state.
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil, X, Loader2, AlertTriangle } from 'lucide-react'
@@ -182,10 +183,12 @@ export function EditInvoiceDetailsButton({
       <label className="block">
         <span className="block text-[11px] font-medium text-sage-500 mb-1">Service description</span>
         <textarea value={v.service_description ?? ''} onChange={(e) => set('service_description', e.target.value)} rows={2} className={clsx(input, 'resize-y')} />
+        <AiFieldTools value={v.service_description ?? ''} onChange={(s) => set('service_description', s)} purpose="invoice_description" />
       </label>
       <label className="block">
         <span className="block text-[11px] font-medium text-sage-500 mb-1">Invoice notes</span>
         <textarea value={v.notes ?? ''} onChange={(e) => set('notes', e.target.value)} rows={2} className={clsx(input, 'resize-y')} />
+        <AiFieldTools value={v.notes ?? ''} onChange={(s) => set('notes', s)} purpose="invoice_description" />
       </label>
       <label className="flex items-center gap-2 text-sm text-sage-700">
         <input type="checkbox" checked={v.requires_po} onChange={(e) => set('requires_po', e.target.checked)} className="rounded border-sage-300" />

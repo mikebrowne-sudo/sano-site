@@ -5,6 +5,7 @@
 // sector-specific JSX — adding a new sector only requires editing the
 // config.
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import type { SectorFieldDef } from '@/lib/commercialQuote'
 
 export function SectorFieldPack({
@@ -77,6 +78,7 @@ function FieldRenderer({
             disabled={disabled}
             className="w-full rounded-lg border border-sage-200 px-3 py-2 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm resize-y disabled:opacity-50 disabled:bg-sage-50"
           />
+          <AiFieldTools value={typeof value === 'string' ? value : ''} onChange={onChange} purpose="internal_notes" disabled={disabled} />
         </label>
       )
 

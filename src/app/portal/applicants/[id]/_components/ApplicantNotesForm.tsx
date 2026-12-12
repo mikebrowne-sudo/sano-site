@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { updateApplicantNotes } from '../_actions'
 
@@ -40,6 +41,7 @@ export function ApplicantNotesForm({
         placeholder="Internal notes (not shown to applicant)…"
         className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-sage-800 focus:outline-none focus:ring-2 focus:ring-sage-300"
       />
+      <AiFieldTools value={notes} onChange={setNotes} purpose="internal_notes" />
       <div className="flex items-center gap-3 mt-2">
         <button
           type="button"

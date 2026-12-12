@@ -17,6 +17,8 @@
 // On submit calls createJobFromQuoteWithSetup which inserts the job
 // and redirects. Cancel closes the modal without side effects.
 
+import type { AiPurpose } from '@/lib/ai/improve'
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { X, Calendar, MapPin, User, CreditCard, FileText } from 'lucide-react'
 import {
@@ -340,7 +342,7 @@ export function JobSetupWizard({ seed, onCancel }: Props) {
               <SelectField label="Stairs / levels" value={stairs}        onChange={setStairs}         options={STAIRS_OPTIONS} />
               <SelectField label="Condition"      value={conditionLevel} onChange={setConditionLevel} options={CONDITION_OPTIONS} />
             </div>
-            <TextArea label="Internal notes" value={internalNotes} onChange={setInternalNotes} placeholder="For the operations team — not shared with the client." />
+            <TextArea label="Internal notes" value={internalNotes} onChange={setInternalNotes} placeholder="For the operations team — not shared with the client." ai="internal_notes" />
           </Section>
 
           {error && (
@@ -467,13 +469,14 @@ function Field({
 }
 
 function TextArea({
-  label, value, onChange, placeholder, required,
+  label, value, onChange, placeholder, required, ai,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
   placeholder?: string
   required?: boolean
+  ai?: AiPurpose
 }) {
   return (
     <label className="block">
@@ -488,6 +491,7 @@ function TextArea({
         required={required}
         className="w-full rounded-lg border border-sage-200 px-4 py-2.5 text-sm text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent resize-y"
       />
+      {ai && <AiFieldTools value={value} onChange={onChange} purpose={ai} />}
     </label>
   )
 }

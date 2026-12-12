@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import clsx from 'clsx'
 import { setLeadStatusAction, addLeadNoteAction, setFollowUpAction } from '../_actions'
@@ -101,6 +102,7 @@ export function AddNoteForm({ leadId }: { leadId: string }) {
         placeholder="What happened? Next step?"
         className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm"
       />
+      <AiFieldTools value={body} onChange={setBody} purpose="internal_notes" />
       {error && <p className="text-red-600 text-xs">{error}</p>}
       <button
         type="submit"

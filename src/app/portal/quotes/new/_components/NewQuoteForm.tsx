@@ -902,6 +902,7 @@ export function NewQuoteForm({
                   onChange={(e) => updateAddon(a.key, 'description', e.target.value)}
                   className="mt-2 w-full rounded-lg border border-sage-200 px-4 py-2.5 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-sm resize-y"
                 />
+                <AiFieldTools value={a.description} onChange={(s) => updateAddon(a.key, 'description', s)} purpose="quote_description" />
               </div>
             ))}
           </div>

@@ -62,6 +62,11 @@ describe('prompt', () => {
     expect(staff).toMatch(/Do not/)
     expect(buildImproveMessages('x', 'improve', 'customer_email')[0].content).toMatch(/friendly, professional email/)
     expect(buildImproveMessages('x', 'improve', 'internal_notes')[0].content).toMatch(/concise, factual/)
+    // a list field stays a plain list; a paragraph stays a paragraph
+    const list = buildImproveMessages('x', 'improve', 'customer_list')[0].content
+    expect(list).toMatch(/exactly one item per line/)
+    expect(list).toMatch(/Do not add bullet characters, numbers, headings/)
+    expect(buildImproveMessages('x', 'improve', 'customer_paragraph')[0].content).toMatch(/do not turn it into a list/)
     // the other actions are unchanged by the field style
     expect(buildImproveMessages('x', 'grammar', 'quote_description')[0].content).not.toMatch(/scope of work, laid out/)
   })

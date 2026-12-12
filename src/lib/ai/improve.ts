@@ -27,7 +27,7 @@ export const IMPROVE_ACTION_LABELS: Record<ImproveAction, string> = {
 export const AI_PURPOSES = [
   'quote_description', 'job_description', 'staff_instructions', 'internal_notes',
   'completion_notes', 'client_notes', 'customer_email', 'customer_sms',
-  'invoice_description', 'general',
+  'invoice_description', 'customer_paragraph', 'customer_list', 'general',
 ] as const
 export type AiPurpose = (typeof AI_PURPOSES)[number]
 
@@ -57,6 +57,10 @@ const PURPOSE_BRIEF: Record<AiPurpose, string> = {
     'This is a text message to a customer. Friendly and very brief. Plain text only.',
   invoice_description:
     'This is the description of work on an invoice the customer will read. Clear, factual and brief.',
+  customer_paragraph:
+    'This is a paragraph of a quote or proposal that the customer will read, such as an introduction, how the work will be completed, or a compliance statement. It should read as clear, professional prose.',
+  customer_list:
+    'This is a list in a quote or proposal that the customer will read, with one item on each line, such as scope items, assumptions or exclusions. Each line is a separate item and the heading above the box already says what the list is.',
   general: 'This is general business text for a cleaning company.',
 }
 
@@ -144,6 +148,18 @@ const IMPROVE_STYLE: Record<AiPurpose, string> = {
   customer_sms: [
     'Rewrite it as a short, friendly text message: one to three sentences, plain text, no lists.',
     'Keep the name, address, day and time exactly as written.',
+    TIDY,
+  ].join('\n'),
+  customer_paragraph: [
+    'Rewrite it as polished, professional prose for a customer to read. Keep it as paragraphs: do not turn it into a list and do not add headings such as "Included:".',
+    'Keep roughly the same length. Keep every fact, commitment and condition exactly as strong as written.',
+    TIDY,
+  ].join('\n'),
+  customer_list: [
+    'Tidy each line and keep it as a list with exactly one item per line.',
+    'Do not add bullet characters, numbers, headings (no "Included:" or "Not included:") or an opening sentence: the portal lays the list out itself.',
+    'Keep the same items in the same order. Do not merge, split, add or remove items. If several items are run together on one line separated by commas or "and", you may put each on its own line.',
+    'Start each line with a capital letter and keep any quantity or condition on its own line with the item it belongs to.',
     TIDY,
   ].join('\n'),
   general: 'Improve the wording so it is clear, natural and ready to use. Fix spelling, grammar and punctuation. Use short lines starting with "- " only if the text is clearly a list of three or more items.',

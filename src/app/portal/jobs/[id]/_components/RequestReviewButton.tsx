@@ -4,6 +4,7 @@
 // with an editable message. Shown on the job page and in the Reviews tab.
 // Manual by design — staff choose who, when and how.
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { Star, Check, X, MinusCircle } from 'lucide-react'
 import { requestReview, type RequestReviewResult } from '../_actions-review'
@@ -63,6 +64,7 @@ export function RequestReviewButton({
           rows={5}
           className="w-full mt-1 rounded-lg border border-sage-200 px-3 py-2 text-[13px] text-sage-800 focus:outline-none focus:ring-2 focus:ring-sage-500 resize-y"
         />
+        <AiFieldTools value={message} onChange={setMessage} purpose="customer_sms" />
       </label>
       <p className="text-[10px] text-sage-400 mb-3">{message.trim().length} chars. The Google link is added automatically — SMS appends it; email shows a &ldquo;Leave a Google review&rdquo; button.</p>
 

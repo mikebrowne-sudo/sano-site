@@ -5,6 +5,7 @@
 // createContact / updateContact actions (same contacts table the quote
 // picker reads). No delete for now (no safe soft-delete on contacts yet).
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { UserPlus, Pencil, X, Loader2, Mail, Phone, StickyNote } from 'lucide-react'
@@ -146,6 +147,7 @@ function ContactForm({
         <option value="accounts">Accounts contact</option>
       </select>
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (e.g. Property manager, branch rental inbox)" rows={2} className={clsx(input, 'resize-y')} aria-label="Notes" />
+      <AiFieldTools value={notes} onChange={setNotes} purpose="client_notes" />
       {err && <p className="text-xs text-red-600">{err}</p>}
       <div className="flex items-center gap-2">
         <button type="button" onClick={save} disabled={pending}

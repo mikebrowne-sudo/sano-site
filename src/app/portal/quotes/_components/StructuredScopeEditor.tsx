@@ -8,6 +8,7 @@
 // exclusions, title, duration and completion (all possibly hand-edited) are
 // left untouched.
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { Plus, Trash2, ArrowUp, ArrowDown, RefreshCw } from 'lucide-react'
 import {
   type StructuredScope,
@@ -234,6 +235,7 @@ export function StructuredScopeEditor({
         </div>
         <textarea rows={3} className={`${inputCls} resize-y`} value={value.intro} disabled={disabled}
           onChange={(e) => set({ intro: e.target.value })} />
+        <AiFieldTools value={value.intro} onChange={(s) => set({ intro: s })} purpose="customer_paragraph" disabled={disabled} />
         <p className="text-[11px] text-sage-400 mt-1">
           Regenerating replaces only the introduction — your section edits are kept.
         </p>
@@ -301,6 +303,7 @@ export function StructuredScopeEditor({
         <span className="block text-sm font-semibold text-sage-800 mb-1.5">Completion approach</span>
         <textarea rows={2} className={`${inputCls} resize-y`} value={value.completion} disabled={disabled}
           onChange={(e) => set({ completion: e.target.value })} />
+        <AiFieldTools value={value.completion} onChange={(s) => set({ completion: s })} purpose="customer_paragraph" disabled={disabled} />
       </label>
 
       {/* Important notes */}

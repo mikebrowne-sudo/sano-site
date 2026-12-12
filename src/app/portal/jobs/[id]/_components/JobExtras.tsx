@@ -18,6 +18,7 @@
 // Inline panel, not a modal (portal UX rule: full-page forms, large labels,
 // dropdowns over typing, avoid modals).
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition, useMemo } from 'react'
 import { Plus, Trash2, Pencil, X, AlertCircle, DollarSign, Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -231,6 +232,7 @@ function ExtraForm({
           rows={2}
           className="w-full rounded border border-sage-200 px-3 py-2 text-sm"
         />
+        <AiFieldTools value={description} onChange={setDescription} purpose="job_description" />
       </div>
 
       <div>

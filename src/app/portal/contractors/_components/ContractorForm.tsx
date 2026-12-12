@@ -1,5 +1,6 @@
 'use client'
 
+import { AiFieldTools } from '@/components/ai/AiFieldTools'
 import { useState, useTransition } from 'react'
 import { createContractor, updateContractor } from '../_actions'
 import { TAX_CODES, KS_DEFAULT_EMPLOYEE, KS_DEFAULT_EMPLOYER, KS_RATE_SOURCES } from '@/lib/nz-paye'
@@ -689,6 +690,7 @@ export function ContractorForm({ contractor }: { contractor?: ContractorData }) 
           <label className="block">
             <span className="block text-sm font-semibold text-sage-800 mb-1.5">Availability notes</span>
             <textarea rows={2} value={availabilityNotes} onChange={(e) => setAvailabilityNotes(e.target.value)} placeholder="e.g. Weekday mornings only; unavailable Fridays" className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm resize-y" />
+            <AiFieldTools value={availabilityNotes} onChange={setAvailabilityNotes} purpose="internal_notes" />
           </label>
         </div>
       </Section>
@@ -735,6 +737,7 @@ export function ContractorForm({ contractor }: { contractor?: ContractorData }) 
       {/* Notes (shared) */}
       <Section title="Notes">
         <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any notes…" className="w-full rounded-lg border border-sage-200 px-4 py-3 text-sage-800 placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm resize-y" />
+        <AiFieldTools value={notes} onChange={setNotes} purpose="internal_notes" />
       </Section>
 
       {error && <p className="text-red-600 text-sm bg-red-50 rounded-lg px-4 py-3">{error}</p>}
