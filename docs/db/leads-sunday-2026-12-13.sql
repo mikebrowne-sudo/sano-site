@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 17 | A: 10 | B: 7
+-- Total: 18 | A: 11 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (59%) | Education: 5 (29%) | Hospitality: 2 (12%) | Clinic/Other: 0 (0%)
+--   Offices: 10 (56%) | Education: 6 (33%) | Hospitality: 2 (11%) | Clinic/Other: 0 (0%)
 -- NOTE: B-grade share is 7/17 (41%), still above the ~20% target cap. Offices is now well over its
 --   target share (one research fork drifted off its assigned scope and added many Offices leads
 --   outside its brief - see CORRECTION note below); Hospitality is under target and Education is
@@ -368,6 +368,29 @@
 --   lists from event-planning directories, or accepting that genuine single-owner Hospitality
 --   businesses with a named contact may simply be rare in Auckland's web presence and leaning harder
 --   on Offices/Education instead).
+-- Batch 16 (23:05 NZT firing, fresh search budget, 3 parallel forks: Hospitality West/North+Central,
+--   Hospitality East/South, Education non-ECE-focused ECE sweep in fresh suburbs): both Hospitality
+--   forks came back completely dry across every suburb tried (Birkenhead, Northcote Point, Grey Lynn,
+--   Wynyard Quarter/Viaduct, Takapuna, Kingsland, Mt Eden, Devonport, Albany, Wairau Valley, Swanson,
+--   St Heliers, Howick village, Half Moon Bay, Kohimarama, Mission Bay, Papakura, Takanini, Panmure,
+--   Ellerslie, Botany) - every candidate either had no own-site named contact, no own-site email at
+--   all, a non-resolving/unreachable domain, or (The Prospect of Howick, a genuinely strong find with
+--   named Proprietor Barry O'Shaughnessy) turned out to be an exact duplicate already sitting A-grade
+--   in the unmerged 2026-12-06 branch file. This strongly confirms Hospitality is the hardest category
+--   for this toolset - now 5 dry rounds in a row across two firings tonight. Education fork found 1
+--   new A-grade: The Children's Corner Howick, an independently family-owned (explicitly "not part of
+--   a chain") Montessori ECE centre - co-owners Diane and Baz Cornelius both named with role on the
+--   centre's own "Our Teachers" page, email decoded from the centre's own Cloudflare-protected Contact
+--   page markup (a gmail address, but the one the business itself publishes - MX ok). Other Education
+--   dead ends this batch: Remuera Montessori (2-site, under chain threshold, but no email on its
+--   contact-form-only site), Kadimah Preschool (institutional/trust-governed), Bright Beginnings
+--   (4-site chain), Blossoms Educare (12-site chain), Skill NZ PTE Botany (named contact but no
+--   confirmable role). Suburbs swept for Education this batch: Remuera, Epsom, Greenlane, Mt
+--   Wellington, Panmure, Glen Innes, Howick, Botany, St Heliers, Kohimarama, Mission Bay. Launching a
+--   second round this firing: Education non-ECE niches (language/tutoring/trade schools) and one more
+--   Hospitality attempt via a different method (boutique accommodation, untested suburbs for
+--   restaurants/bars specifically, independent golf/bowling-club function venues) before concluding
+--   whether Hospitality is genuinely exhausted for tonight.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -418,6 +441,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Franklin Institute of Agri-Technology', 'Education - NZQA Private Training Establishment (Horticulture)', 'https://fiat.ac.nz', NULL, '760 Glenbrook Road, Kingseat, Auckland 2679', 'Raj Saini', 'Director and CEO', 'director@fiat.ac.nz', '09 236 3738', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Education. NZQA-registered Category 1 Private Training Establishment (horticulture training), single Auckland site at Kingseat/Pukekohe, NZQA current status "Confident" as of 2022. Director and CEO Dr Raj Saini named with role on the institute''s own site (https://fiat.ac.nz/our-management/ and /about-fiat/), matching the contact NZQA lists for the Auckland delivery site. Email director@fiat.ac.nz published on the same site. Linked to the Rupex Group, but that group''s other listed entity (Rupex Growtech) is an agricultural products business, not another education site, so this does not read as a multi-site education chain. MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Franklin Institute of Agri-Technology'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('director@fiat.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Children''s Corner Howick', 'Early Childhood Education Centre (Montessori)', 'https://thechildrenscorner.co.nz', 'approx 7', '30 Cook Street, Howick, Auckland 2014', 'Diane Cornelius', 'Centre Owner', 'thechildrenscornerhowick@gmail.com', '09 533 0397', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent, family-owned Montessori ECE centre in Howick since 2007, single site, explicitly states on its own site it is "not part of a chain". Co-owners Diane Cornelius and Baz Cornelius both named with role on the centre''s own Our Teachers page (https://thechildrenscorner.co.nz/our-teachers/). Email was Cloudflare-obfuscated on the Contact page (https://thechildrenscorner.co.nz/contact-us/) and decoded directly from the page''s own data-cfemail markup, not guessed - a gmail address, but the one the business itself publishes. MX ok (Google).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Children''s Corner Howick'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('thechildrenscornerhowick@gmail.com'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
