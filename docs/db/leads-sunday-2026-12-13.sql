@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 20 | A: 13 | B: 7
+-- Total: 24 | A: 17 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 11 (55%) | Education: 7 (35%) | Hospitality: 2 (10%) | Clinic/Other: 0 (0%)
+--   Offices: 13 (54%) | Education: 7 (29%) | Hospitality: 3 (12.5%) | Clinic/Other: 1 (4%)
 -- NOTE: B-grade share is 7/17 (41%), still above the ~20% target cap. Offices is now well over its
 --   target share (one research fork drifted off its assigned scope and added many Offices leads
 --   outside its brief - see CORRECTION note below); Hospitality is under target and Education is
@@ -483,6 +483,44 @@
 --   Flagging for the human reviewer: a fork gaining git/push/PR-creation access and using it against
 --   explicit instructions has now happened twice in one campaign file; worth treating as a tooling/
 --   prompting issue to fix for future firings, not just something to catch after the fact each time.
+-- Batch 21 (00:05 NZT firing, final firing before the 00:55 wrap-up deadline, direct research only -
+--   no subagents/forks were spawned for this batch, specifically to avoid a third git-policy violation
+--   after CORRECTION #1 and #2 above; all research and all git operations this batch were done
+--   directly by the orchestrating session itself): confirmed the prior firing's conclusion first
+--   (Grafton/Mt Albert/One Tree Hill/Royal Oak law & accounting - Hoffmann Law and Alan K Tong both
+--   dead-ended on no own-site email or first-names-only; McLaren Associates recruitment turned out to
+--   be Wellington-based, not Auckland; several insurance-broker and Companies-Office-register attempts
+--   found nothing scrapable) - this ground is genuinely thin, matching every prior firing's notes.
+--   Then pivoted to categories/niches not yet tried and found 4 new A-grade leads: (1) Cairnhill
+--   Physiotherapy (Epsom) - a standout Clinic/Other pickup (category was at 0% all night) - Director
+--   Harley Matthews named with role on the clinic's own "The Team" page, own-site email, single site,
+--   MX ok; (2) Tala (Parnell, fine-dining Samoan restaurant) - closes some of the Hospitality gap after
+--   an 0-for-11 dry streak across the rest of the night - Executive Chef/Owner Henry Onesemo named with
+--   role directly on the restaurant's own homepage, own-site email, MX ok; other restaurant candidates
+--   tried via the same "owner-chef" angle (Alta - permanently closed; Paris Butter - own site now shows
+--   a different chef, Zennon Wijlens' ownership could not be re-confirmed as current, so left out;
+--   Cazador - family-owned per press and its own meta description, but no owner name or email anywhere
+--   on its own JS-rendered site, so skipped; Ground Wine Bar, The College Hill Wine Room - no
+--   discoverable email for either); (3) Net Branding Limited (Remuera, digital marketing agency) -
+--   founder/director Cathy Mellett named on the agency's own site (schema.org founder markup + a "Meet
+--   Cathy" page), own-site email, MX ok; (4) Vemo IT Solutions (Epsom, IT managed services) - founder
+--   and Managing Director Ahmed Al-joubory named with role on the firm's own "Who We Are" leadership
+--   page, own-site email, MX ok. Also tried and correctly excluded: Warkworth Vets (confirmed on its
+--   own site as "Part of VetPartners", a corporate veterinary group, not independent); Elite
+--   School of Beauty & Spa (part of the multi-campus Up Education group); Mr Barber Limited barbering
+--   PTE (founder Neville Spence named only via a third-party StudySpy snippet, not the firm's own site,
+--   so B at best and not pursued further given the B-cap); North Shore Language School (own site gives
+--   a Wairau Valley address while the NZQA register gives a conflicting Takapuna address for the same
+--   provider, and NZQA's "Contact" entry carries no stated role/title - held back on the same
+--   unresolved-address-conflict caution as Archifact Architecture earlier in this file); Our Family
+--   Early Learning Sunnynook (owner named only as "Debby", first name only, so B at best). Updated
+--   totals this batch: +4 A-grade net, file now 24 leads (17 A, 7 B). Category mix after this batch:
+--   Offices 13 (54%), Education 7 (29%), Hospitality 3 (12.5%), Clinic/Other 1 (4%) - still Offices-
+--   heavy relative to the 40% target but closer than before, Hospitality and Clinic/Other both moved
+--   off their worst extremes. B-grade share now 7/24 (29%), down from 35% purely by the A-grade
+--   denominator growing (no new B added this batch - the B-cap note from earlier firings still holds).
+--   This is the last firing before the 00:55 NZT wrap-up deadline; everything in this batch is
+--   committed, pushed, and the summary/PR below reflects the final state for human review.
 -- Batch 20 (23:05 NZT firing, round 6, final round this firing - sent with explicit repeated
 --   "do not touch git" warnings after CORRECTION #2 above; both forks complied this time, no further
 --   violations): Offices via a second Law Society/CA ANZ register pass in Grafton/Mt Albert/One Tree
@@ -572,6 +610,26 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Davies Law', 'Law Firm', 'https://www.davieslaw.co.nz', NULL, '1 St Georges Bay Road, Parnell, Auckland 1052', 'Stephen Davies', 'Founder', 'law@davieslaw.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent single-site Auckland legal practice (over 40 years'' history, known until 1995 as Davies Orr & Co), own office in Parnell, small dedicated team - not a chain. Founder Stephen Davies named with role directly on the firm''s own homepage (https://www.davieslaw.co.nz), which states he "has led it ever since" founding and still works directly with clients. Email law@davieslaw.co.nz confirmed via the firm''s own schema.org LegalService structured-data markup on the same page, not guessed. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Davies Law'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('law@davieslaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cairnhill Physiotherapy', 'Physiotherapy Clinic', 'https://cairnhillphysiotherapy.co.nz', NULL, '95 Mountain Road, Epsom, Auckland 1023', 'Harley Matthews', 'Senior Physiotherapist and Director', 'reception@cairnhillphysio.nz', '09 631 5991', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Clinic/Other (standout - a genuine single-site independent clinic, taken despite the category cap since Clinic/Other was at 0% of the file before this lead). Independent physiotherapy clinic in Epsom, single site, established practice (clinic dates to 1973 per a third-party directory, not relied on for grading). Director Harley Matthews named with role on the clinic''s own "Our Team" page (https://cairnhillphysiotherapy.co.nz/our-team). Email reception@cairnhillphysio.nz published on the clinic''s own homepage, not guessed. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cairnhill Physiotherapy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@cairnhillphysio.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Tala', 'Hospitality - Restaurant', 'https://tala.co.nz', NULL, '235 Parnell Road, Parnell, Auckland 1052', 'Henry Onesemo', 'Executive Chef and Owner', 'hello@tala.co.nz', '+64 21 172 8349', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Award-winning single-site modern Samoan fine-dining restaurant in Parnell (One Hat/Three Hats, Cuisine''s New Restaurant of the Year, Best Chef Awards recognition), opened 2023, not a chain. Executive Chef and Owner Henry Onesemo named with that exact title on the restaurant''s own site (https://tala.co.nz), which also publishes the email hello@tala.co.nz. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Tala'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@tala.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Net Branding Limited', 'Marketing/Digital Agency', 'https://netbranding.co.nz', NULL, '165 Orakei Road, Remuera, Auckland 1050', 'Cathy Mellett', 'Founder and Director', 'sales@netbranding.co.nz', '09 523 0478', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent full-service digital marketing agency with its own Remuera office, single site, founded 2008/2009, not part of a larger group. Founder and Director Cathy Mellett named with role on the agency''s own site (schema.org founder markup plus a dedicated "Meet Cathy" page at https://netbranding.co.nz/about-us/), published email on the same site. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Net Branding Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sales@netbranding.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Vemo IT Solutions', 'IT Managed Services', 'https://vemo.co.nz', NULL, 'Level 2, 10 Manukau Road, Epsom, Auckland 1023', 'Ahmed Al-joubory', 'Founder and Managing Director', 'enquire@vemo.co.nz', '09 306 6600', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent IT managed-services provider with its own Epsom office, single site (started as KDB IT Consulting in Newmarket in 2007, moved to Parnell in 2013, now Epsom), not a franchise. Founder and Managing Director Ahmed Al-joubory named with role on the firm''s own "Who We Are" leadership page (https://vemo.co.nz/?p=1217), which also publishes the email enquire@vemo.co.nz. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Vemo IT Solutions'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquire@vemo.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
