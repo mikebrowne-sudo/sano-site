@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 4 | A: 1 | B: 3
+-- Total: 9 | A: 3 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 3 (75%) | Education: 1 (25%) | Hospitality: 0 (0%) | Clinic/Other: 0 (0%)
+--   Offices: 5 (56%) | Education: 1 (11%) | Hospitality: 3 (33%) | Clinic/Other: 0 (0%)
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -100,11 +100,58 @@
 --   suburbs genuinely not yet touched by ANY method this campaign may simply outperform cleverer
 --   methods, since the bottleneck tonight was business-side (no site/no email/JS-rendered), not
 --   search-method quality.
+-- Batch 6 (21:05 NZT firing, resuming after the 16:05 firing paused on 3 dry rounds): tried the
+--   recommended fresh angles - genuinely untouched suburbs (Mangere Bridge, Favona, Otara, Te Atatu
+--   South, Ranui, Swanson, Hobsonville town centre, Stonefields) for Offices came back almost
+--   entirely empty (no confirmable own-site email for any candidate: Mortgage Managers/Non Bank
+--   Broker/Insurance Market Midpoint Hobsonville, Abbey Road Recruitment Otara, Cato Bolam Henderson
+--   turned out to be a 4-site Auckland-region chain under the NZIA/ACENZ register so correctly
+--   excluded, notionarchitects.co.nz hit the same DNS-resolution-failure pattern as other independent
+--   domains this campaign). Pivoted to NW wine-country (Kumeu/Huapai/Riverhead) and found 2 solid
+--   A-grade Offices leads (Evolve Accounting, Hallertau-area accountants with a real own-site named
+--   partner page) plus 3 Hospitality leads at B (Fabric Cafe Bistro was found independently but
+--   turned out to be an exact duplicate of the 11-29 file, correctly caught; The Brigham and
+--   Hallertau breweries/function venues near Riverhead have real own-site emails but only
+--   press/directory-sourced owner names, so capped at B per the same precedent set for Fabric Cafe
+--   Bistro in 11-29). Milford Cruising Club (Milford) added at B - real clubhouse/function-venue
+--   premises, own-site manager@ email confirmed directly on milfordcruising.co.nz, but the named
+--   manager (Christine Robertson) only came from a Yachting NZ directory/2021 magazine piece, not the
+--   club's own site, so not promoted to A. Twigley & Co Chartered Accountants (Mt Eden - suburb
+--   already swept, but this specific firm was new) added at A: director Paul Twigley confirmed on the
+--   firm's own About page, and the firm's published email was Cloudflare-obfuscated on the contact
+--   page but decoded directly from the page's own data-cfemail markup (same technique as Sullivan
+--   Hall in batch 1) - not guessed. Dead ends worth recording: Alan S Dobson Architect (Remuera) has
+--   a real NZIA-register email but a solo-practitioner address that couldn't be confirmed as a
+--   dedicated studio rather than a home office, so left out on caution; Donnell and Associates
+--   (Sunnynook/Wairau Valley law), AMD Chartered Accountants (Sunnynook), Kuan Yap & Associates
+--   (Remuera), Pat Callinan Accounting and Bentinck-Stokes Law/Wiltshire Stone Lawyers (Pakuranga)
+--   all had real addresses but no discoverable website or email at all - phone-only, so skipped per
+--   the no-fabricated-email rule. NumberWorks'nWords, Kip McGrath and SBA Small Business Accounting
+--   branches confirmed as franchise chains and correctly excluded wherever they came up. Suburbs
+--   swept this batch: Mangere Bridge, Favona, Otara, Te Atatu South, Ranui, Swanson, Hobsonville town
+--   centre, Stonefields, Mount Wellington, Westgate, Kumeu, Huapai, Riverhead, Waimauku, Sunnynook,
+--   Totara Vale, Unsworth Heights, Glenfield/Wairau Park, Milford/Castor Bay/Campbells Bay, Flat
+--   Bush/Ormiston, Birkdale/Beach Haven/Northcote Point, Browns Bay/Mairangi Bay/Rothesay Bay,
+--   Pakuranga/Botany/East Tamaki, Remuera/Epsom/Greenlane (offices angle - hospitality/education in
+--   these last few were not retried, only offices). Next batch: try NZQA PTE register directly by
+--   name for untouched suburbs, and push East Auckland (Flat Bush/Ormiston new-build office strips)
+--   and West Auckland (Westgate retail/office precinct) harder with a schools/ECE angle, which this
+--   batch under-covered relative to its target share.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('No Brainer Creative'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@nobrainer.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Evolve Accounting Limited', 'Chartered Accountancy / Business Advisory', 'https://www.evolveaccounting.co.nz', 'approx 5-10', 'Unit 9/1 Putaki Drive, Kumeu, Auckland 0810', 'Anthony McIlroy', 'Partner and Business Advisor', 'info@evolveaccounting.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Boutique chartered accountancy/business advisory firm with its own Kumeu office, single site. Partners Anthony McIlroy and Sarah McIlroy both named with role on the firm''s own About page (https://www.evolveaccounting.co.nz/about), published email on the same site. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Evolve Accounting Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@evolveaccounting.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Twigley & Co Chartered Accountants', 'Chartered Accountancy', 'https://charteredaccountantauckland.co.nz', NULL, 'Level 1, The Tram Stop Building, 809A Mt Eden Road, Mt Eden, Auckland', 'Paul Twigley', 'Director', 'paul@twigley.co.nz', '09 950 3647', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small suburban Mt Eden chartered accountancy practice, single site, own office (not co-working). Director Paul Twigley named on the firm''s own About Us page (https://charteredaccountantauckland.co.nz/about). Email on the Contact page was Cloudflare-obfuscated in the page markup and decoded directly from the data-cfemail value (not guessed) to paul@twigley.co.nz. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Twigley & Co Chartered Accountants'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('paul@twigley.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
@@ -122,3 +169,18 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Mint Technology', 'IT Managed Services', 'https://mint.net.nz', 'approx 4-10', '48 Enterprise Street, Birkenhead, Auckland 0626', NULL, NULL, 'kiaora@mint.net.nz', NULL, 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent IT managed-services provider, single Birkenhead office. Own-site email found on https://mint.net.nz/contact. Site names the founder/CEO only as "Cam" with no confirmable surname, so capped at B rather than a fully named A-grade contact. MX ok (mxthunder).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Mint Technology'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('kiaora@mint.net.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Brigham', 'Hospitality - Cafe & Function Venue', 'https://thebrigham.co.nz', 'approx 15-20', '164 Brigham Creek Road, Hobsonville, Auckland 0618', NULL, NULL, 'info@thebrigham.co.nz', '09 416 7369', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Established (opened 2006) cafe and function venue, single site, hosts weddings/functions 7 days a week by arrangement - real premises needing commercial cleaning. Own-site email published on the Contact page (https://thebrigham.co.nz/contact), "Email Us" link. No named owner/manager found on the site itself. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Brigham'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@thebrigham.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hallertau', 'Hospitality - Brewery, Restaurant & Function Venue', 'https://hallertau.co.nz', 'approx 20-30', '1171 Coatesville-Riverhead Highway, Riverhead, Auckland 0792', NULL, NULL, 'reservations@hallertau.co.nz', '09 412 5555', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Established craft brewery/restaurant (opened 2005) with on-site garden and function space - real premises. Only 2 NZ sites (Riverhead + Clevedon), under the 3-site chain threshold. Reservations email confirmed directly on the business''s own site (https://hallertau.co.nz/contact), "Email Us" section. Owners named as Steve and Hayley Plowman only via press/directory sources, not the firm''s own site, so capped at B (same treatment as Fabric Cafe Bistro in the 2026-11-29 file). MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hallertau'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reservations@hallertau.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Milford Cruising Club', 'Hospitality - Clubhouse & Function Venue', 'https://www.milfordcruising.co.nz', NULL, '24 Craig Road, Milford, Auckland 0620', NULL, NULL, 'manager@milfordcruising.co.nz', '09 489 6837', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Yacht/cruising clubhouse on Milford Reserve beside the marina, hosts corporate functions, weddings and parties for 100-120 seated - real premises needing commercial cleaning, not a chain. Manager email confirmed directly on the club''s own Contact page (https://www.milfordcruising.co.nz/contact). A Yachting NZ directory listing and a 2021 magazine piece name the manager as Christine Robertson, but that is not the club''s own site, so not promoted to A. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Milford Cruising Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@milfordcruising.co.nz'));
