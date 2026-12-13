@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 9 | A: 3 | B: 6
+-- Total: 11 | A: 4 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 5 (56%) | Education: 1 (11%) | Hospitality: 3 (33%) | Clinic/Other: 0 (0%)
+--   Offices: 6 (55%) | Education: 2 (18%) | Hospitality: 3 (27%) | Clinic/Other: 0 (0%)
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -137,6 +137,28 @@
 --   name for untouched suburbs, and push East Auckland (Flat Bush/Ormiston new-build office strips)
 --   and West Auckland (Westgate retail/office precinct) harder with a schools/ECE angle, which this
 --   batch under-covered relative to its target share.
+-- Batch 7 (21:05 NZT firing, continuing same session): pushed into Manurewa/Clendon (Offices) and
+--   Sunnyvale/Manurewa/Papakura (Education/ECE) plus a South Auckland Offices/Hospitality sweep
+--   (Flat Bush, Birkdale/Beach Haven/Northcote Point, Manukau/East Tamaki recruitment, Pakuranga
+--   function venues). Added 1 A-grade Offices (Mike Lucas Law, Manurewa - sole-practitioner-led firm
+--   with 5-6 staff, Mike Lucas named as the firm's principal on the NZ Law Society register and on
+--   the firm's own "Our Team" page, email found via mailto link on the firm's own site, not guessed)
+--   and 1 B-grade Education (The Grange, Sunnyvale - independent ECE centre, own-site email, but the
+--   owner is named only as "Tanya" and the centre manager only as "Kelly" on the centre's own Our
+--   Team page, first names only so capped at B rather than fabricating a surname). Dead ends worth
+--   recording: Virtuoso (an Albany/Rosedale-area IT MSP candidate) turned out on inspection to be a
+--   different, UK-registered "Virtuoso IT Limited" (London registered office per its own site's
+--   footer) - not the NZ company the directory snippets implied, so correctly discarded rather than
+--   risk sending to the wrong business; New Zealand Law Station (Manurewa) and Mike Lucas Law's
+--   near-neighbour Tamaki Legal (Manurewa) and Montressor's Function Centre (Pakuranga, hosted on the
+--   sporty.co.nz club-site platform) all had real addresses/named people but no discoverable email on
+--   any reachable page, so skipped; Te Kotahitanga Training (Manurewa NZQA PTE) and every other
+--   Manurewa/Papakura ECE centre checked had no named owner published anywhere reachable. Suburbs
+--   swept this batch: Manurewa, Clendon/Clendon Park, Sunnyvale, Papakura (ECE), Flat Bush/Ormiston
+--   (recruitment/HR angle), Manukau/East Tamaki (recruitment angle), Pakuranga (function-venue
+--   angle). Running total for this firing (21:05 NZT) across batches 6-7: 2 new A-grade Offices, 1
+--   new B-grade Education, 3 new B-grade Hospitality = 7 net new leads added tonight so far on top of
+--   the 4 carried over from the 16:05 firing.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -152,6 +174,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Twigley & Co Chartered Accountants', 'Chartered Accountancy', 'https://charteredaccountantauckland.co.nz', NULL, 'Level 1, The Tram Stop Building, 809A Mt Eden Road, Mt Eden, Auckland', 'Paul Twigley', 'Director', 'paul@twigley.co.nz', '09 950 3647', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small suburban Mt Eden chartered accountancy practice, single site, own office (not co-working). Director Paul Twigley named on the firm''s own About Us page (https://charteredaccountantauckland.co.nz/about). Email on the Contact page was Cloudflare-obfuscated in the page markup and decoded directly from the data-cfemail value (not guessed) to paul@twigley.co.nz. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Twigley & Co Chartered Accountants'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('paul@twigley.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mike Lucas Law', 'Law Firm', 'https://mikelucaslaw.co.nz', 'approx 6', '171 Great South Road, Manurewa, Auckland 2025', 'Mike Lucas', 'Principal', 'mike@mikelucaslaw.co.nz', '09 269 2844', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Sole-practitioner-led general practice law firm in Manurewa''s business hub, own office, single site, ~6 staff per the firm''s own "Our Team" page. Principal Mike Lucas (Michael Austin Lucas, listed as sole practitioner on the NZ Law Society register) named on the firm''s own site, email found via a mailto: link on that same page (https://mikelucaslaw.co.nz/our-team/ and /contact-us/), not guessed. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mike Lucas Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('mike@mikelucaslaw.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
@@ -184,3 +211,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Milford Cruising Club', 'Hospitality - Clubhouse & Function Venue', 'https://www.milfordcruising.co.nz', NULL, '24 Craig Road, Milford, Auckland 0620', NULL, NULL, 'manager@milfordcruising.co.nz', '09 489 6837', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Yacht/cruising clubhouse on Milford Reserve beside the marina, hosts corporate functions, weddings and parties for 100-120 seated - real premises needing commercial cleaning, not a chain. Manager email confirmed directly on the club''s own Contact page (https://www.milfordcruising.co.nz/contact). A Yachting NZ directory listing and a 2021 magazine piece name the manager as Christine Robertson, but that is not the club''s own site, so not promoted to A. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Milford Cruising Club'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@milfordcruising.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Grange', 'Early Childhood Education Centre', 'https://thegrangechildcare.co.nz', NULL, '48 Awaroa Road, Sunnyvale, Auckland 0612', NULL, NULL, 'contact@thegrangechildcare.com', NULL, 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent, single-site early childhood centre in Sunnyvale, owned by a registered early childhood teacher per the centre''s own site. Own-site email published on the homepage. The centre''s own "Our Team" page (https://thegrangechildcare.co.nz/our-team) names the owner only as "Tanya" and the Centre Manager only as "Kelly" - first names only, no surname available, so capped at B rather than treated as a fully named contact. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Grange'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@thegrangechildcare.com'));
