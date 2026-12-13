@@ -62,6 +62,44 @@
 --   email) within reach of this toolset is thinning out quickly outside the already-well-mined core
 --   suburbs - next round will try a different method (NZ Companies Office director register,
 --   East/South Auckland business parks) rather than repeating general web search on more suburbs.
+-- Batches 3-5 (16:27-17:10 NZT, same firing, 6 more forks across 3 rounds trying different
+--   discovery methods: East/South Auckland business-park general search; NZ Charities Register
+--   office-holders for incorporated-society sports/dance clubs; function-venue/boutique-hotel
+--   general search; NZ professional-body directories (NZIA, NZRAB, Law Society) for Offices;
+--   standout-only Clinic/Other sweep + Wynyard Quarter/One Tree Hill hospitality; LinkedIn
+--   company-page + trade-press discovery for Offices; food-media press-profile discovery for
+--   Hospitality): net ZERO new leads survived across all 6 forks - every genuine candidate was
+--   either an exact duplicate already in this DB (Tri Star Gymnastics Club Mt Roskill - same GM
+--   Luke Dobney, already in the 12-06 file; The Garden Shed Mt Eden, already in 12-06; Ambler Pt
+--   Chevalier, already in 11-29), a chain/franchise (Loan Market/Mike Pero-style mortgage adviser
+--   networks, Star Group/Good George/Mosaic/Xenia multi-venue hospitality groups), had no
+--   findable own-site email at all (the single most common failure mode tonight across every
+--   category), or had an unresolved address conflict too risky to guess (Archifact Architecture -
+--   Mt Roskill vs Grafton conflict between NZIA directory and own site, left out). This is a
+--   strong, consistent signal (3 dry rounds in a row, 6 forks, 0 survivors) that this session's
+--   easy-to-moderate-effort ground - independent Auckland SMEs that both have a real own-site-
+--   published email AND a clearly named decision-maker - is genuinely thinning out for tonight's
+--   toolset, not just one method or one suburb cluster. Recurring structural blockers noted across
+--   almost every fork tonight: many independent-business domains fail DNS resolution entirely from
+--   this sandbox (ENOTFOUND on both WebFetch and curl - e.g. thomasco.co.nz, daclan.co.nz,
+--   kiwikapers.co.nz, cornerlaw.co.nz), many sites are JS-rendered (Duda/Squarespace/Wix) so
+--   curl-scraping returns only CSS/boilerplate and team/contact pages can't be read as plain text,
+--   and most solo-operator/small-partnership businesses (tutoring, driving schools, small cafes,
+--   boutique trades) simply never publish an email at all, only a phone number. Pausing active
+--   research for this 16:05 NZT firing here rather than keep spending large per-fork budgets for an
+--   increasingly unlikely payoff - everything found and verified this firing is pushed. Recommended
+--   angles for the next firing (21:05 NZT): (1) actually use the NZ Companies Office director
+--   register as primary discovery (not just cross-reference) for small limited companies in fresh
+--   suburbs - no fork got to try this properly tonight; (2) try genuinely untouched suburbs: Mangere
+--   Bridge, Favona, Otara centre, Te Atatu South, Ranui, Swanson, Hobsonville town centre (not just
+--   Hobsonville Point waterfront), Stonefields retail strip, Orakei/Shore Road; (3) for Hospitality
+--   specifically, consider that this session's own-site-only email rule may be a poor fit for most
+--   independent Auckland restaurants/bars (very low web-presence quality observed all night) -
+--   function/event venues attached to wineries or dedicated event spaces (not restaurants) may do
+--   better; (4) a fresh round of general web search (not association/press/LinkedIn discovery) in
+--   suburbs genuinely not yet touched by ANY method this campaign may simply outperform cleverer
+--   methods, since the bottleneck tonight was business-side (no site/no email/JS-rendered), not
+--   search-method quality.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
