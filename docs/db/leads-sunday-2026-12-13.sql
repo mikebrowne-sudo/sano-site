@@ -2,16 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 17 | A: 8 | B: 9
+-- Total: 18 | A: 9 | B: 9
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 9 (53%) | Education: 3 (18%) | Hospitality: 5 (29%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is currently 9/17 (53%), still above the ~20% target cap. Hospitality is over
---   its target share. This 21:05 NZT firing's WebSearch tool budget was exhausted partway through
---   batch 11 (hard per-turn limit, not something this session can lift) - remaining work this firing
---   is WebFetch/curl-only verification of leads already partly found, which sharply limits discovery
---   of brand-new candidates. The next firing (23:05 NZT) should get a fresh search budget and should
---   keep prioritising A-grade Offices and Education, and hold off on more Hospitality/B-grade unless
---   genuinely standout.
+--   Offices: 10 (56%) | Education: 3 (17%) | Hospitality: 5 (28%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is now 9/18 (50%), still above the ~20% target cap but improving. Hospitality
+--   is over its target share; Offices is now over too, so from here new leads should favour
+--   Education and (if a true standout appears) Clinic/Other. This 21:05 NZT firing's WebSearch tool
+--   budget was exhausted partway through batch 11 (a hard per-turn platform limit) - batches 12+
+--   worked around it by browsing Yellow Pages category pages directly by suburb (no search needed)
+--   and verifying candidates via WebFetch/curl. This is slower and finds fewer leads per minute than
+--   general web search, so the next firing (23:05 NZT, fresh search budget) should go back to normal
+--   search-first discovery.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -238,6 +239,22 @@
 --   for Offices/Education in suburbs not yet exhausted: Flat Bush/Ormiston town centre retail strip,
 --   Three Kings/Royal Oak (offices angle only - hospitality/education already tried), and a second
 --   pass at the NZ Law Society and NZIA/ACENZ registers filtered to suburbs not yet checked this way.
+-- Batch 12 (21:05 NZT firing, continuing without WebSearch): switched method to browsing Yellow
+--   Pages category listing pages directly by suburb (yellow.co.nz/{suburb}/{category}), which needs
+--   no search calls, then verified candidates via WebFetch/curl. Covered Flat Bush, Otara, East
+--   Tamaki, Papatoetoe, Burswood, Northpark, Botany Downs, Cockle Bay, Somerville, Half Moon Bay,
+--   Highland Park, Golflands, Howick for lawyers/accountants/architects/insurance brokers. Added 1
+--   A-grade Offices (Northcrest Insurance Brokers / trading as "Creme Northcrest Insurance" after a
+--   2025/2026 merger of two brokerages, Otara - Managing Director Mark Mallard named with role on
+--   the firm's own site, personal email confirmed via a direct mailto: link; the merger means there
+--   may be 2 physical offices rather than 1, still under the 3-site chain threshold either way, but
+--   worth the human reviewer double-checking which office is more relevant before contact - address
+--   used is the pre-merger Northcrest listing from Yellow, 42 Ormiston Road, Otara, since the current
+--   site publishes no street address at all). Most other candidates found this way (Masterplan
+--   Architectural, MacKenzie Architecture, Percy Aikin CA, CC Chartered Accountants & Tax
+--   Specialists, Mortgage Insurance & Investments Ltd) either had non-resolving domains, no named
+--   contact with a confirmed role, or (PIC Insurance Brokers) turned out to be a multi-region
+--   brokerage spanning several Auckland/NZ regions and was treated as a likely chain and skipped.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -273,6 +290,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Isle Land Planning', 'Resource Management & Planning Consultancy', 'https://www.isleland.co.nz', NULL, '4 Waitai Road, Ostend, Waiheke Island, Auckland', 'Wendy Baverstock', 'Director/Principal Planner', 'info@isleland.co.nz', '09 372 2757', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent resource management/planning consultancy, own office on Waiheke Island, single site, operating since 2006. Director/Principal Planner Wendy Baverstock named on the firm''s own About Us page (https://isleland.co.nz/about-us), email confirmed on the firm''s own Contact page. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Isle Land Planning'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@isleland.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Northcrest Insurance Brokers (Creme Northcrest Insurance)', 'Insurance Broker', 'https://northcrest.co.nz', 'approx 10', '42 Ormiston Road, Otara, Auckland 2019', 'Mark Mallard', 'Managing Director', 'mark@cremeinsurance.co.nz', '09 215 9062', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent insurance brokerage, recently formed by the merger of Creme Insurance and Northcrest Insurance Brokers (not a franchise/chain). Managing Director Mark Mallard named with role on the firm''s own site (northcrest.co.nz), personal email confirmed via a direct mailto: link on that page - not guessed. The merged firm may operate from 2 premises (one per legacy brand) rather than 1, still well under the 3-site chain threshold; the current site publishes no street address, so the address here is the pre-merger Northcrest listing (Yellow Pages, Otara) - worth the human reviewer confirming the current office before contact. MX ok (Microsoft 365, both northcrest.co.nz and cremeinsurance.co.nz).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Northcrest Insurance Brokers (Creme Northcrest Insurance)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('mark@cremeinsurance.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'The Oyster Inn', 'Hospitality - Restaurant & Boutique Accommodation', 'https://www.theoysterinn.co.nz', 'approx 15-25', '124 Ocean View Road, Oneroa, Waiheke Island, Auckland 1081', 'Jonathan Rutherfurd Best', 'Co-founder', 'info@theoysterinn.co.nz', '09 372 2222', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Award-winning beachside bistro with 3 guest rooms, single site in Oneroa, not a chain. Co-founders Jonathan Rutherfurd Best and Andrew Glenn (founded 2012) named on the business''s own About page (https://www.theoysterinn.co.nz/about), email confirmed on the business''s own Location page. MX ok (Microsoft 365).'
