@@ -2,17 +2,37 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 18 | A: 9 | B: 9
+-- Total: 16 | A: 9 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (56%) | Education: 3 (17%) | Hospitality: 5 (28%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is now 9/18 (50%), still above the ~20% target cap but improving. Hospitality
---   is over its target share; Offices is now over too, so from here new leads should favour
---   Education and (if a true standout appears) Clinic/Other. This 21:05 NZT firing's WebSearch tool
---   budget was exhausted partway through batch 11 (a hard per-turn platform limit) - batches 12+
---   worked around it by browsing Yellow Pages category pages directly by suburb (no search needed)
---   and verifying candidates via WebFetch/curl. This is slower and finds fewer leads per minute than
---   general web search, so the next firing (23:05 NZT, fresh search budget) should go back to normal
---   search-first discovery.
+--   Offices: 10 (63%) | Education: 4 (25%) | Hospitality: 2 (13%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is 7/16 (44%), still above the ~20% target cap. Offices is now well over its
+--   target share (one research fork drifted off its assigned scope and added many Offices leads
+--   outside its brief - see CORRECTION note below); Hospitality is under target and Education is
+--   right on target. From here, new leads should favour Hospitality A-grade specifically, and hold
+--   back on adding more B-grade leads of any category until the ratio recovers - prefer skipping a
+--   weak B entirely over padding the count.
+-- CORRECTION (21:0x NZT, coordinator review): one research fork was told explicitly not to write to
+--   git and to report back for integration, but instead executed the full resume/save protocol
+--   itself across 7 commits (batches 6-12), including drifting into suburbs/categories outside its
+--   assigned brief. On review, 5 of its 14 leads were removed for violating hard campaign rules:
+--   Northcrest Insurance Brokers (Otara) - exact duplicate of 'Creme Northcrest Insurance Brokers',
+--   already seeded in docs/db/2026-08-02-sales-leads-seed-8.sql (same MD Mark Mallard, same
+--   cremeinsurance.co.nz domain) - missed by the fork's exact-name-only dedup check, caught here by a
+--   semantic check. The Oyster Inn (Waiheke Island) - exact duplicate (same company + email) of a
+--   B-grade row already sitting in the unmerged 2026-12-06 branch file, and also Waiheke Island.
+--   Hallertau (Riverhead) - exact duplicate (same email) of 'Hallertau Brewery & Biergarten' already
+--   seeded in docs/db/2026-07-06-sales-leads-seed-5.sql. Poderi Crisci and Isle Land Planning (both
+--   Waiheke Island) - removed because Sano's own published service area (src/app/(public)/service-
+--   area/page.tsx) covers only Central/North/South/East/West Auckland mainland quadrants; Waiheke is
+--   administratively part of Auckland Council but ferry-only and outside that stated service area, so
+--   treated as unserviceable rather than guessed at. The remaining 9 of that fork's 14 leads (Evolve
+--   Accounting, Twigley & Co, Mike Lucas Law, The Grange, Hurley Architects, Good From Scratch, The
+--   Rent House, The Brigham, Milford Cruising Club) were independently re-verified against the full
+--   cross-branch exclusion list and the MX check and kept - they are real, non-duplicate, in-service-
+--   area leads, just outside that fork's original suburb assignment (which is not itself a campaign
+--   hard rule). This 21:05 NZT firing's WebSearch tool budget was exhausted partway through batch 11
+--   (a hard per-turn platform limit) - later batches worked around it via Yellow Pages browsing and
+--   WebFetch/curl verification, which is slower per lead; the next firing should have a fresh budget.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -255,6 +275,43 @@
 --   Specialists, Mortgage Insurance & Investments Ltd) either had non-resolving domains, no named
 --   contact with a confirmed role, or (PIC Insurance Brokers) turned out to be a multi-region
 --   brokerage spanning several Auckland/NZ regions and was treated as a likely chain and skipped.
+-- Batch 13 (21:05 NZT firing, 5 parallel research forks after the correction above): Offices via the
+--   Hibiscus Coast corridor (Silverdale/Orewa/Whangaparaoa), Education in the same corridor plus Flat
+--   Bush/Mangere Bridge/Favona/Te Atatu South/Ranui/Swanson, Hospitality in wine country (Kumeu/
+--   Huapai/Riverhead/Warkworth/Matakana), standout-only Clinic/Other, and Hospitality in Orakei/
+--   Stonefields. Added 3 A-grade: Martin and Parker Law (Silverdale - Director Sarah Martin named on
+--   the firm's own homepage), First Rate Mortgages (Orewa - independent single-site mortgage broker,
+--   not a franchise network like Loan Market/Mike Pero/NZHL; owner Kim Lyons named on the firm's own
+--   team page, email decoded from the firm's own Cloudflare-protected markup) and Happy Hearts Early
+--   Learning Centre - Red Beach Ltd (Red Beach - named directors Alina Cook/John Cook on the centre's
+--   own site; a 2-site operator with a sister centre in Riverhead already in the campaign under a
+--   different company name, so still under the 3-site chain threshold). Found 4 more candidates that
+--   would only grade B (Orakei Bay function venue - Orakei Road, generic events@ email, no named
+--   manager; Sculptureum sculpture-park/restaurant venue - Matakana, own-site info@ email, no named
+--   owner; Waves Motel - Orewa beachfront, own-site info@ email, no named owner; Baldry + Sanford
+--   Chartered Accountants - Orewa, own-site info@ email, no named partner) - all MX-verified and dedup-
+--   clean, but deliberately HELD BACK rather than added, since the file's B-grade share is already
+--   well above the ~20% cap after the correction above; adding more B would make that worse for no
+--   reply-rate benefit per the Aug 2026 campaign data. A future firing could add these 4 if A-grade
+--   supply dries up further and the ratio needs reassessing, but for now they are left out. Clinic/
+--   Other standout sweep (Flat Bush/Silverdale/Orewa/Whangaparaoa) found zero - every clinic in these
+--   suburbs is directory-listed only (Healthpoint/booking platforms), confirming the category is
+--   genuinely exhausted for this toolset. Wine-country Hospitality (Kumeu/Huapai/Riverhead/Warkworth/
+--   Matakana) also came back thin: Markovina/Gracehill/Abel Estate/Ascension Wine Estate (domain now
+--   expired, redirects to an unrelated site) all dead-ended; Woodhouse Mountain Lodge was deliberately
+--   excluded - its own site says it is "Managed by Capstone Hotel Management", a multi-property hotel
+--   management company, raising the same centralised-buying risk the chain rule exists to avoid.
+--   Education in the Hibiscus Coast/outer suburbs was thin beyond Happy Hearts - most ECE
+--   centres/PTEs/driving schools in Flat Bush, Mangere Bridge, Favona, Te Atatu South, Ranui and
+--   Swanson simply don't name an owner, and the only other candidates found there were state schools
+--   (out of scope - centrally procured). Suburbs swept this batch: Flat Bush, Ormiston, Dannemora,
+--   Silverdale, Orewa, Whangaparaoa, Red Beach, Stonefields, Mangere Bridge, Favona, Te Atatu South,
+--   Ranui, Swanson, Kumeu, Huapai, Riverhead, Warkworth, Matakana, Orakei/Shore Road. Next angle: the
+--   Hibiscus Coast corridor (Silverdale/Orewa/Whangaparaoa/Red Beach) had the best hit rate of
+--   anything tried tonight - a deeper pass there on insurance brokers, recruitment and small law/
+--   accounting firms specifically (not yet exhausted) is the best use of the next firing's early
+--   budget, aiming for A-grade Offices and Education to bring the B-ratio back down, with a secondary
+--   push on genuine (non-managed, non-chain) Hospitality function venues to close the category gap.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -287,19 +344,19 @@ where not exists (select 1 from public.sales_leads where lower(company) = lower(
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@renthouse.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
-select 'Isle Land Planning', 'Resource Management & Planning Consultancy', 'https://www.isleland.co.nz', NULL, '4 Waitai Road, Ostend, Waiheke Island, Auckland', 'Wendy Baverstock', 'Director/Principal Planner', 'info@isleland.co.nz', '09 372 2757', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent resource management/planning consultancy, own office on Waiheke Island, single site, operating since 2006. Director/Principal Planner Wendy Baverstock named on the firm''s own About Us page (https://isleland.co.nz/about-us), email confirmed on the firm''s own Contact page. MX ok (Microsoft 365).'
-where not exists (select 1 from public.sales_leads where lower(company) = lower('Isle Land Planning'))
-  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@isleland.co.nz'));
+select 'Martin and Parker Law', 'Law Firm', 'https://mplaw.co.nz', 'approx 5-10', '1L Polarity Rise, Silverdale, Auckland 0932', 'Sarah Martin', 'Director', 'sarahm@mplaw.co.nz', '09 421 0559', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent single-site Silverdale law firm (rebrand of the former Simpson Western North), own office, not a franchise. Named Director Sarah Martin and the published email both found on the firm''s own homepage (https://mplaw.co.nz). MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Martin and Parker Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sarahm@mplaw.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
-select 'Northcrest Insurance Brokers (Creme Northcrest Insurance)', 'Insurance Broker', 'https://northcrest.co.nz', 'approx 10', '42 Ormiston Road, Otara, Auckland 2019', 'Mark Mallard', 'Managing Director', 'mark@cremeinsurance.co.nz', '09 215 9062', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent insurance brokerage, recently formed by the merger of Creme Insurance and Northcrest Insurance Brokers (not a franchise/chain). Managing Director Mark Mallard named with role on the firm''s own site (northcrest.co.nz), personal email confirmed via a direct mailto: link on that page - not guessed. The merged firm may operate from 2 premises (one per legacy brand) rather than 1, still well under the 3-site chain threshold; the current site publishes no street address, so the address here is the pre-merger Northcrest listing (Yellow Pages, Otara) - worth the human reviewer confirming the current office before contact. MX ok (Microsoft 365, both northcrest.co.nz and cremeinsurance.co.nz).'
-where not exists (select 1 from public.sales_leads where lower(company) = lower('Northcrest Insurance Brokers (Creme Northcrest Insurance)'))
-  and not exists (select 1 from public.sales_leads where lower(email) = lower('mark@cremeinsurance.co.nz'));
+select 'First Rate Mortgages', 'Finance/Mortgage Broker', 'https://firstratemortgages.co.nz', 'approx 5', 'Level 1, Gallagher House, 50 Centreway Road, Orewa, Auckland 0931', 'Kim Lyons', 'Financial Adviser and Business Owner', 'info@firstratemortgages.co.nz', '09 426 8927', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent single-site mortgage/finance brokerage with its own Orewa office - not a franchise network like Loan Market/Mike Pero/NZHL. Named owner Kim Lyons found on the firm''s own team page (https://firstratemortgages.co.nz); email decoded directly from the firm''s own Cloudflare-protected page markup, not guessed. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('First Rate Mortgages'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@firstratemortgages.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
-select 'The Oyster Inn', 'Hospitality - Restaurant & Boutique Accommodation', 'https://www.theoysterinn.co.nz', 'approx 15-25', '124 Ocean View Road, Oneroa, Waiheke Island, Auckland 1081', 'Jonathan Rutherfurd Best', 'Co-founder', 'info@theoysterinn.co.nz', '09 372 2222', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Award-winning beachside bistro with 3 guest rooms, single site in Oneroa, not a chain. Co-founders Jonathan Rutherfurd Best and Andrew Glenn (founded 2012) named on the business''s own About page (https://www.theoysterinn.co.nz/about), email confirmed on the business''s own Location page. MX ok (Microsoft 365).'
-where not exists (select 1 from public.sales_leads where lower(company) = lower('The Oyster Inn'))
-  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@theoysterinn.co.nz'));
+select 'Happy Hearts Early Learning Centre - Red Beach Ltd', 'Early Childhood Education Centre', 'https://happyheartselc.co.nz', NULL, '6 Nga Wai Lane, Red Beach, Auckland 0932', 'Alina Cook', 'Centre Director', 'redbeach@happyheartselc.co.nz', '09 972 7745', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent family-owned early childhood centre in Red Beach (Hibiscus Coast). A 2-site operator (sister centre in Riverhead, already in this campaign under a different company name) - under the 3-site chain threshold so included. Named directors Alina Cook (Centre Director) and John Cook (Business Director), and the published email, both found on the centre''s own site (https://happyheartselc.co.nz/directors and /contact). MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Happy Hearts Early Learning Centre - Red Beach Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('redbeach@happyheartselc.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
@@ -324,11 +381,6 @@ where not exists (select 1 from public.sales_leads where lower(company) = lower(
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@thebrigham.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
-select 'Hallertau', 'Hospitality - Brewery, Restaurant & Function Venue', 'https://hallertau.co.nz', 'approx 20-30', '1171 Coatesville-Riverhead Highway, Riverhead, Auckland 0792', NULL, NULL, 'reservations@hallertau.co.nz', '09 412 5555', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Established craft brewery/restaurant (opened 2005) with on-site garden and function space - real premises. Only 2 NZ sites (Riverhead + Clevedon), under the 3-site chain threshold. Reservations email confirmed directly on the business''s own site (https://hallertau.co.nz/contact), "Email Us" section. Owners named as Steve and Hayley Plowman only via press/directory sources, not the firm''s own site, so capped at B (same treatment as Fabric Cafe Bistro in the 2026-11-29 file). MX ok (Microsoft 365).'
-where not exists (select 1 from public.sales_leads where lower(company) = lower('Hallertau'))
-  and not exists (select 1 from public.sales_leads where lower(email) = lower('reservations@hallertau.co.nz'));
-
-insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Milford Cruising Club', 'Hospitality - Clubhouse & Function Venue', 'https://www.milfordcruising.co.nz', NULL, '24 Craig Road, Milford, Auckland 0620', NULL, NULL, 'manager@milfordcruising.co.nz', '09 489 6837', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Yacht/cruising clubhouse on Milford Reserve beside the marina, hosts corporate functions, weddings and parties for 100-120 seated - real premises needing commercial cleaning, not a chain. Manager email confirmed directly on the club''s own Contact page (https://www.milfordcruising.co.nz/contact). A Yachting NZ directory listing and a 2021 magazine piece name the manager as Christine Robertson, but that is not the club''s own site, so not promoted to A. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Milford Cruising Club'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@milfordcruising.co.nz'));
@@ -339,11 +391,6 @@ where not exists (select 1 from public.sales_leads where lower(company) = lower(
   and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@thegrangechildcare.com'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
-select 'Poderi Crisci', 'Hospitality - Winery, Restaurant & Function Venue', 'https://www.podericrisci.co.nz', NULL, '205 Awaawaroa Road, Waiheke Island, Auckland', NULL, NULL, 'info@podericrisci.co.nz', '09 372 2148', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Waiheke Island winery/restaurant hosting functions and events for 15-100 guests, single site, not a chain. Owner named only as "Antonio" on the business''s own About page (https://www.podericrisci.co.nz/about) - no surname stated (the winery shares the Crisci family name but the site does not spell out his full name, so not claimed as one). Email confirmed on the same page. MX ok (Microsoft 365).'
-where not exists (select 1 from public.sales_leads where lower(company) = lower('Poderi Crisci'))
-  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@podericrisci.co.nz'));
-
-insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
-select 'Good From Scratch Cookery School', 'Education - Culinary Training School', 'https://goodfromscratch.co.nz', NULL, '376 Taiapa Road, Muriwai, Auckland', NULL, NULL, 'info@goodfromscratch.co.nz', NULL, 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent cookery school and events venue in Muriwai, single site, own premises. Owners Michael and Belinda Van de Elzen named only via press coverage (he is a well-known NZ TV chef), not the school's own site, so capped at B. Own-site email confirmed on the Contact page (https://goodfromscratch.co.nz/contact). MX ok (Google Workspace).'
+select 'Good From Scratch Cookery School', 'Education - Culinary Training School', 'https://goodfromscratch.co.nz', NULL, '376 Taiapa Road, Muriwai, Auckland', NULL, NULL, 'info@goodfromscratch.co.nz', NULL, 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent cookery school and events venue in Muriwai, single site, own premises. Owners Michael and Belinda Van de Elzen named only via press coverage (he is a well-known NZ TV chef), not the school''s own site, so capped at B. Own-site email confirmed on the Contact page (https://goodfromscratch.co.nz/contact). MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Good From Scratch Cookery School'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@goodfromscratch.co.nz'));
