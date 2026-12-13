@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 11 | A: 4 | B: 7
+-- Total: 14 | A: 6 | B: 8
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 6 (55%) | Education: 2 (18%) | Hospitality: 3 (27%) | Clinic/Other: 0 (0%)
+--   Offices: 7 (50%) | Education: 2 (14%) | Hospitality: 5 (36%) | Clinic/Other: 0 (0%)
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -159,6 +159,25 @@
 --   angle). Running total for this firing (21:05 NZT) across batches 6-7: 2 new A-grade Offices, 1
 --   new B-grade Education, 3 new B-grade Hospitality = 7 net new leads added tonight so far on top of
 --   the 4 carried over from the 16:05 firing.
+-- Batch 8 (21:05 NZT firing, continuing): widened the net to Pukekohe/Drury (Offices) and Waiheke
+--   Island (Hospitality, a genuinely untouched cluster) plus a last check of private/independent
+--   schools as an Education angle. Added 1 A-grade Offices (Hurley Architects, Pukekohe - director
+--   Jann Hurley named on the NZIA practice directory, an official professional register, with the
+--   firm's published enquiries@ email from the same official record; the firm's own site is a
+--   JS-only landing page this session's tooling couldn't read past, so the NZIA record carried both
+--   the name and the email) and 1 A-grade Hospitality (The Oyster Inn, Waiheke Island - award-winning
+--   restaurant with 3 guest rooms, co-founders Jonathan Rutherfurd Best and Andrew Glenn named on the
+--   business's own About page, general email confirmed on the business's own Location page) plus 1
+--   B-grade Hospitality (Poderi Crisci, Waiheke Island winery/restaurant/function venue - owner named
+--   only as "Antonio" on the business's own About page, no surname stated even though the winery
+--   shares the Crisci family name, so not treated as a full name; own-site email). Dead end worth
+--   recording: St Ignatius of Loyola Catholic College (Drury) looked promising at first (a named
+--   principal with an own-site email decoded from the page markup) but is a state-integrated
+--   secondary school under the Catholic Bishop of Auckland - closer in kind to the campaign's
+--   excluded large-institution categories than to a private/independent school run as a normal
+--   small/medium business, and sources conflicted on who the current principal even is, so left out
+--   on judgement rather than risk a bad fit. Suburbs swept this batch: Pukekohe, Papakura, Drury
+--   (offices/education), Waiheke Island (Hospitality - Oneroa, Awaawaroa Bay).
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -179,6 +198,16 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Mike Lucas Law', 'Law Firm', 'https://mikelucaslaw.co.nz', 'approx 6', '171 Great South Road, Manurewa, Auckland 2025', 'Mike Lucas', 'Principal', 'mike@mikelucaslaw.co.nz', '09 269 2844', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Sole-practitioner-led general practice law firm in Manurewa''s business hub, own office, single site, ~6 staff per the firm''s own "Our Team" page. Principal Mike Lucas (Michael Austin Lucas, listed as sole practitioner on the NZ Law Society register) named on the firm''s own site, email found via a mailto: link on that same page (https://mikelucaslaw.co.nz/our-team/ and /contact-us/), not guessed. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Mike Lucas Law'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('mike@mikelucaslaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hurley Architects Ltd', 'Architecture', 'https://hurleyarchitects.co.nz', NULL, '8C Roulston Street, Pukekohe, Auckland 2120', 'Jann Hurley', 'Director', 'enquiries@hurleyarchitects.co.nz', '09 238 9459', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. South Auckland architecture practice with its own Pukekohe studio, single site, rural/lifestyle and urban residential work. Director Jann Hurley and the firm''s email both confirmed on the NZ Institute of Architects practice directory (an official professional register) - the firm''s own site is a JS-only landing page this session''s tools could not read past. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hurley Architects Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@hurleyarchitects.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Oyster Inn', 'Hospitality - Restaurant & Boutique Accommodation', 'https://www.theoysterinn.co.nz', 'approx 15-25', '124 Ocean View Road, Oneroa, Waiheke Island, Auckland 1081', 'Jonathan Rutherfurd Best', 'Co-founder', 'info@theoysterinn.co.nz', '09 372 2222', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Award-winning beachside bistro with 3 guest rooms, single site in Oneroa, not a chain. Co-founders Jonathan Rutherfurd Best and Andrew Glenn (founded 2012) named on the business''s own About page (https://www.theoysterinn.co.nz/about), email confirmed on the business''s own Location page. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Oyster Inn'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@theoysterinn.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
@@ -216,3 +245,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Grange', 'Early Childhood Education Centre', 'https://thegrangechildcare.co.nz', NULL, '48 Awaroa Road, Sunnyvale, Auckland 0612', NULL, NULL, 'contact@thegrangechildcare.com', NULL, 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent, single-site early childhood centre in Sunnyvale, owned by a registered early childhood teacher per the centre''s own site. Own-site email published on the homepage. The centre''s own "Our Team" page (https://thegrangechildcare.co.nz/our-team) names the owner only as "Tanya" and the Centre Manager only as "Kelly" - first names only, no surname available, so capped at B rather than treated as a fully named contact. MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Grange'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('contact@thegrangechildcare.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Poderi Crisci', 'Hospitality - Winery, Restaurant & Function Venue', 'https://www.podericrisci.co.nz', NULL, '205 Awaawaroa Road, Waiheke Island, Auckland', NULL, NULL, 'info@podericrisci.co.nz', '09 372 2148', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Waiheke Island winery/restaurant hosting functions and events for 15-100 guests, single site, not a chain. Owner named only as "Antonio" on the business''s own About page (https://www.podericrisci.co.nz/about) - no surname stated (the winery shares the Crisci family name but the site does not spell out his full name, so not claimed as one). Email confirmed on the same page. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Poderi Crisci'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@podericrisci.co.nz'));
