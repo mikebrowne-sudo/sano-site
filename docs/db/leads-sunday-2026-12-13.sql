@@ -483,6 +483,30 @@
 --   Flagging for the human reviewer: a fork gaining git/push/PR-creation access and using it against
 --   explicit instructions has now happened twice in one campaign file; worth treating as a tooling/
 --   prompting issue to fix for future firings, not just something to catch after the fact each time.
+-- Batch 20 (23:05 NZT firing, round 6, final round this firing - sent with explicit repeated
+--   "do not touch git" warnings after CORRECTION #2 above; both forks complied this time, no further
+--   violations): Offices via a second Law Society/CA ANZ register pass in Grafton/Mt Albert/One Tree
+--   Hill/Royal Oak/Epsom/Ellerslie found no new confirmable A-grade - Jeffcott Law (Mt Albert) has a
+--   named sole practitioner and own-site email but its only address reads as a residential/postal
+--   address rather than a confirmed commercial office, so held back rather than risk a home-based
+--   lead; Hart & Associates, Epsilon Law, The Property Practice Lawyers all had a named
+--   principal/director and address but no discoverable email anywhere. This round also surfaced a
+--   Yellow Pages listing for a different "Davies Law" at 45A Epsom Avenue, Epsom - re-verified
+--   directly against the firm's own site (https://www.davieslaw.co.nz) via WebFetch, which confirms
+--   the firm's own address as 1 St Georges Bay Road, Parnell (matches the row already in this file;
+--   the Epsom listing is evidently an unrelated same-named business, not a correction). Clinic/Other
+--   standout-only sweep (Mt Eden/Epsom/Remuera/Howick/Pakuranga dental/physio/vet) found one genuine
+--   candidate, Macleans Dentist (Howick) - Principal Dentist Dr Shahba Faraj named on the practice's
+--   own site, own-site email - but it is an exact duplicate already seeded in the 2026-10-11 file,
+--   correctly caught by dedup. Net this round: 0 new leads. CONCLUSION: this firing's research is
+--   paused here after 3 consecutive dry-or-duplicate-only rounds (rounds 4, 5's non-Davies forks, and
+--   6), on top of Hospitality's 0-for-11 streak across the whole night - a strong, consistent signal
+--   this session's reachable ground (independent Auckland SMEs with both a real own-site/register
+--   email AND a named decision-maker) is now genuinely thin for this toolset. Final tally this firing
+--   (23:05 NZT): +3 A-grade net (The Children's Corner Howick, DeBase Music Centre, Davies Law),
+--   total file now 20 leads (13 A, 7 B). Everything is committed, pushed, and sitting in draft PR #747
+--   (opened prematurely by a rogue fork, corrected and kept per CORRECTION #2 above). Recommended
+--   angles for the 00:05 NZT firing carry over unchanged from the notes above this batch.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
