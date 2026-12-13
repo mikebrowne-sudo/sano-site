@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 3 | A: 1 | B: 2
+-- Total: 4 | A: 1 | B: 3
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 2 (67%) | Education: 1 (33%) | Hospitality: 0 (0%) | Clinic/Other: 0 (0%)
+--   Offices: 3 (75%) | Education: 1 (25%) | Hospitality: 0 (0%) | Clinic/Other: 0 (0%)
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -39,6 +39,29 @@
 --   managers, recruitment, insurance brokers for Offices; NZQA PTEs/tutoring for Education; function
 --   venues/boutique motels for Hospitality), plus try Kingsland/Sandringham/Mt Roskill cafes >=15
 --   staff which weren't searched directly.
+-- Batch 2 (16:20 NZT, same firing, 3 more parallel research forks: North Shore offices, NZQA
+--   PTE/language-school/tutoring education, West Auckland + North Shore hospitality): yield was thin
+--   again. North Shore offices fork found Hounsell Accounting (Birkenhead) - correctly caught as an
+--   exact duplicate already in the 12-06 file - and Mint Technology (Birkenhead MSP, founder only
+--   known by first name "Cam", no surname confirmable, so capped at B). NZQA PTE/tutoring fork found
+--   zero survivors - this niche overwhelmingly doesn't publish owner names or emails (Zest Education,
+--   Thinking2morrow, Servilles Academy, NumberWorks'nWords all dead-ended on missing/unconfirmable
+--   contact info). Hospitality fork found one borderline candidate, Bon Pinard (Birkenhead wine bar),
+--   DELIBERATELY NOT added: its email came only from a third-party tourism directory (aucklandnz.com),
+--   not the business's own site (which is JS-rendered Squarespace and unreadable via curl/WebFetch),
+--   and its owners also run two other venues on the same street (Duo Eatery, Osteria Uno) - a
+--   judgment call that this reads as a small hospitality group rather than a clean independent
+--   single-site business, so it was left out rather than stretched. Net new this batch: 1 B (Mint
+--   Technology, Birkenhead, Offices/IT-MSP). Suburbs swept: Northcote, Birkenhead, Hillcrest, Mairangi
+--   Bay, Castor Bay, Titirangi, Henderson, New Lynn, Te Atatu (function-venue angle). Beach Haven,
+--   Forrest Hill, Sunnynook, Totara Vale, Glen Eden (hospitality) got no meaningful coverage - general
+--   web search returns little suburb-specific signal there; a Google-Maps/Places-style discovery
+--   method would likely do better than this session's WebSearch/WebFetch/curl toolset for these
+--   smaller pockets. Three straight rounds averaging ~1 survivor each across ~6 forks signal this
+--   session's easy ground (independent SME offices/education/hospitality with an own-site published
+--   email) within reach of this toolset is thinning out quickly outside the already-well-mined core
+--   suburbs - next round will try a different method (NZ Companies Office director register,
+--   East/South Auckland business parks) rather than repeating general web search on more suburbs.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -56,3 +79,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Kindy Cottage', 'Early Childhood Education Centre', 'https://kindycottage.co.nz', NULL, '17 Graham Collins Drive, Windsor Park, Auckland 0632', NULL, NULL, 'info@kindycottage.co.nz', '09 478 4784', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Education. Single-site independent early childhood centre, Windsor Park/Mairangi Bay. Own-site email published on https://kindycottage.co.nz/contact. "Our Team" page returned 404 so no named owner/director could be confirmed. MX ok (Google).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Kindy Cottage'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@kindycottage.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mint Technology', 'IT Managed Services', 'https://mint.net.nz', 'approx 4-10', '48 Enterprise Street, Birkenhead, Auckland 0626', NULL, NULL, 'kiaora@mint.net.nz', NULL, 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent IT managed-services provider, single Birkenhead office. Own-site email found on https://mint.net.nz/contact. Site names the founder/CEO only as "Cam" with no confirmable surname, so capped at B rather than a fully named A-grade contact. MX ok (mxthunder).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mint Technology'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kiaora@mint.net.nz'));
