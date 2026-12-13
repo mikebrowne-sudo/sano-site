@@ -1,0 +1,18 @@
+-- Sano Sunday lead burst 2026-12-13 - review, then run in the Supabase SQL editor
+-- Each insert skips existing companies/emails.
+--
+-- SUMMARY (running totals, updated after each batch)
+-- Total: 0 | A: 0 | B: 0
+-- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
+--   Offices: 0 (0%) | Education: 0 (0%) | Hospitality: 0 (0%) | Clinic/Other: 0 (0%)
+-- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
+--   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
+--   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
+--   Pukekohe, Papakura, Takanini, Drury, Grey Lynn, Devonport, St Johns, Botany, Manukau, Mangere,
+--   Otahuhu, Papatoetoe, Onehunga, Birkenhead, Grafton, Epsom, Morningside, Rosedale, Wairau Valley,
+--   Hobsonville, Herne Bay, Gulf Harbour, Browns Bay/Milford/Glenfield (swept, mostly dead ends).
+--   This run's target: fresh suburbs not yet logged above - West Auckland (Henderson, New Lynn, Te
+--   Atatu, Glen Eden, Massey, Westgate), North Shore pockets (Northcote, Castor Bay, Mairangi Bay,
+--   Forrest Hill), East Auckland (Remuera, Kohimarama, Mission Bay, Meadowbank, Half Moon Bay,
+--   Highland Park), central (Kingsland, Sandringham, Mt Roskill, Blockhouse Bay).
+-- Batch log:
