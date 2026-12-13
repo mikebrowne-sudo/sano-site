@@ -2,10 +2,10 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 16 | A: 9 | B: 7
+-- Total: 17 | A: 10 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (63%) | Education: 4 (25%) | Hospitality: 2 (13%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is 7/16 (44%), still above the ~20% target cap. Offices is now well over its
+--   Offices: 10 (59%) | Education: 5 (29%) | Hospitality: 2 (12%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is 7/17 (41%), still above the ~20% target cap. Offices is now well over its
 --   target share (one research fork drifted off its assigned scope and added many Offices leads
 --   outside its brief - see CORRECTION note below); Hospitality is under target and Education is
 --   right on target. From here, new leads should favour Hospitality A-grade specifically, and hold
@@ -312,6 +312,34 @@
 --   accounting firms specifically (not yet exhausted) is the best use of the next firing's early
 --   budget, aiming for A-grade Offices and Education to bring the B-ratio back down, with a secondary
 --   push on genuine (non-managed, non-chain) Hospitality function venues to close the category gap.
+-- Batch 14 (21:05 NZT firing, 4 more parallel forks testing different discovery methods per the
+--   batch 13 recommendation): A-grade Hospitality in rural/coastal venues (Beachlands/Maraetai/
+--   Clevedon/Snells Beach/Algies Bay/Matakana/rural wedding venues) found zero survivors - every
+--   candidate (Remuera Golf Club, Huapai Golf Club, Songbird Retreat Matakana) had a real own-site
+--   email but no named manager, and Kauri Bay Boomrock was already a duplicate. A deeper Hibiscus
+--   Coast Offices/Education pass (recruitment, insurance, IT/MSP, surveying, marketing niches not yet
+--   tried there) also found zero A-grade - Fluker Surveying and Pixi Digital Marketing both have
+--   real own-site emails but no confirmable current named owner/director; AJG/AMI insurance and most
+--   recruitment candidates in the corridor turned out to be multi-branch chains. A follow-up attempt
+--   to upgrade Fluker/Pixi via the NZ Companies Office register, plus a fresh Three Kings/Royal
+--   Oak/One Tree Hill/Mt Wellington/Wiri Offices sweep using that register as primary discovery, also
+--   found zero - the Companies Office register is confirmed (by two independent forks now) to be a
+--   JS-rendered SPA that this sandbox's WebFetch/curl toolset cannot scrape at all, and those suburbs
+--   turned up only large multi-branch firms with no local office. The one genuine find this batch came
+--   from a different official-register method: NZQA's Auckland PTE directory, filtered by keyword,
+--   surfaced Franklin Institute of Agri-Technology (Kingseat) - 1 A-grade Education lead, Director/CEO
+--   Raj Saini confirmed consistently across the institute's own site, NZQA's own contact listing, and
+--   the Companies Office register. Most other NZQA PTE hits were multi-site trade-training chains or
+--   had unconfirmable/conflicting directorship and were skipped. Net this batch: 1 A-grade Education,
+--   0 Hospitality, 0 more Offices. Three of four forks this batch (12 total fork-rounds tonight) found
+--   zero new leads - this is a strong signal that this 21:05 NZT firing's easy-to-moderate ground is
+--   now genuinely exhausted across Offices, Education and Hospitality alike with this toolset. Next
+--   firing (23:05 NZT, fresh search budget) should try: (1) Education Counts (not yet actually tried)
+--   for ECE centre licensee names, which may out-perform NZQA's PTE-skewed directory; (2) a fresh round
+--   of plain general web search (not register-based) in suburbs not yet touched by ANY method this
+--   whole campaign - check the next firing's exclusion-list rebuild for what that leaves; (3) treat
+--   Hospitality as the hardest category this toolset can crack and consider whether the B-cap note
+--   above should be revisited once more Offices/Education A-grade supply is confirmed exhausted too.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -357,6 +385,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Happy Hearts Early Learning Centre - Red Beach Ltd', 'Early Childhood Education Centre', 'https://happyheartselc.co.nz', NULL, '6 Nga Wai Lane, Red Beach, Auckland 0932', 'Alina Cook', 'Centre Director', 'redbeach@happyheartselc.co.nz', '09 972 7745', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent family-owned early childhood centre in Red Beach (Hibiscus Coast). A 2-site operator (sister centre in Riverhead, already in this campaign under a different company name) - under the 3-site chain threshold so included. Named directors Alina Cook (Centre Director) and John Cook (Business Director), and the published email, both found on the centre''s own site (https://happyheartselc.co.nz/directors and /contact). MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Happy Hearts Early Learning Centre - Red Beach Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('redbeach@happyheartselc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Franklin Institute of Agri-Technology', 'Education - NZQA Private Training Establishment (Horticulture)', 'https://fiat.ac.nz', NULL, '760 Glenbrook Road, Kingseat, Auckland 2679', 'Raj Saini', 'Director and CEO', 'director@fiat.ac.nz', '09 236 3738', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Education. NZQA-registered Category 1 Private Training Establishment (horticulture training), single Auckland site at Kingseat/Pukekohe, NZQA current status "Confident" as of 2022. Director and CEO Dr Raj Saini named with role on the institute''s own site (https://fiat.ac.nz/our-management/ and /about-fiat/), matching the contact NZQA lists for the Auckland delivery site. Email director@fiat.ac.nz published on the same site. Linked to the Rupex Group, but that group''s other listed entity (Rupex Growtech) is an agricultural products business, not another education site, so this does not read as a multi-site education chain. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Franklin Institute of Agri-Technology'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('director@fiat.ac.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
