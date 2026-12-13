@@ -433,6 +433,42 @@
 --   Hospitality is now 0-for-6 forks across two firings tonight and ECE/trade-education is showing
 --   strong diminishing returns (2 near-misses both already duplicates), research for this firing winds
 --   down here; remaining budget goes to final verification and wrap-up.
+-- Batch 19 (23:05 NZT firing, final direct-research pass - hit the subagent nesting depth limit after
+--   round 5, so rounds 6+ were done directly rather than via parallel forks): tried 4 more fresh
+--   discovery methods for Hospitality/Offices, all either dead-ended on tooling or confirmed already-
+--   exhausted ground. (1) NZ liquor/alcohol licensing public register: Auckland Council only publishes
+--   aggregate reports and weekly "lodged application" PDFs (premises name/address only, no licensee
+--   name) - not usable as a named-contact source with this toolset. (2) Financial Service Providers
+--   Register angle for independent mortgage/insurance brokers in Remuera/Epsom/Mt Eden: every named
+--   adviser found (NZHL, Loan Market) is a franchise-network listing, correctly excluded. (3) The
+--   2degrees Auckland Business Awards finalists programme (a genuinely promising official-ish source,
+--   not yet tried) is Cloudflare-blocked (HTTP 403) to both WebFetch and curl - unscrapable. (4) A
+--   direct Hospitality search surfaced Fantail & Turtle (Smales Farm, Takapuna) - real single-site
+--   600-capacity bar/eatery/functions venue, own-site email hello@fantailandturtle.co.nz, MX ok - but
+--   it is an exact duplicate already present in the unmerged 2026-11-22, 11-29 and 12-06 branch files
+--   (correctly caught by dedup; its own "Our Story" page names co-founders only as "Travis" and "Troy"
+--   by first name anyway, so B at best even if it weren't a duplicate). Also checked: Numero Recruitment
+--   (Parnell) - named MD sourced only from a stale 2019 document, current site unreachable (HTTP 503),
+--   not confirmable; several Parnell/Ellerslie law/accounting firms (Parnell Legal, JDW Chartered
+--   Accountants, Carter & Associates, Walthall Ward) had a named register entry or address but no
+--   discoverable email anywhere. CONCLUSION for this 23:05 NZT firing: research is paused here. Net new
+--   leads this firing: 3 A-grade (The Children's Corner Howick, DeBase Music Centre, Davies Law) across
+--   ~12 research attempts (forks + direct), a much lower hit rate than this firing's first two rounds -
+--   consistent with the 21:05 firing's own conclusion that this campaign's easy-to-moderate ground is
+--   thinning out fast for this toolset. RECOMMENDED ANGLES FOR THE 00:05 NZT FIRING (the last one before
+--   the 00:55 wrap-up deadline): (1) Hospitality is now effectively exhausted across ~11 forks/attempts
+--   tonight and 2 firings total with only 1 new A-grade all night (The Oyster Inn, since removed) - if
+--   A-grade supply stays at zero, consider revisiting the B-cap guidance with the human reviewer rather
+--   than continuing to burn budget there; (2) Offices/Education remain the most productive categories -
+--   the NZ Law Society register + firm's-own-site-for-email combo (which found Davies Law) is worth
+--   repeating in fresh suburbs (Grafton, Mt Albert, One Tree Hill, Royal Oak not yet tried this way);
+--   (3) official registers that are confirmed UNSCRAPABLE by this sandbox's tooling and should not be
+--   retried: NZ Companies Office director search, Education Counts ECE licensee directory, NZ liquor
+--   licensing register, 2degrees Auckland Business Awards finalists page (all Cloudflare/JS-blocked);
+--   (4) the current file's B-grade share is 7/20 (35%), still above the ~20% cap - keep prioritizing
+--   A-grade only, and note that 5 B candidates are sitting deliberately held-back (Orakei Bay,
+--   Sculptureum, Waves Motel, Baldry + Sanford from batch 13, and Albert's Post from batch 17) available
+--   if the ratio needs reassessing with the human reviewer.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
