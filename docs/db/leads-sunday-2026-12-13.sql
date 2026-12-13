@@ -2,13 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 16 | A: 7 | B: 9
+-- Total: 17 | A: 8 | B: 9
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 8 (50%) | Education: 3 (19%) | Hospitality: 5 (31%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is currently 9/16 (56%), still above the ~20% target cap. Hospitality is well
---   over its target share. Next batches should keep prioritising A-grade Offices and Education and
---   should hold off on more Hospitality/B-grade leads unless genuinely standout, to bring the file
---   back into balance before this firing wraps up.
+--   Offices: 9 (53%) | Education: 3 (18%) | Hospitality: 5 (29%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is currently 9/17 (53%), still above the ~20% target cap. Hospitality is over
+--   its target share. This 21:05 NZT firing's WebSearch tool budget was exhausted partway through
+--   batch 11 (hard per-turn limit, not something this session can lift) - remaining work this firing
+--   is WebFetch/curl-only verification of leads already partly found, which sharply limits discovery
+--   of brand-new candidates. The next firing (23:05 NZT) should get a fresh search budget and should
+--   keep prioritising A-grade Offices and Education, and hold off on more Hospitality/B-grade unless
+--   genuinely standout.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -217,6 +220,24 @@
 --   Julliette Henderson, named via a 2023 local news article) and Sandringham Law / Michael Hong & Co
 --   / Purcell Elizabeth (small Sandringham/Mt Roskill law practices) all had real addresses but either
 --   a non-resolving domain or no discoverable email at all, so skipped.
+-- Batch 11 (21:05 NZT firing, continuing): tried property management and small
+--   engineering/surveying/planning consultancies in fresh suburbs via general search plus the ACENZ
+--   member directory (an official professional register, same approach that worked for NZIA
+--   earlier). Added 1 A-grade Offices (Isle Land Planning, Waiheke Island - Director/Principal
+--   Planner Wendy Baverstock named on the firm's own About Us page, email confirmed on the firm's own
+--   Contact page). This session's WebSearch tool then hit its per-turn call budget mid-batch (a hard
+--   platform limit, confirmed by testing it again) - oracleproperty.co.nz (Managing Director Mike
+--   Cavanagh, own-site personal email) was found and then correctly discarded because the firm
+--   publishes no street address at all and only a personal mobile number, reading as a mobile/
+--   home-based operation rather than a fixed office; Adam Mackenzie Consulting (Mt Eden, sole
+--   practitioner structural engineer, ACENZ-listed) had no discoverable email or website link even
+--   in the ACENZ record's raw page source. From this point in the 21:05 NZT firing, research is
+--   WebFetch/curl-only (verifying specific known sites), since no new WebSearch calls succeed -
+--   this sharply limits finding genuinely new candidates, so the remainder of this firing's batches
+--   will likely be thin. Recommend the 23:05 NZT firing (fresh tool budget) re-run general web search
+--   for Offices/Education in suburbs not yet exhausted: Flat Bush/Ormiston town centre retail strip,
+--   Three Kings/Royal Oak (offices angle only - hospitality/education already tried), and a second
+--   pass at the NZ Law Society and NZIA/ACENZ registers filtered to suburbs not yet checked this way.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -247,6 +268,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Rent House', 'Property Management', 'https://renthouse.nz', 'approx 15', 'Westfield Manukau, Level 1, 5 Leyton Way, Manukau, Auckland 2104', 'Pat Premnath', 'Managing Director', 'info@renthouse.nz', '0800 900 111', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent residential property management company, own office in Manukau, single site, approx 15 staff per the firm''s own "Meet the Team" page (https://renthouse.nz/about-us/team), which also names Managing Director Pat Premnath. Email was Cloudflare-obfuscated on the Contact page and decoded directly from the page''s own data-cfemail markup, not guessed. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Rent House'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@renthouse.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Isle Land Planning', 'Resource Management & Planning Consultancy', 'https://www.isleland.co.nz', NULL, '4 Waitai Road, Ostend, Waiheke Island, Auckland', 'Wendy Baverstock', 'Director/Principal Planner', 'info@isleland.co.nz', '09 372 2757', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent resource management/planning consultancy, own office on Waiheke Island, single site, operating since 2006. Director/Principal Planner Wendy Baverstock named on the firm''s own About Us page (https://isleland.co.nz/about-us), email confirmed on the firm''s own Contact page. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Isle Land Planning'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@isleland.co.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'The Oyster Inn', 'Hospitality - Restaurant & Boutique Accommodation', 'https://www.theoysterinn.co.nz', 'approx 15-25', '124 Ocean View Road, Oneroa, Waiheke Island, Auckland 1081', 'Jonathan Rutherfurd Best', 'Co-founder', 'info@theoysterinn.co.nz', '09 372 2222', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Award-winning beachside bistro with 3 guest rooms, single site in Oneroa, not a chain. Co-founders Jonathan Rutherfurd Best and Andrew Glenn (founded 2012) named on the business''s own About page (https://www.theoysterinn.co.nz/about), email confirmed on the business''s own Location page. MX ok (Microsoft 365).'
