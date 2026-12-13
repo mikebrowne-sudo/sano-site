@@ -2,9 +2,14 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 14 | A: 6 | B: 8
+-- Total: 15 | A: 6 | B: 9
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (50%) | Education: 2 (14%) | Hospitality: 5 (36%) | Clinic/Other: 0 (0%)
+--   Offices: 7 (47%) | Education: 3 (20%) | Hospitality: 5 (33%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is currently 9/15 (60%), well above the ~20% target cap. Offices is slightly
+--   over its target share and Hospitality is well over; Education and Clinic/Other are under. Next
+--   batches should prioritise A-grade Offices and Education specifically and should NOT add more
+--   Hospitality or B-grade leads unless they are genuinely strong, to bring the file back into
+--   balance before this firing wraps up.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -178,6 +183,30 @@
 --   small/medium business, and sources conflicted on who the current principal even is, so left out
 --   on judgement rather than risk a bad fit. Suburbs swept this batch: Pukekohe, Papakura, Drury
 --   (offices/education), Waiheke Island (Hospitality - Oneroa, Awaawaroa Bay).
+-- Batch 9 (21:05 NZT firing, continuing): deliberately pushed Education after the mix note above -
+--   tried driving schools, dance/music/cookery schools, PTEs (NZQA register), yoga/pilates studios.
+--   Almost everything dead-ended on the usual pattern (phone-only solo operators, or named owners
+--   only via stale press). One genuine fresh find: Good From Scratch Cookery School (Muriwai) - a
+--   real single-site cookery school/function venue with its own-site email. Owners Michael and
+--   Belinda Van de Elzen are well known publicly (he is a NZ TV chef) but named only via press
+--   profiles, not the school's own site, so capped at B per the same precedent as Fabric Cafe Bistro
+--   and Hallertau. Dead ends worth recording: Kauri Bay (Clevedon function venue) turned out to be an
+--   exact duplicate already in the 2026-11-29 file (correctly caught by the dedup grep - the earlier
+--   run had actually found the named Managing Director Ollie Ormond on the venue's own site, so the
+--   existing row is already A-grade); Eliette's Music Academy has 5 Auckland campuses so is a chain
+--   under the 3-site rule; "We Are Loud" music school is a charitable trust whose named CEO (Jo
+--   Kelsey) and own-domain email are genuine but the only address found is the Trust's registered
+--   address, not a confirmed teaching studio, so left out rather than risk a bad address; Auckland
+--   English Academy shares one CBD building (the ICL Education Centre) with several partner schools
+--   under one larger education group - closer to the excluded big-institution pattern than an
+--   independent small business, so skipped; every independent driving school, dance studio and music
+--   tutor checked had no discoverable email, only phone or a booking/contact form. Mitchell Stout
+--   Dodd Architects and Megan Edwards Architects (both chased as Offices candidates in Titirangi/
+--   Green Bay) turned out to have no publishable email either (the former's office is actually in
+--   Devonport, already swept; the latter looks like a possible home studio with two personal mobiles
+--   only). As flagged in the summary note above, the file is now overweight on B-grade and
+--   Hospitality - the next batch should hold off on more Hospitality/B-grade unless truly standout
+--   and focus hard on A-grade Offices and Education.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -250,3 +279,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Poderi Crisci', 'Hospitality - Winery, Restaurant & Function Venue', 'https://www.podericrisci.co.nz', NULL, '205 Awaawaroa Road, Waiheke Island, Auckland', NULL, NULL, 'info@podericrisci.co.nz', '09 372 2148', 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Waiheke Island winery/restaurant hosting functions and events for 15-100 guests, single site, not a chain. Owner named only as "Antonio" on the business''s own About page (https://www.podericrisci.co.nz/about) - no surname stated (the winery shares the Crisci family name but the site does not spell out his full name, so not claimed as one). Email confirmed on the same page. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Poderi Crisci'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@podericrisci.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Good From Scratch Cookery School', 'Education - Culinary Training School', 'https://goodfromscratch.co.nz', NULL, '376 Taiapa Road, Muriwai, Auckland', NULL, NULL, 'info@goodfromscratch.co.nz', NULL, 'sunday-burst-2026-12-13', 'B', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent cookery school and events venue in Muriwai, single site, own premises. Owners Michael and Belinda Van de Elzen named only via press coverage (he is a well-known NZ TV chef), not the school's own site, so capped at B. Own-site email confirmed on the Contact page (https://goodfromscratch.co.nz/contact). MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Good From Scratch Cookery School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@goodfromscratch.co.nz'));
