@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 18 | A: 11 | B: 7
+-- Total: 19 | A: 12 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (56%) | Education: 6 (33%) | Hospitality: 2 (11%) | Clinic/Other: 0 (0%)
+--   Offices: 10 (53%) | Education: 7 (37%) | Hospitality: 2 (11%) | Clinic/Other: 0 (0%)
 -- NOTE: B-grade share is 7/17 (41%), still above the ~20% target cap. Offices is now well over its
 --   target share (one research fork drifted off its assigned scope and added many Offices leads
 --   outside its brief - see CORRECTION note below); Hospitality is under target and Education is
@@ -391,6 +391,29 @@
 --   Hospitality attempt via a different method (boutique accommodation, untested suburbs for
 --   restaurants/bars specifically, independent golf/bowling-club function venues) before concluding
 --   whether Hospitality is genuinely exhausted for tonight.
+-- Batch 17 (23:05 NZT firing, round 2: Education non-ECE niches, Hospitality different method):
+--   Education found 1 more A-grade: DeBase Music Centre (Morningside) - sole owner/centre manager
+--   Secia Xu named with role on the business's own About Us page, own-site email, MX ok, single site,
+--   no franchise indicators. Dead ends: Languages International has a named MD but reads as a large,
+--   possibly multi-campus-adjacent language school so not pursued; several driving schools/dance
+--   studios/tutoring centres found with real premises but no on-site named owner (DanceEffects' owner
+--   name came only from a search snippet, not confirmable on the business's own Cloudflare-blocked
+--   site, so correctly skipped rather than treated as confirmed). Hospitality fork tried boutique
+--   accommodation, fresh restaurant/bar suburbs (Mt Albert, Three Kings, Royal Oak, One Tree Hill) and
+--   independent golf/bowling clubs as a new venue category: golf clubs confirmed as already-exhausted
+--   ground (Pupuke Golf Club was an exact duplicate already in the 2026-07-05 seed file); bowling
+--   clubs hit a new but equally dead-end pattern (own sites publish no email, third-party Bowls NZ
+--   directory listings conflict with each other on phone numbers/manager names, too unresolved to use).
+--   One standout-but-B candidate surfaced - Albert's Post (Mt Albert craft beer bar/eatery, own-site
+--   hello@ email, MX ok via Microsoft 365, dedup-clean) - owners Steve and Anna Gough are named only
+--   via a Denizen press profile, not the business's own site, so not promotable to A. DELIBERATELY
+--   HELD BACK rather than added, same reasoning as the 4 B candidates held back in batch 13: the
+--   file's B-grade share (7/19, 37%) is already well above the ~20% cap, so adding more B without a
+--   matching A doesn't help. Available to add later if Hospitality A-grade supply stays this thin and
+--   the ratio needs reassessing. Clubs (both golf and bowling) are now confirmed a dead-end venue
+--   category for this toolset - recommend not sending further forks there. With Hospitality now 5
+--   dry-or-B-only rounds in a row across two firings, the next round leans into Offices/Education
+--   (both historically higher-yield for this toolset) rather than a 3rd Hospitality attempt in a row.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -446,6 +469,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Children''s Corner Howick', 'Early Childhood Education Centre (Montessori)', 'https://thechildrenscorner.co.nz', 'approx 7', '30 Cook Street, Howick, Auckland 2014', 'Diane Cornelius', 'Centre Owner', 'thechildrenscornerhowick@gmail.com', '09 533 0397', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent, family-owned Montessori ECE centre in Howick since 2007, single site, explicitly states on its own site it is "not part of a chain". Co-owners Diane Cornelius and Baz Cornelius both named with role on the centre''s own Our Teachers page (https://thechildrenscorner.co.nz/our-teachers/). Email was Cloudflare-obfuscated on the Contact page (https://thechildrenscorner.co.nz/contact-us/) and decoded directly from the page''s own data-cfemail markup, not guessed - a gmail address, but the one the business itself publishes. MX ok (Google).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Children''s Corner Howick'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('thechildrenscornerhowick@gmail.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'DeBase Music Centre', 'Education - Music School', 'https://www.debasestudio.co.nz', NULL, '31B Taylors Road, Morningside, Auckland 1025', 'Secia Xu', 'Owner and Centre Manager', 'info@debasestudio.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent single-site music school/tutoring centre in Morningside, own premises, no franchise/parent-company indicators found. Owner and Centre Manager Secia Xu named with role on the business''s own About Us page (https://www.debasestudio.co.nz/about-us), published email on the same site. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('DeBase Music Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@debasestudio.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
