@@ -340,6 +340,34 @@
 --   whole campaign - check the next firing's exclusion-list rebuild for what that leaves; (3) treat
 --   Hospitality as the hardest category this toolset can crack and consider whether the B-cap note
 --   above should be revisited once more Offices/Education A-grade supply is confirmed exhausted too.
+-- Batch 15 (21:05 NZT firing, final fork this firing): tried Education Counts' licensed-ECE-service
+--   directory as a fresh official-register discovery method - it is Cloudflare-protected and returns
+--   a JS challenge page to both WebFetch and curl, so it is confirmed unscrapable with this toolset
+--   (same failure as the NZ Companies Office register earlier tonight). Fallback general search in
+--   Warkworth/Matakana/Titirangi-Green Bay (ECE angle specifically) found zero A-grade: every
+--   independent ECE centre checked either publishes no email at all (phone/enquiry-form only -
+--   Natures Nest ELC, Tiny Explorers ELC, both Warkworth) or has no confirmable named owner (Learning
+--   Edge Montessori Preschool, Titirangi - real own-site gmail address but the only name anywhere is a
+--   first name in a parent testimonial, so B at best and held back per the B-cap note). Net: 0 new
+--   leads. PAUSING ACTIVE RESEARCH for this 21:05 NZT firing here - 5 of the last 6 forks this firing
+--   found zero new A-grade leads, and both official registers tried as alternative discovery methods
+--   (NZ Companies Office, Education Counts) are now confirmed unscrapable by this sandbox's tooling,
+--   matching the exact dry-streak pattern the 16:05 NZT firing hit before it paused. Everything found
+--   and verified this firing (batches 13-15: 4 new A-grade - Martin and Parker Law, First Rate
+--   Mortgages, Happy Hearts Red Beach, Franklin Institute of Agri-Technology - plus a correction that
+--   removed 5 bad leads a drifted fork had added) is committed and pushed. Recommended angles for the
+--   23:05 NZT firing (fresh tool/search budget): (1) plain general web search (not register-based,
+--   both official registers tried tonight are dead ends for this toolset) in suburbs not yet touched
+--   by ANY method across the whole multi-week campaign - rebuild the exclusion list first and diff
+--   against every suburb name mentioned in this file's summary/batch history to find real gaps; (2)
+--   the B-grade ratio is still 7/17 (41%), well above the ~20% cap - prioritize A-grade only, and the
+--   4 held-back B candidates from batch 13 (Orakei Bay, Sculptureum, Waves Motel, Baldry + Sanford)
+--   plus Learning Edge Montessori from this batch remain available if A-grade supply stays this thin;
+--   (3) Hospitality remains under its target share (2/17, 12%) and is the hardest category to crack
+--   with named contacts - worth a specifically different approach (e.g. direct outreach-ready venue
+--   lists from event-planning directories, or accepting that genuine single-owner Hospitality
+--   businesses with a named contact may simply be rare in Auckland's web presence and leaning harder
+--   on Offices/Education instead).
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
