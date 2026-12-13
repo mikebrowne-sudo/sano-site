@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 24 | A: 17 | B: 7
+-- Total: 25 | A: 18 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 13 (54%) | Education: 7 (29%) | Hospitality: 3 (12.5%) | Clinic/Other: 1 (4%)
+--   Offices: 14 (56%) | Education: 7 (28%) | Hospitality: 3 (12%) | Clinic/Other: 1 (4%)
 -- NOTE: B-grade share is 7/17 (41%), still above the ~20% target cap. Offices is now well over its
 --   target share (one research fork drifted off its assigned scope and added many Offices leads
 --   outside its brief - see CORRECTION note below); Hospitality is under target and Education is
@@ -513,14 +513,25 @@
 --   a Wairau Valley address while the NZQA register gives a conflicting Takapuna address for the same
 --   provider, and NZQA's "Contact" entry carries no stated role/title - held back on the same
 --   unresolved-address-conflict caution as Archifact Architecture earlier in this file); Our Family
---   Early Learning Sunnynook (owner named only as "Debby", first name only, so B at best). Updated
---   totals this batch: +4 A-grade net, file now 24 leads (17 A, 7 B). Category mix after this batch:
---   Offices 13 (54%), Education 7 (29%), Hospitality 3 (12.5%), Clinic/Other 1 (4%) - still Offices-
---   heavy relative to the 40% target but closer than before, Hospitality and Clinic/Other both moved
---   off their worst extremes. B-grade share now 7/24 (29%), down from 35% purely by the A-grade
---   denominator growing (no new B added this batch - the B-cap note from earlier firings still holds).
---   This is the last firing before the 00:55 NZT wrap-up deadline; everything in this batch is
---   committed, pushed, and the summary/PR below reflects the final state for human review.
+--   Early Learning Sunnynook (owner named only as "Debby", first name only, so B at best). A second
+--   research pass (still direct, no forks) tried restaurants via the same "owner-chef" angle again
+--   (The French Café/Anise - Sid Sahrawat runs multiple venues, excluded as before; Web Widgets Ltd/
+--   Website World, Grey Lynn - a named founder, Reuben Jackson, is well attested by third parties but
+--   not confirmed on the company's own site, and the only own-site email found was on a differently-
+--   branded domain, so left out) and law firms in fresh suburbs via the NZ Law Society register, which
+--   found a 5th new A-grade: The Small Law Firm Limited (Mt Albert) - Director Peter Small confirmed via
+--   the Law Society register at the same address the firm's own Squarespace site gives (resolving a
+--   stale/conflicting Royal Oak address from an unrelated directory), own-site email. Boutique
+--   accommodation (Harbour View Cottage, Franklin 38) was tried again for Hospitality but both read as
+--   home-based (B&B behind/within the owner's own house), so correctly excluded under the hard
+--   home-based rule rather than stretched. Updated totals this batch: +5 A-grade net, file now 25 leads
+--   (18 A, 7 B). Category mix after this batch: Offices 14 (56%), Education 7 (28%), Hospitality 3
+--   (12%), Clinic/Other 1 (4%) - still Offices-heavy relative to the 40% target but Hospitality and
+--   Clinic/Other both moved off their worst extremes from earlier tonight. B-grade share now 7/25
+--   (28%), down from 35% purely by the A-grade denominator growing (no new B added this batch - the
+--   B-cap note from earlier firings still holds). This is the last firing before the 00:55 NZT
+--   wrap-up deadline; everything in this batch is committed, pushed, and the summary/PR below reflects
+--   the final state for human review.
 -- Batch 20 (23:05 NZT firing, round 6, final round this firing - sent with explicit repeated
 --   "do not touch git" warnings after CORRECTION #2 above; both forks complied this time, no further
 --   violations): Offices via a second Law Society/CA ANZ register pass in Grafton/Mt Albert/One Tree
@@ -630,6 +641,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Vemo IT Solutions', 'IT Managed Services', 'https://vemo.co.nz', NULL, 'Level 2, 10 Manukau Road, Epsom, Auckland 1023', 'Ahmed Al-joubory', 'Founder and Managing Director', 'enquire@vemo.co.nz', '09 306 6600', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent IT managed-services provider with its own Epsom office, single site (started as KDB IT Consulting in Newmarket in 2007, moved to Parnell in 2013, now Epsom), not a franchise. Founder and Managing Director Ahmed Al-joubory named with role on the firm''s own "Who We Are" leadership page (https://vemo.co.nz/?p=1217), which also publishes the email enquire@vemo.co.nz. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Vemo IT Solutions'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('enquire@vemo.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Small Law Firm Limited', 'Law Firm - Property Law', 'https://www.smalllawfirm.co.nz', NULL, '821 New North Road, Mt Albert, Auckland 1025', 'Peter Small', 'Director', 'peter@smalllawfirm.co.nz', '09 846 7200', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent single-site property-law practice in Mt Albert, own office, not a chain. Director Peter John Small confirmed via the NZ Law Society register (an official professional register) at the same New North Road address the firm''s own site gives, resolving a conflicting Royal Oak address seen on an unrelated third-party directory. Email peter@smalllawfirm.co.nz published directly on the firm''s own site (https://www.smalllawfirm.co.nz), not guessed. MX ok (Google Workspace).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Small Law Firm Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('peter@smalllawfirm.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
