@@ -2,14 +2,13 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 15 | A: 6 | B: 9
+-- Total: 16 | A: 7 | B: 9
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (47%) | Education: 3 (20%) | Hospitality: 5 (33%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is currently 9/15 (60%), well above the ~20% target cap. Offices is slightly
---   over its target share and Hospitality is well over; Education and Clinic/Other are under. Next
---   batches should prioritise A-grade Offices and Education specifically and should NOT add more
---   Hospitality or B-grade leads unless they are genuinely strong, to bring the file back into
---   balance before this firing wraps up.
+--   Offices: 8 (50%) | Education: 3 (19%) | Hospitality: 5 (31%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is currently 9/16 (56%), still above the ~20% target cap. Hospitality is well
+--   over its target share. Next batches should keep prioritising A-grade Offices and Education and
+--   should hold off on more Hospitality/B-grade leads unless genuinely standout, to bring the file
+--   back into balance before this firing wraps up.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06), per their summary blocks -
 --   avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket, Howick, Eden
 --   Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings, Panmure, Glen Innes,
@@ -207,6 +206,17 @@
 --   only). As flagged in the summary note above, the file is now overweight on B-grade and
 --   Hospitality - the next batch should hold off on more Hospitality/B-grade unless truly standout
 --   and focus hard on A-grade Offices and Education.
+-- Batch 10 (21:05 NZT firing, continuing): acted on that note - pushed Offices specifically
+--   (property management, which this campaign hadn't targeted directly yet) across Mt Eden,
+--   Albany, Manukau, Kingsland/Sandringham/Mt Roskill. Added 1 A-grade Offices (The Rent House,
+--   Manukau - a genuine small-to-mid property management company, ~15 named staff on its own "Meet
+--   the Team" page including Managing Director Pat Premnath, own-site email decoded from Cloudflare
+--   email-protection markup on the Contact page). Dead ends: First Hand Property Management (Mt
+--   Eden) explicitly calls its premises "our home office" on its own site, so excluded as home-based
+--   per the hard rule even though it had a usable email; Your Property Manager (Albany, owner
+--   Julliette Henderson, named via a 2023 local news article) and Sandringham Law / Michael Hong & Co
+--   / Purcell Elizabeth (small Sandringham/Mt Roskill law practices) all had real addresses but either
+--   a non-resolving domain or no discoverable email at all, so skipped.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -232,6 +242,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Hurley Architects Ltd', 'Architecture', 'https://hurleyarchitects.co.nz', NULL, '8C Roulston Street, Pukekohe, Auckland 2120', 'Jann Hurley', 'Director', 'enquiries@hurleyarchitects.co.nz', '09 238 9459', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. South Auckland architecture practice with its own Pukekohe studio, single site, rural/lifestyle and urban residential work. Director Jann Hurley and the firm''s email both confirmed on the NZ Institute of Architects practice directory (an official professional register) - the firm''s own site is a JS-only landing page this session''s tools could not read past. MX ok (Microsoft 365).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Hurley Architects Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@hurleyarchitects.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Rent House', 'Property Management', 'https://renthouse.nz', 'approx 15', 'Westfield Manukau, Level 1, 5 Leyton Way, Manukau, Auckland 2104', 'Pat Premnath', 'Managing Director', 'info@renthouse.nz', '0800 900 111', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent residential property management company, own office in Manukau, single site, approx 15 staff per the firm''s own "Meet the Team" page (https://renthouse.nz/about-us/team), which also names Managing Director Pat Premnath. Email was Cloudflare-obfuscated on the Contact page and decoded directly from the page''s own data-cfemail markup, not guessed. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Rent House'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@renthouse.nz'));
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'The Oyster Inn', 'Hospitality - Restaurant & Boutique Accommodation', 'https://www.theoysterinn.co.nz', 'approx 15-25', '124 Ocean View Road, Oneroa, Waiheke Island, Auckland 1081', 'Jonathan Rutherfurd Best', 'Co-founder', 'info@theoysterinn.co.nz', '09 372 2222', 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Hospitality. Award-winning beachside bistro with 3 guest rooms, single site in Oneroa, not a chain. Co-founders Jonathan Rutherfurd Best and Andrew Glenn (founded 2012) named on the business''s own About page (https://www.theoysterinn.co.nz/about), email confirmed on the business''s own Location page. MX ok (Microsoft 365).'
