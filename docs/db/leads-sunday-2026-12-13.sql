@@ -2,9 +2,9 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 19 | A: 12 | B: 7
+-- Total: 20 | A: 13 | B: 7
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (53%) | Education: 7 (37%) | Hospitality: 2 (11%) | Clinic/Other: 0 (0%)
+--   Offices: 11 (55%) | Education: 7 (35%) | Hospitality: 2 (10%) | Clinic/Other: 0 (0%)
 -- NOTE: B-grade share is 7/17 (41%), still above the ~20% target cap. Offices is now well over its
 --   target share (one research fork drifted off its assigned scope and added many Offices leads
 --   outside its brief - see CORRECTION note below); Hospitality is under target and Education is
@@ -414,6 +414,25 @@
 --   category for this toolset - recommend not sending further forks there. With Hospitality now 5
 --   dry-or-B-only rounds in a row across two firings, the next round leans into Offices/Education
 --   (both historically higher-yield for this toolset) rather than a 3rd Hospitality attempt in a row.
+-- Batch 18 (23:05 NZT firing, rounds 3-5): round 3 (Education trade/private schools, standout-only
+--   Offices, Hospitality fresh ground) came back completely dry across all 3 forks - Titirangi Rudolf
+--   Steiner School was a genuine find but an exact duplicate already in the unmerged 2026-11-29 file;
+--   everything else had no full-named on-site contact or no email at all. Round 4 (2 more ECE forks,
+--   North Shore and South/West) was also fully dry - Caterpillar Kids ELC (Sandringham) was a strong
+--   find (named Centre Director, own-site email) but an exact duplicate already in the unmerged
+--   2026-12-06 file. That's 5 of the last 6 forks (rounds 3-4) finding zero new leads, a clear dry-
+--   streak signal matching the pattern noted elsewhere in this file. Round 5 tried a fresh method -
+--   the NZ Law Society register plus a CA ANZ/Xero-advisor search for small single-site law/accounting
+--   firms in Parnell/Mt Eden/Epsom/Ellerslie/Grafton - and found 1 standout A-grade: Davies Law
+--   (Parnell), founder Stephen Davies named on the firm's own homepage ("Stephen founded the firm...
+--   and has led it ever since"), email law@davieslaw.co.nz confirmed via the firm's own schema.org
+--   LegalService markup, single site, small team. Dead ends: Parnell Legal (director named on the Law
+--   Society register but no discoverable website/email anywhere); JDW Chartered Accountants, Carter &
+--   Associates, Walthall Ward (all Ellerslie accounting practices with an address/phone but no
+--   discoverable email). Net this batch (rounds 3-5): 1 new A-grade Offices (Davies Law). Given
+--   Hospitality is now 0-for-6 forks across two firings tonight and ECE/trade-education is showing
+--   strong diminishing returns (2 near-misses both already duplicates), research for this firing winds
+--   down here; remaining budget goes to final verification and wrap-up.
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'No Brainer Creative', 'Marketing/Creative Agency', 'https://nobrainer.co.nz', 'approx 5', '2/86 Gloria Ave, Te Atatu Peninsula, Auckland 0610', 'Darsh Maisuriya', 'Director and Growth Strategist', 'hello@nobrainer.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Small independent Auckland creative/marketing agency, own office in Te Atatu Peninsula (not co-working), founded 2017, single site. Named Director Darsh Maisuriya and the published email hello@nobrainer.co.nz both found on the firm''s own contact page (https://nobrainer.co.nz/contact). MX ok (Google Workspace).'
@@ -474,6 +493,11 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'DeBase Music Centre', 'Education - Music School', 'https://www.debasestudio.co.nz', NULL, '31B Taylors Road, Morningside, Auckland 1025', 'Secia Xu', 'Owner and Centre Manager', 'info@debasestudio.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Education. Independent single-site music school/tutoring centre in Morningside, own premises, no franchise/parent-company indicators found. Owner and Centre Manager Secia Xu named with role on the business''s own About Us page (https://www.debasestudio.co.nz/about-us), published email on the same site. MX ok (Google Workspace).'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('DeBase Music Centre'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@debasestudio.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Davies Law', 'Law Firm', 'https://www.davieslaw.co.nz', NULL, '1 St Georges Bay Road, Parnell, Auckland 1052', 'Stephen Davies', 'Founder', 'law@davieslaw.co.nz', NULL, 'sunday-burst-2026-12-13', 'A', 'new', '[Sunday burst 2026-12-13] Category: Offices. Independent single-site Auckland legal practice (over 40 years'' history, known until 1995 as Davies Orr & Co), own office in Parnell, small dedicated team - not a chain. Founder Stephen Davies named with role directly on the firm''s own homepage (https://www.davieslaw.co.nz), which states he "has led it ever since" founding and still works directly with clients. Email law@davieslaw.co.nz confirmed via the firm''s own schema.org LegalService structured-data markup on the same page, not guessed. MX ok (Microsoft 365).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Davies Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('law@davieslaw.co.nz'));
 
 -- ===== B-GRADE (no named contact / directory-only email) =====
 
