@@ -2,9 +2,46 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 50 | A: 29 | B: 21
+-- Total: 56 | A: 35 | B: 21
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 21 (42%) | Education: 12 (24%) | Hospitality: 10 (20%) | Clinic/Other: 7 (14%)
+--   Offices: 24 (43%) | Education: 13 (23%) | Hospitality: 12 (21%) | Clinic/Other: 7 (13%)
+-- Batch 17 (23:05 NZT firing, resuming this file - 3 parallel research forks, all A-grade-only and
+--   all given direct grep access to the cross-branch exclusion corpus (built fresh this firing from
+--   every unmerged Sunday-leads branch + all merged seed files, not just the current file) before
+--   spending any verification time: Education via untried niches (tutoring/exam-prep, vocational
+--   training, music schools), Hospitality via untried niches (independent bars/pubs/breweries,
+--   function/event venues, larger bakeries), Offices via untried niches (patent/IP attorneys, land/
+--   building surveyors & BCA consultants, translation agencies, one more careful customs-broker
+--   pass): a deliberately A-grade-only push to bring the B-ratio down (was 42%, now 38%). 6 net new A
+--   adds, every one independently re-verified by this session via its own WebFetch/curl + MX lookup
+--   before being added (not taken on a fork's word): Auckland Drum Studio (Eden Terrace, Principal
+--   Tutor & Director Callum Goldie), Ansari Consulting & Project Management Ltd (Hillsborough,
+--   structural-engineering/PS1-PS4 certifying firm, MD Idris Ansari), Cedar Tree Building Consultants
+--   Ltd (CBD, building-code-compliance consultancy, 4 co-equal Directors named together with title on
+--   own /directors page), ASJ Property Consultancy Ltd (Takapuna, building-surveying/passive-fire
+--   consultancy, Director Jake Woolgar - email was Cloudflare-hex-obfuscated on the firm's own site,
+--   independently decoded byte-for-byte by this session rather than trusted on the fork's partial
+--   decode), Galbraith's Alehouse (Grafton, independent brewpub, Founder Keith Galbraith), Stonyridge
+--   Vineyard (Waiheke Island, boutique winery/function venue, Owner Stephen White). ONE candidate was
+--   investigated and deliberately DROPPED despite a clean-looking report: We Are Loud Music School
+--   (Glen Eden) - independently re-verified name/role/email/MX all genuine, but a direct fetch of the
+--   venue's own Contact page found the published address is explicitly "Visit us (by appointment
+--   only)" with no confirmation it's an actual teaching studio (two entities - "We Are Loud Studio"
+--   and "We Are Loud Charitable Trust" - share the site and it's unclear which one uses that address)
+--   - this exact business was already flagged with this exact concern in an earlier unmerged branch's
+--   notes (found via the exclusion-corpus grep), so the standing caution was honoured rather than
+--   re-added on a second fork's independent-looking pass. Patent/IP attorneys, translation agencies,
+--   tutoring/exam-prep centres and vocational training (security/real-estate/barista/first-aid/beauty)
+--   all confirmed DRY at the strict A-grade bar - drop these specific niches from future bursts unless
+--   relaxed to allow B-grade. Customs brokers/freight forwarders confirmed dry a second time (this
+--   time with an extra-careful pass specifically hunting for a named Branch Manager/Director) - the
+--   two genuine finds (Freight Direct Ltd, Jenners Worldwide Freight) were both already in the
+--   exclusion corpus from a prior week. All 4 categories are now within 1-2 points of target share -
+--   the file is in excellent balance. Next batch: the B-grade ratio (38%) is still above the ~20% cap
+--   so keep pushing A-grade-only; genuinely fresh untried ground is now very thin campaign-wide (see
+--   every batch's dry-niche notes below) - worth trying land surveying (general, not just BCA) and
+--   independent veterinary/physio one more time if a standout surfaces, or simply treating the file as
+--   in good shape to hand to the human reviewer given how dry most remaining angles are proving.
 -- Batch 16 (21:05 NZT firing, continuing - 2 final parallel forks before this firing wraps up: Offices
 --   via independent chartered accountancy firms Auckland-wide (niche-first), Offices via wedding/event
 --   planning companies + Clinic/Other via a niche-first vet-clinic pass): the chartered-accountancy
@@ -733,3 +770,35 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Campbell Tyson Chartered Accountants', 'Chartered accountancy', 'https://ct.co.nz', 'approx 20-40', 'Level 2, 1 Wesley Street, Pukekohe 2120', 'Mathew Robertson', 'Managing Director', 'help@ct.co.nz', '09 238 9219', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent chartered accountancy firm (100+ years trading, self-described oldest/largest in the Franklin District), single Pukekohe office. Managing Director Mathew Robertson (plus 3 other named Directors and a Principal) independently re-verified with role on the firm''s own About page (https://ct.co.nz/about). Email and address independently re-verified on the homepage. MX ok (Microsoft 365). Surfaced via a niche-first Auckland-wide accountancy search, not a Pukekohe suburb re-sweep. No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Campbell Tyson Chartered Accountants'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('help@ct.co.nz'));
+
+-- Batch 17 (23:05 NZT firing, resuming this file - see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Auckland Drum Studio', 'Education - drum tuition school (dedicated multi-room studio)', 'https://aucklanddrumstudio.co.nz', 'approx 4 tutors', 'Lower GF, 111 Newton Road, Eden Terrace, Auckland 1010', 'Callum Goldie', 'Principal Tutor and Director', 'hello@aucklanddrumstudio.co.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education (new niche - dedicated music/drum studio). Independent single-site drum tuition school with "multiple dedicated and fully equipped drum rooms" per the studio''s own site - real premises needing regular cleaning. Principal Tutor and Director Callum Goldie independently re-verified on the studio''s own About page (https://aucklanddrumstudio.co.nz/about). Email and address confirmed on the same page. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland Drum Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@aucklanddrumstudio.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ansari Consulting & Project Management Ltd', 'Structural engineering / building-code-compliance consultancy (PS1/PS2/PS4 certifying engineers)', 'https://ansariconsulting.co.nz', NULL, '301 Hillsborough Road, Hillsborough, Auckland 1042', 'Idris Ansari', 'Managing Director and Principal Structural Engineer (CPEng)', 'info@ansariconsulting.co.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (new niche - structural engineering / building-code-compliance consultancy). Independent single-site structural engineering practice (project history includes Auckland Airport, North Shore Hospital, Sylvia Park). Managing Director Idris Ansari independently re-verified with full title on the firm''s own About Us page (https://ansariconsulting.co.nz/about-us/). Email and address confirmed on the same page - note the firm''s own site spells the street/suburb "Hillsbourough" (typo), corrected here to the standard spelling. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ansari Consulting & Project Management Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@ansariconsulting.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cedar Tree Building Consultants Ltd', 'Chartered building surveying / building-code-compliance consultancy', 'https://www.cedartreeconsultants.com', NULL, 'Level 18, QBE Building, 125 Queen Street, Auckland CBD 1010', 'Scott Marshall / David Robinson / Neil Rhodes / James Douglas', 'Director', 'directors@cedartreeconsultants.com', '+64 22 010 7478', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (new niche - chartered building surveying / BCA consultancy). Independent single-site CBD practice ("75 years combined experience" per own site). All 4 Directors named with the title "Director" together on the firm''s own Directors page (https://www.cedartreeconsultants.com/directors), independently re-verified by this session. Email and Scott Marshall''s personal mobile confirmed on the firm''s own Contact page. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cedar Tree Building Consultants Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('directors@cedartreeconsultants.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'ASJ Property Consultancy Ltd', 'Chartered building surveying / building-code-compliance & passive fire consultancy', 'https://www.asj.co.nz', 'approx 38 (company-wide; Auckland + Hamilton + Wellington)', 'Level 15, 7 Byron Avenue, Takapuna, Auckland 0740', 'Jake Woolgar', 'Director, Chartered & Registered Building Surveyor', 'admin@asj.co.nz', '09 320 3825', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (new niche - building surveying / passive fire consultancy). Independent (only 1 Auckland site; other offices Hamilton/Wellington, not a chain). 3 Directors (Jake Woolgar, Andrew Sweeney, Brent Bell) independently re-verified with title together on the firm''s own Team page (https://www.asj.co.nz/team). Email was Cloudflare-hex-obfuscated on the firm''s own Contact page - independently byte-decoded by this session (3 separate obfuscated strings on the page, all decoding to the same address) rather than trusted on a fork''s partial decode - confirmed admin@asj.co.nz. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('ASJ Property Consultancy Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@asj.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Galbraith''s Alehouse', 'Hospitality - independent English-style pub with on-site brewery', 'https://www.alehouse.co.nz', NULL, '2 Mount Eden Road, Grafton, Auckland', 'Keith Galbraith', 'Founder', 'bookings@alehouse.co.nz', '09 379 3557', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Hospitality (new niche - independent brewpub, standalone not restaurant-first). Independent, single-site pub/brewery (opened 1995 in the former Grafton library building), not part of any hospitality group. Founder Keith Galbraith independently re-verified with title on the pub''s own Contact page (https://www.alehouse.co.nz/contact) - third-party press (NZ Herald) corroborates 30 years as owner. Email confirmed on the same page. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Galbraith''s Alehouse'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('bookings@alehouse.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Stonyridge Vineyard', 'Hospitality - boutique winery with on-site restaurant and function/event venue', 'https://www.stonyridge.com', NULL, '80 Onetangi Road, Waiheke Island, Auckland', 'Stephen White', 'Owner', 'events@stonyridge.com', '+64 9 372 8822', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Hospitality (function/event venue). Independent, single-site boutique Bordeaux-style winery (founded 1982) with its own restaurant and a dedicated "Host a Function" offering - distinct business/address from the already-seeded Tantalus Estate nearby on the same road. Owner Stephen White independently re-verified on the winery''s own History page - "the ongoing dream of owner Stephen White" (https://www.stonyridge.com/pages/history-of-stonyridge). Email independently re-verified in the raw HTML source of the winery''s own Contact page. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Stonyridge Vineyard'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('events@stonyridge.com'));
