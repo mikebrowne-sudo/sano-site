@@ -2,9 +2,31 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 32 | A: 13 | B: 19
+-- Total: 35 | A: 16 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 12 (37.5%) | Education: 9 (28%) | Hospitality: 8 (25%) | Clinic/Other: 3 (9%)
+--   Offices: 15 (43%) | Education: 9 (26%) | Hospitality: 8 (23%) | Clinic/Other: 3 (9%)
+-- Batch 11 (21:05 NZT firing, continuing - 3 parallel forks: Offices via architecture studios +
+--   mortgage/financial advisers + independent insurance brokers, Offices via a 2nd law-firm pass in
+--   Mt Wellington/Three Kings/One Tree Hill/Royal Oak + engineering/QS consultancies, Clinic/Other
+--   standout round 4 via optometrists/chiropractors/salons/showrooms): deliberately A-grade-only this
+--   batch - 3 clean A adds (Kripa Financial Solutions, Sumich Chaplin Architects, Cuesko Limited), all
+--   independently re-verified by this session (name+role+email all personally confirmed on each firm's
+--   own site, MX ok, not on the exclusion list) - 2 B candidates from the same forks (Mortgages Online,
+--   White Associates) were deliberately held back to keep working the B-grade ratio down. Clinic/Other
+--   came back with 0 survivors again - closest near-miss was NVISION Eyecare (Rosedale optometrist,
+--   owner+role clearly stated on own site) but no email published anywhere on the site, only a phone/
+--   contact form, so it can't be used for this email-based campaign. Law firms in Mt Wellington/Three
+--   Kings/One Tree Hill/Royal Oak confirmed dry a second time via a Google-Maps-style discovery method -
+--   recommend the campaign stop re-trying law firms specifically in those 4 suburbs. Independent
+--   insurance brokers confirmed as the weakest niche tonight - the space is dominated by networks
+--   (Gallagher/AJG, Howden, Marsh, Crombie Lockwood, BMS, NZbrokers) and acquisition targets (Certus ->
+--   Honan -> Marsh); remaining small independents mostly have no resolvable own-domain site. B-grade
+--   share is now 19/35 (54%) - improving from 59% but still well above the ~20% cap; Offices is now
+--   ahead of its 40% target (43%) after 2 strong batches in a row - ease off Offices next batch unless a
+--   standout surfaces; push Clinic/Other again (still well under its 15% cap) with a genuinely fresh
+--   niche not yet tried (e.g. driving schools with real premises re-tried via the own-site-only method,
+--   or independent pet groomers/vets, or boutique bridal/formal-wear showrooms); Education and
+--   Hospitality are both roughly on target, no urgency either way.
 -- NOTE: B-grade share is 19/32 (59%), still well above the ~20% cap. Batch 10 (21:05 NZT firing,
 --   resuming this file) deliberately ran 4 parallel forks tilted at A-grade-only Offices/Education/
 --   Clinic-Other/Hospitality, but 3 of 4 came back thin or B-only - the easy own-site-name+role+email
@@ -501,3 +523,20 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Greenlane Manor Motel', 'Hospitality - boutique motel', 'https://www.greenlanemanor.co.nz', NULL, '353 Great South Road, Ellerslie, Auckland 1051', NULL, NULL, 'info@greenlanemanor.co.nz', '0800 766 648', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent, single-site boutique motel (20+ units). Own site independently re-verified: "Proudly New Zealand owned & operated by passionate motelier''s" (https://www.greenlanemanor.co.nz/contact) - confirms independent, non-chain status, but no named owner/manager appears anywhere on-site, so capped at B. Email independently re-verified on the same page. MX ok (self-hosted mail.greenlanemanor.co.nz). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Greenlane Manor Motel'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@greenlanemanor.co.nz'));
+
+-- Batch 11 (21:05 NZT firing, continuing - A-grade only, see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kripa Financial Solutions', 'Mortgage & insurance advisory', 'https://www.kripa.co.nz', 'approx 9', '7 Culdaff Place, Mount Roskill, Auckland 1041', 'Simi Sethu', 'Principal Financial Adviser & Founder', 'simi@kripa.co.nz', '022 523 2303', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent mortgage/insurance advisory firm (9 named staff on own site), single Auckland premises, not part of a network brand. Founder Simi Sethu independently re-verified on the firm''s own About Us page - "Principal Financial Adviser & Founder" title directly under her name (https://www.kripa.co.nz/about-us). Email independently re-verified as a link on the same page. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kripa Financial Solutions'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('simi@kripa.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Sumich Chaplin Architects', 'Architecture practice', 'https://www.sumichchaplin.com', 'approx 15-25 (medium practice per NZIA)', '6 Roxburgh Street, Newmarket, Auckland 1023', 'Lawrence Sumich / Matt Chaplin / Sam Baxter', 'Directors', 'enquiries@sumichchaplin.com', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent architecture practice (45+ years, residential/commercial/interiors/hotel work), single Auckland site. Directors Lawrence Sumich, Matt Chaplin and Sam Baxter independently re-verified on the firm''s own homepage - "Directors:" heading followed by all three names (https://www.sumichchaplin.com). Email independently re-verified on the same page. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Sumich Chaplin Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiries@sumichchaplin.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cuesko Limited', 'Quantity surveying & construction cost consultancy', 'https://cuesko.co.nz', 'approx 20+ (NZ-wide, Auckland branch office)', 'B:Hive Building, Smales Farm, 74 Taharoto Road, Takapuna, Auckland 0622', 'Tristram van der Meijden', 'Director', 'tristram.vandermeijden@cuesko.co.nz', '09 477 4880', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent quantity surveying & construction cost consultancy, Auckland branch office, surfaced via an engineering/QS niche search rather than a Takapuna suburb sweep. Director Tristram van der Meijden independently re-verified with role and individual email together on the firm''s own People page (https://cuesko.co.nz/people). MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cuesko Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('tristram.vandermeijden@cuesko.co.nz'));
