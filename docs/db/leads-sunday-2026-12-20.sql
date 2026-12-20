@@ -1,0 +1,32 @@
+-- Sano Sunday lead burst 2026-12-20 - review, then run in the Supabase SQL editor
+-- Each insert skips existing companies/emails.
+--
+-- SUMMARY (running totals, updated after each batch)
+-- Total: 0 | A: 0 | B: 0
+-- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
+--   Offices: 0 (0%) | Education: 0 (0%) | Hospitality: 0 (0%) | Clinic/Other: 0 (0%)
+-- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
+--   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
+--   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
+--   Panmure, Glen Innes, Pukekohe, Papakura, Takanini, Drury, Grey Lynn, Devonport, St Johns, Botany,
+--   Manukau, Mangere, Otahuhu, Papatoetoe, Onehunga, Birkenhead, Grafton, Epsom, Morningside,
+--   Rosedale, Wairau Valley, Hobsonville, Herne Bay, Gulf Harbour, Browns Bay/Milford/Glenfield,
+--   Henderson, New Lynn, Te Atatu, Glen Eden, Massey, Westgate, Northcote, Mairangi Bay/Windsor Park,
+--   Castor Bay, Kingsland, Sandringham, Mt Roskill, Blockhouse Bay, Remuera, Kohimarama, Mission Bay,
+--   Meadowbank, Half Moon Bay, Highland Park, Hillcrest, Titirangi, Sunnynook, Totara Vale, Unsworth
+--   Heights, Flat Bush/Ormiston, Birkdale/Beach Haven/Northcote Point, Pakuranga, Mangere Bridge,
+--   Favona, Otara, Te Atatu South, Ranui, Swanson, Stonefields, Mount Wellington, Kumeu, Huapai,
+--   Riverhead, Waimauku, Manurewa, Clendon, Sunnyvale, Waiheke Island, Silverdale, Orewa,
+--   Whangaparaoa, Red Beach, Warkworth, Matakana, Howick village, Wynyard Quarter/Viaduct, Royal Oak,
+--   One Tree Hill, Glen Innes.
+-- 2026-12-13 file wrap-up noted the easy-to-moderate ground for this toolset (own-site-published
+--   email + named decision-maker) is thinning hard campaign-wide, especially Hospitality (0-for-11
+--   forks on its last night). NZ Companies Office director register and Education Counts ECE
+--   licensee directory are both confirmed Cloudflare/JS-blocked - do not retry. NZ Law Society
+--   register, ACENZ, NZIA practice directories work well as official sources for Offices.
+--   Recommended fresh angles for tonight: trade/flight/driving training centres as a NEW Education
+--   niche (not yet tried); larger independent cafes (15+ staff) as a NEW Hospitality niche (not yet
+--   tried as its own angle, vs restaurants/bars/venues which are heavily mined); outer-fringe
+--   suburbs not yet logged above (Waiuku, Tuakau, Helensville, Kaukapakapa, Point Chevalier,
+--   Glendowie, Omaha, New Windsor, Hillsborough, Avondale business park, Royal Oak offices).
+-- Batch log:
