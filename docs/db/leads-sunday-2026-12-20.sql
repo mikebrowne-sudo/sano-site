@@ -2,9 +2,30 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 49 | A: 28 | B: 21
+-- Total: 50 | A: 29 | B: 21
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 20 (41%) | Education: 12 (24%) | Hospitality: 10 (20%) | Clinic/Other: 7 (14%)
+--   Offices: 21 (42%) | Education: 12 (24%) | Hospitality: 10 (20%) | Clinic/Other: 7 (14%)
+-- Batch 16 (21:05 NZT firing, continuing - 2 final parallel forks before this firing wraps up: Offices
+--   via independent chartered accountancy firms Auckland-wide (niche-first), Offices via wedding/event
+--   planning companies + Clinic/Other via a niche-first vet-clinic pass): the chartered-accountancy
+--   niche is now confirmed heavily saturated (the exclusion list already held ~35 named Auckland CA
+--   firms from prior weeks) but still yielded 1 clean A (Campbell Tyson Chartered Accountants,
+--   Pukekohe/Franklin ward - Managing Director Mathew Robertson independently re-verified with role and
+--   firm email on the firm's own About page; surfaced via a niche-first search, not a suburb re-sweep).
+--   Gilligan Sheppard (a well-known independent CA firm) is Cloudflare-bot-walled from this session's
+--   tooling - worth a manual follow-up outside WebFetch/curl. Wedding/event planning is almost entirely
+--   home-based sole operators in Auckland with no office at all - confirmed dry, only one weak
+--   first-name-only candidate found (Only Events Limited) and it was NOT added, fails even the B bar.
+--   Niche-first vet search found one genuinely bulletproof match (Normanby Road Vet Clinic / Chris
+--   Laurenson, Owner) but it was already in the exclusion list as a duplicate from a prior week - no
+--   new Clinic/Other candidate this round, consistent with it already sitting at its ~15% cap. This
+--   firing (21:05 NZT) is now well into diminishing returns across every category/niche tried tonight -
+--   PR #748 title updated to reflect 50 leads (29 A, 21 B) and the running summary is current for
+--   whichever firing (23:05 or 00:05 NZT) picks this up next. Suggested fresh ground for the next
+--   firing: a different discovery method entirely (e.g. a careful NZ Companies Office director search
+--   if it''s not blocked for a fresh session, or Google Maps "website" link clicking rather than general
+--   web search) rather than more niche variations on the same web-search approach, since that well is
+--   now running dry everywhere.
 -- Batch 15 (21:05 NZT firing, continuing - 2 parallel forks: Offices via software/tech + environmental/
 --   RM consultancies + independent property valuers, Education via fresh fringe suburbs (Blockhouse
 --   Bay/Green Bay/Mt Wellington/One Tree Hill/Royal Oak/Highbrook/Flat Bush town centre/Botany
@@ -705,3 +726,10 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Superstart Childcare', 'Education - early childhood / childcare centre', 'http://www.superstart.co.nz', NULL, '88 Lady Ruby Drive, East Tamaki, Auckland (also a Panmure branch)', NULL, NULL, 'info@superstart.co.nz', '09 274 9226', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Education. Privately owned, 2-site ECE operator (East Tamaki + Panmure, under the chain threshold). No owner/director/manager named anywhere on the centre''s own site, so capped at B. Email independently re-verified on the site''s own homepage contact block. MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Superstart Childcare'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@superstart.co.nz'));
+
+-- Batch 16 (21:05 NZT firing, continuing - see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Campbell Tyson Chartered Accountants', 'Chartered accountancy', 'https://ct.co.nz', 'approx 20-40', 'Level 2, 1 Wesley Street, Pukekohe 2120', 'Mathew Robertson', 'Managing Director', 'help@ct.co.nz', '09 238 9219', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent chartered accountancy firm (100+ years trading, self-described oldest/largest in the Franklin District), single Pukekohe office. Managing Director Mathew Robertson (plus 3 other named Directors and a Principal) independently re-verified with role on the firm''s own About page (https://ct.co.nz/about). Email and address independently re-verified on the homepage. MX ok (Microsoft 365). Surfaced via a niche-first Auckland-wide accountancy search, not a Pukekohe suburb re-sweep. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Campbell Tyson Chartered Accountants'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('help@ct.co.nz'));
