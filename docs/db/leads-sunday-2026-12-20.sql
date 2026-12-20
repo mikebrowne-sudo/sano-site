@@ -14,6 +14,13 @@
 --   in good shape across all 4 categories (all within 6 points of target) and ready for human review.
 --   Given the 00:55 NZT hard wrap-up and how dry most fresh angles proved tonight across 21 batches,
 --   this firing is stopping here rather than chasing a weaker-quality batch 22.
+-- NOTE for human reviewer: the overall B-grade share across the whole file is now 24/70 (~34%), above
+--   this campaign's own ~20% B-cap guideline. This drift predates tonight's 00:05 firing (it was
+--   already 21/65, ~32%, at the start of this firing) and reflects several earlier firings tonight
+--   accepting B leads category-by-category rather than tracking the file-wide B ratio. Not corrected
+--   retroactively (would mean deleting otherwise-good leads under time pressure) - flagging so a human
+--   reviewer can decide whether to prune some B rows, or whether future Sunday firings should tighten
+--   the B bar / hold B leads back once the running B ratio is already over ~20%.
 -- Batch 20 (23:05 NZT firing, continuing - 2 parallel forks: Clinic/Other standout-only round 7
 --   (showrooms + specialty wellness studios, deliberately stricter-than-usual bar since this category
 --   is capped), Education via independent swim schools with their own dedicated pool premises (a
