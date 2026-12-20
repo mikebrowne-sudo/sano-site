@@ -2,19 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 29 | A: 12 | B: 17
+-- Total: 32 | A: 13 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 12 (41%) | Education: 8 (28%) | Hospitality: 7 (24%) | Clinic/Other: 2 (7%)
--- NOTE: B-grade share is 17/29 (59%), above the ~20% cap - keep prioritizing A-grade over the rest of
---   the night. Category mix is reasonably balanced against target now. A "recently-opened businesses"
---   discovery angle (fresh press coverage + newer About pages) worked well for Hospitality this batch -
---   worth repeating. Applied a consistent rule this batch: a restaurant/venue "Created by X" or
---   "Curated by X" branding on the business's own site, without an explicit owner/founder/director
---   word, is capped at B (same standard already applied to Devonport Optometrists and Black Box
---   Architects) rather than inferring ownership from branding convention. Bon Pinard (Birkenhead) was
---   investigated again this batch but deliberately excluded, consistent with a prior week's judgment
---   call - its owners also run 2 other venues on the same street (Duo Eatery, Osteria Uno), reading as
---   a small group rather than a clean independent single-site business.
+--   Offices: 12 (37.5%) | Education: 9 (28%) | Hospitality: 8 (25%) | Clinic/Other: 3 (9%)
+-- NOTE: B-grade share is 19/32 (59%), still well above the ~20% cap. Batch 10 (21:05 NZT firing,
+--   resuming this file) deliberately ran 4 parallel forks tilted at A-grade-only Offices/Education/
+--   Clinic-Other/Hospitality, but 3 of 4 came back thin or B-only - the easy own-site-name+role+email
+--   ground really is close to exhausted campaign-wide now, consistent with every prior week's wrap-up
+--   note. Offices is now under its 40% target share (was briefly at/above it) and should be pushed hard
+--   next batch; Education and Hospitality are both now slightly over target, ease off both unless a
+--   standout surfaces; Clinic/Other remains well under its 15% cap - keep pushing standouts there.
+--   Applied a consistent rule this batch: a sub-agent's unverifiable claim (couldn't independently
+--   resolve the business's own domain, and found 3 conflicting third-party-listed addresses across
+--   different suburbs) was dropped entirely rather than trusted on the fork's word alone - same standing
+--   lesson as the Franklin Law address correction in batch 1 tonight (Yeomans Survey Solutions, claimed
+--   Eden Terrace office with a full team page, DROPPED - this session's own WebFetch to the claimed
+--   domain failed to resolve and a web search surfaced conflicting Eden Terrace/Mt Eden/Ellerslie
+--   addresses with no confirmable official site; worth a fresh look next time if the domain can be
+--   pinned down). A previous batch's judgment call (restaurant/venue "Created by X" / "Curated by X"
+--   branding without an explicit owner/founder/director word caps at B) continues to apply.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -440,3 +446,58 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The College Hill Wine Room', 'Hospitality - wine bar/retail/private dining', 'https://www.thewineroom.nz', NULL, '2/43 College Hill, Freemans Bay, Auckland', 'David Nash', NULL, 'concierge@thewineroom.nz', '09 302 1921', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Newly opened (Nov 2024) wine bar/retail/private dining venue with a substantial fit-out, single site. Own site independently re-verified: "Curated by David Nash" - no explicit owner/founder/director title given, so capped at B. MX ok (Google Workspace). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The College Hill Wine Room'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('concierge@thewineroom.nz'));
+
+-- Batch 10 (21:05 NZT firing, resuming this file - 4 parallel research forks: Offices via Beachlands/
+--   Maraetai/Clevedon + a second law-firm pass in Three Kings/One Tree Hill/Royal Oak/Mt Wellington +
+--   insurance/accountant/IT/engineering niches Auckland-wide; Education via a new-business/ownership-
+--   change angle plus Beachlands/Maraetai/Clevedon + Wellsford + Bombay/Karaka/Kingseat +
+--   Three Kings/One Tree Hill/Royal Oak/Mt Wellington; Clinic/Other standout round 3 with the same
+--   strict name+title-together-on-own-site bar; Hospitality via boutique hotels/motels + standalone
+--   function venues + larger bakeries/caterers): confirms this campaign's easy ground is now genuinely
+--   thin everywhere. Offices came back with ZERO survivors - every candidate either duplicated the
+--   exclusion list (DG Law), resolved to an already-covered suburb on the firm's own site despite
+--   directory data suggesting otherwise (Craig Griffin & Lord - directories say Royal Oak, own site says
+--   Mt Eden), was unverifiable (NZ Law Society register bot-blocked, no firm website findable for
+--   Gandhi Lala Lawyers / Lawler & Co), or - most interesting - Yeomans Survey Solutions Ltd (Eden
+--   Terrace, full "Our People" page allegedly with 10 named staff incl. 2 directors) was independently
+--   re-checked by this session and DROPPED: the claimed domain failed to resolve (DNS ENOTFOUND) and a
+--   web search surfaced 3 conflicting addresses for the company across Eden Terrace/Mt Eden/Ellerslie
+--   with no confirmable official site reachable from here - same standing lesson as the Franklin Law
+--   address correction earlier tonight, don't trust a single fork's domain claim without independently
+--   resolving it. Education found 3 clean B-grade candidates (no A survived - every ECE/tutoring/dance
+--   candidate in the assigned suburbs named no one, or a first name only) - took the 2 strongest
+--   (Early Connections Childcare, genuine "under new ownership 2021" hook) and held back 2 weaker ones
+--   (Pohutukawa Kidz - no named contact at all beyond an unnamed "Team"; Farmhouse Preschool - 2-site
+--   ownership structure plus only a first name) to keep the B-grade ratio from growing further.
+--   Clinic/Other''s strict bar finally found another standout: Parnell Gallery (Parnell) - co-directors
+--   Sally and Anna Souness named with "Director and joint owner" title together on the gallery''s own
+--   About page, independently re-verified by this session along with the email, address and MX.
+--   Hospitality''s boutique-hotel/motel angle came back almost entirely dry (Mollies and Cotter House
+--   are both closed/sold, most small motels publish only a phone or contact form, Montressor''s and
+--   Orams turned out to be club-attached/data-mismatch) - took the one clean survivor (Greenlane Manor
+--   Motel, independently re-verified "NZ owned & operated" + email + MX) and held back Scratch Bakers
+--   (flagged by its own researcher as a possible multi-site operation, too chain-adjacent to risk).
+--   Net new this batch: 1 A (Parnell Gallery, Clinic/Other), 2 B (Early Connections Childcare -
+--   Education, Greenlane Manor Motel - Hospitality). Next batch: push Offices hard (now under target)
+--   via a genuinely fresh niche/suburb combo not yet tried (e.g. small architecture/design studios,
+--   independent mortgage/finance brokers, or a NZ Law Society pass restricted to firms whose own site
+--   can be independently confirmed before relying on the register); push Clinic/Other again (still well
+--   under its 15% cap) with the same strict standout bar; ease off Education and Hospitality unless a
+--   standout surfaces.
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Parnell Gallery', 'Clinic/Other - boutique art gallery / showroom (standout)', 'https://parnellgallery.co.nz', 'approx 4-6', '263 Parnell Rd, Parnell, Auckland 1052', 'Sally Souness / Anna Souness', 'Director & Joint Owner', 'art@parnellgallery.co.nz', '09 377 3133', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout showroom). Independent, single-site heritage-building art gallery in the heart of Parnell''s gallery strip, established 1976, not a chain. Co-directors Sally Souness (founder) and Anna Souness independently re-verified on the gallery''s own About page - "her current position alongside Sally as Director and joint owner of Parnell Gallery" (https://parnellgallery.co.nz/about). Email and address independently re-verified on the gallery''s own Contact page (https://parnellgallery.co.nz/contact-us). MX ok (parnellgallery-co-nz.mail.protection.outlook.com). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Parnell Gallery'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('art@parnellgallery.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Early Connections Childcare Centre', 'Education - early childhood / childcare centre', 'https://earlyconnections.co.nz', NULL, '66 Seventh View Avenue, Beachlands, Auckland', NULL, NULL, 'admin@earlyconnections.co.nz', '09 536 6099', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Education. Independent, single-site, family-owned ECE centre (roll ~64). Own site''s Our Story page independently re-verified: "Under new ownership in 2021", "a family owned and run centre", "jointly owned and managed by three sisters" - no surnames published anywhere on-site, so capped at B rather than taking a name from an uncorroborated third-party press article. Email independently re-decoded from the centre''s own Cloudflare-protected Contact Us page (not guessed) - confirmed admin@earlyconnections.co.nz. MX ok (Cloudflare-routed). Renewal hint: recent change of ownership (2021) may mean an existing cleaning contract is newer/renegotiable.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Early Connections Childcare Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@earlyconnections.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Greenlane Manor Motel', 'Hospitality - boutique motel', 'https://www.greenlanemanor.co.nz', NULL, '353 Great South Road, Ellerslie, Auckland 1051', NULL, NULL, 'info@greenlanemanor.co.nz', '0800 766 648', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent, single-site boutique motel (20+ units). Own site independently re-verified: "Proudly New Zealand owned & operated by passionate motelier''s" (https://www.greenlanemanor.co.nz/contact) - confirms independent, non-chain status, but no named owner/manager appears anywhere on-site, so capped at B. Email independently re-verified on the same page. MX ok (self-hosted mail.greenlanemanor.co.nz). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Greenlane Manor Motel'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@greenlanemanor.co.nz'));
