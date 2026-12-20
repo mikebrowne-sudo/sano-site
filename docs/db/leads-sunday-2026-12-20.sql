@@ -2,9 +2,46 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 56 | A: 35 | B: 21
+-- Total: 61 | A: 40 | B: 21
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 24 (43%) | Education: 13 (23%) | Hospitality: 12 (21%) | Clinic/Other: 7 (13%)
+--   Offices: 29 (48%) | Education: 13 (21%) | Hospitality: 12 (20%) | Clinic/Other: 7 (11%)
+-- Batch 18 (23:05 NZT firing, continuing - 3 more parallel A-grade-only forks: Education via NZQA
+--   business/IT/hospitality-management PTEs + independent primary/intermediate schools in untried
+--   West/South/North Shore suburbs, Offices via general land surveying + wider mortgage/finance broker
+--   net + civil/geotechnical engineering, Hospitality via standalone function/conference centres +
+--   larger restaurants/bars in untried West/South suburbs): Education and Hospitality both came back
+--   with ZERO survivors this round (full dry detail below) but Offices had its best batch of the
+--   night - 5 clean A adds, every one independently re-verified by this session (own-site WebFetch/
+--   curl + MX + Cloudflare-hex-decode where needed, not taken on the fork's word): RPC Land Surveyors
+--   (East Tamaki, 4 named Directors, independently decoded via curl after WebFetch hit a Cloudflare
+--   verification wall), MSC Consulting Group Ltd (Takapuna, civil/structural, Director Geoff
+--   Chilcott), Geoconsult (NZ) Ltd (Rosedale, geotechnical, Principal Marco Holtrigter - email
+--   confirmed on a different page than the fork first tried, since the team-bio page itself had no
+--   visible email), MortgageHQ/MHQ (Mt Wellington, MD Simon McDonald - email was Cloudflare-hex-
+--   obfuscated, independently byte-decoded by this session), The Mortgage Centre Auckland (Albany,
+--   Director Kevin Liu - independently confirmed only 1 Auckland office despite the brand having
+--   Rotorua/Hamilton/Waikato/BOP teams too, so it clears the "3+ AUCKLAND sites" chain rule). Education
+--   dry notes: NZQA business/IT/hospitality PTEs are either already-excluded, confirmed 3+-site
+--   chains (NZSE, NZ Career College), multi-address red-flag entities (International College of
+--   Auckland - NZQA rated it "Not Yet Confident" in April 2025, also address-ambiguous), or have
+--   bot-blocked/unreachable/unedited-template own-sites with no named contact; independent (non-
+--   state/non-integrated) schools in Te Atatu/Henderson/Titirangi/Papatoetoe/Otahuhu/Beach
+--   Haven/Glenfield are confirmed genuinely zero via the complete ISNZ national member-schools
+--   register (~58 schools, none in these suburbs) - several promising-looking candidates (KingsWay,
+--   Jireh, Waitakere SDA, South Auckland SDA) were correctly caught as actually STATE-INTEGRATED on
+--   a second check despite search snippets implying otherwise, consistent with this campaign's
+--   standing discipline around unverified claims. Hospitality dry notes: standalone function/
+--   conference centres publish only generic enquiry contacts (no owner/manager named on-site) or are
+--   trust/council-operated (Ellerslie Events, Due Drop); larger restaurants/bars in New Lynn/
+--   Henderson/Titirangi are dominated by "The Trusts" (a 14+-venue centralised West Auckland
+--   hospitality trust - correctly excluded as a chain/group); Manukau/Papatoetoe candidates either
+--   don't resolve, have no named contact, or are confirmed multi-site chains (Khanz). Offices is now
+--   well OVER its ~40% target (48%) after two strong Offices-heavy batches in a row - ease off
+--   Offices hard next batch regardless of how good a standout looks, and lean entirely into
+--   Education/Hospitality/Clinic-other even though recent rounds there have been dry, since the file's
+--   balance matters more than raw count at this point. B-grade ratio holds steady at 34% (21/61),
+--   still above the ~20% cap but well down from the 42% peak earlier tonight - no B added in 2
+--   batches running A-grade-only.
 -- Batch 17 (23:05 NZT firing, resuming this file - 3 parallel research forks, all A-grade-only and
 --   all given direct grep access to the cross-branch exclusion corpus (built fresh this firing from
 --   every unmerged Sunday-leads branch + all merged seed files, not just the current file) before
@@ -802,3 +839,30 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Stonyridge Vineyard', 'Hospitality - boutique winery with on-site restaurant and function/event venue', 'https://www.stonyridge.com', NULL, '80 Onetangi Road, Waiheke Island, Auckland', 'Stephen White', 'Owner', 'events@stonyridge.com', '+64 9 372 8822', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Hospitality (function/event venue). Independent, single-site boutique Bordeaux-style winery (founded 1982) with its own restaurant and a dedicated "Host a Function" offering - distinct business/address from the already-seeded Tantalus Estate nearby on the same road. Owner Stephen White independently re-verified on the winery''s own History page - "the ongoing dream of owner Stephen White" (https://www.stonyridge.com/pages/history-of-stonyridge). Email independently re-verified in the raw HTML source of the winery''s own Contact page. MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Stonyridge Vineyard'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('events@stonyridge.com'));
+
+-- Batch 18 (23:05 NZT firing, continuing - see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'RPC Land Surveyors', 'Land / cadastral surveying (boundary, subdivision, engineering surveys)', 'https://rpc.co.nz', NULL, 'Unit 4, 12 Laidlaw Way, East Tamaki, Auckland 2019', 'Hilton Watson / Blair Jackson / Paul Harvey / Paul Ellison', 'Director', 'auckland@rpc.co.nz', '09 273 7505', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (new niche - general land/cadastral surveying, distinct from the QS/BCA surveyors already seeded). Independent surveying/planning/engineering firm (Auckland, Cambridge, Mt Maunganui offices - 1 Auckland site, not a chain), established 50+ years. 4 Directors independently re-verified with role title together on the firm''s own About Us page via curl fallback after WebFetch hit a Cloudflare verification wall (https://rpc.co.nz/about-us). Auckland email and address independently re-verified on the firm''s own Contact page (https://rpc.co.nz/contact-us). MX ok (Sophos Email Security). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('RPC Land Surveyors'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('auckland@rpc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'MSC Consulting Group Ltd', 'Civil & structural engineering consultancy (site/land development civil engineering)', 'https://msc.co.nz', NULL, '12-14 Como Street, Takapuna, Auckland 0740', 'Geoff Chilcott', 'Director', 'geoff.c@msc.co.nz', '09 486 2210', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (new niche - civil engineering, distinct from the structural/QS firms already seeded). Independent single-site Takapuna consultancy. Director Geoff Chilcott independently re-verified with role, email and the firm''s address on the firm''s own Team page (https://msc.co.nz/team/geoff-chilcott-brdirector/) and Contact page (https://msc.co.nz/contact/). MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('MSC Consulting Group Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('geoff.c@msc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Geoconsult (NZ) Ltd', 'Geotechnical engineering & engineering geology consultancy', 'https://www.geoconsult.co.nz', 'approx 15+ (Auckland + Christchurch offices)', '5/11 Orbit Drive, Rosedale, Auckland 0632', 'Marco Holtrigter', 'Principal', 'info@geoconsult.co.nz', '09 836 5311', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (new niche - geotechnical engineering, distinct from structural/QS already seeded). Independently owned (established 2009), only 2 NZ offices (Auckland + Christchurch), not a chain. Principal Marco Holtrigter independently re-verified with role on the firm''s own Team page (https://www.geoconsult.co.nz/team/marco-holtrigter/); the Auckland (Rosedale) email and address were independently confirmed on the firm''s own Contact page (https://www.geoconsult.co.nz/contact-us/), a different page than the bio page which doesn''t show the email itself. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Geoconsult (NZ) Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@geoconsult.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'MortgageHQ (MHQ)', 'Mortgage broking / financial advice', 'https://www.mhq.co.nz', 'approx 5+ named leadership/advisers', 'Geneva House, Level 2, 3 Te Kehu Way, Mount Wellington, Auckland 1060', 'Simon McDonald', 'Managing Director & Financial Adviser', 'servicing@mhq.co.nz', '0800 733 462', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (mortgage/finance broker, widening the net beyond the single firm already seeded). Independent single-site Auckland firm. Managing Director Simon McDonald independently re-verified with role and address on the firm''s own About page (https://www.mhq.co.nz/about). Email was Cloudflare-hex-obfuscated on the firm''s own Contact page - independently byte-decoded by this session (XOR first-byte-as-key method) rather than trusted on the fork''s decode - confirmed servicing@mhq.co.nz. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('MortgageHQ (MHQ)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('servicing@mhq.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Mortgage Centre (Auckland)', 'Mortgage broking / financial advice', 'https://www.themortgagecentre.co.nz', 'approx 6 (Auckland branch)', '137 Oteha Valley Road, Fairview Heights, Albany, Auckland 0632', 'Kevin Liu', 'Director and Principal Adviser, Auckland Region', 'kevin@themortgagecentre.co.nz', '021 588 518', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (mortgage/finance broker). Brand also has Rotorua/Hamilton/Waikato/Bay of Plenty teams, but independently re-verified as only ONE physical Auckland office (Albany) - clears the "3+ Auckland sites" chain rule even though it''s a multi-region brand. Director Kevin Liu (co-director Baffin Wong also named the same way) independently re-verified with role, email and address together on the firm''s own Meet the Team page (https://www.themortgagecentre.co.nz/meet-the-team). MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Mortgage Centre (Auckland)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kevin@themortgagecentre.co.nz'));
