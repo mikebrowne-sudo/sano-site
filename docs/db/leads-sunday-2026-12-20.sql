@@ -2,15 +2,14 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 14 | A: 6 | B: 8
+-- Total: 17 | A: 7 | B: 10
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 5 (36%) | Education: 5 (36%) | Hospitality: 4 (29%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is 8/14 (57%), above the ~20% cap - keep prioritizing A-grade over the rest of
---   the night. Clinic/Other still at 0% (hard cap category, only add genuine standouts) - 5 candidates
---   tried across 2 batches all failed independent verification - this category is proving genuinely
---   hard to fill without stretching the grading rules, which we are not doing. Starting batch 4, forks
---   were given direct grep access to the cross-branch exclusion list (prior-companies.txt) before
---   verifying candidates, cutting down on wasted verification effort on exact duplicates.
+--   Offices: 7 (41%) | Education: 5 (29%) | Hospitality: 4 (24%) | Clinic/Other: 1 (6%)
+-- NOTE: B-grade share is 10/17 (59%), above the ~20% cap - keep prioritizing A-grade over the rest of
+--   the night. Clinic/Other finally got its first lead (True Pilates NZ, Grey Lynn) after 8 candidates
+--   failed across 3 batches - held to a very strict "name+role stated outright on own site" bar, which
+--   is working but is slow. Forks have had direct grep access to the cross-branch exclusion list since
+--   batch 4, cutting down on wasted verification effort on exact duplicates.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -243,3 +242,46 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Mission Bay Cafe', 'Hospitality - larger independent cafe/restaurant', 'https://missionbaycafe.co.nz', NULL, '85 Tamaki Drive, Mission Bay, Auckland', NULL, NULL, 'Manager@missionbaycafe.co.nz', '09 528 0017', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent, single-site beachfront cafe/restaurant operating in Mission Bay for over 20 years, not part of a chain. Owners referenced only as "Mark & Eco" (first names only) in a magazine profile - no full name found anywhere, including the business''s own site, so capped at B. Email independently re-verified on the business''s own site footer. MX ok (Spark Business Mail / Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Mission Bay Cafe'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('Manager@missionbaycafe.co.nz'));
+
+-- Batch 5 (16:05 NZT firing, continuing - 2 parallel research forks: Offices via insurance brokers/
+--   small law firms in genuinely untouched outer suburbs, Clinic/Other with a much stricter
+--   "name+role stated outright on the business's own site" bar after 5 earlier candidates failed on
+--   looser inference): both forks were explicitly warned about the earlier Franklin Law address
+--   mistake (batch 1) and told to always confirm a firm's address directly on its own site, not a
+--   directory or assumption - this worked: the Offices fork independently re-confirmed Franklin Law's
+--   real offices are Pukekohe + Papakura (matching this session's own earlier correction), and
+--   reported it again with the correct address this time - independently re-verified (email decoded
+--   from the firm's own Cloudflare markup), so it's added now. Also added Webster Malcolm Law
+--   (Warkworth) - independently re-verified partners Jackie Woolerton and Les Miller, single-office
+--   firm. Both are B-grade (general firm inbox, not a named individual's email). The stricter Clinic/
+--   Other bar finally paid off: True Pilates NZ (Grey Lynn) - founder Helen Leahy's name and "Founder &
+--   Director" role appear together on the studio's own Meet the Team page, independently re-verified
+--   along with the email and MX. Many other Clinic/Other candidates were investigated and rejected
+--   this batch for having the role/ownership claim only on a third-party site (Healthpoint, ArchiPro,
+--   Verve Magazine) rather than the business's own - a good discipline to keep applying. Dry suburbs
+--   recorded: Patumahoe, Clarks Beach, Ardmore, Alfriston, Brookby, Coatesville, Snells Beach town
+--   centre, Leigh, Point Wells had no independent office-tenant businesses findable at all (genuinely
+--   outside any firm's footprint, not a search miss); Dairy Flat had an ambiguous directory address
+--   conflating two different firm names - dropped rather than risk a misattribution, same lesson as
+--   Waiuku. Next batch: Warkworth/Pukekohe corridor is productive for Offices but largely worked
+--   through now; try Three Kings/One Tree Hill/Royal Oak/Mt Wellington one more time for Offices via a
+--   fresh niche (e.g. small marketing/web design studios, or independent veterinary/physio - no, hold
+--   that for Clinic/Other), or push further into genuinely untouched far-north/far-south Auckland
+--   fringe (Wellsford town centre offices, Bombay, Pokeno-adjacent) for Offices and Education.
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'True Pilates NZ', 'Clinic/Other - boutique Pilates studio', 'https://truepilatesnz.co.nz', 'approx 5', '22 Rose Road, Grey Lynn, Auckland', 'Helen Leahy', 'Founder & Director', 'helen@truepilatesnz.co.nz', '021 02775198', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout). Independent single-site boutique Pilates studio founded 2007, not a chain. Founder Helen Leahy''s name and "Founder & Director" role appear together on the studio''s own Meet the Team page - independently re-verified, as is the personal email (helen@truepilatesnz.co.nz). MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('True Pilates NZ'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('helen@truepilatesnz.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Webster Malcolm Law', 'Law firm', 'https://www.webstermalcolm.co.nz', 'approx 12', '15 Neville Street, Warkworth, Auckland', 'Jackie Woolerton', 'Partner', 'info@webstermalcolm.co.nz', '09 425 8037', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent single-office law firm (formed from a historical merger, now operates as one standalone Warkworth office). Partners Jackie Woolerton and Les Miller independently re-verified on the firm''s own Our Team page. Email is the firm''s general inbox rather than an individual''s, so capped at B. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Webster Malcolm Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@webstermalcolm.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Franklin Law', 'Law firm', 'https://www.franklinlaw.co.nz', 'approx 15-20', 'Level 2, 1 Wesley Street, Pukekohe, Auckland', 'Kelly Jones', 'Partner', 'info@franklinlaw.co.nz', '09 237 0226', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent law firm with 2 Auckland-region offices (Pukekohe + Papakura, under the chain threshold) - address independently re-confirmed directly on the firm''s own site after an earlier batch tonight mistakenly reported a Waiuku address for this firm (corrected and dropped at the time). Partner Kelly Jones named with role on the firm''s own Our People page. Email independently re-decoded from the firm''s own Cloudflare-protected markup - confirmed info@franklinlaw.co.nz. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Franklin Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@franklinlaw.co.nz'));
