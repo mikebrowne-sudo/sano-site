@@ -2,15 +2,18 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 68 | A: 45 | B: 23
+-- Total: 70 | A: 46 | B: 24
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 32 (47%) | Education: 15 (22%) | Hospitality: 12 (18%) | Clinic/Other: 9 (13%)
+--   Offices: 32 (46%) | Education: 16 (23%) | Hospitality: 12 (17%) | Clinic/Other: 9 (13%)
 -- Batch 21 (00:05 NZT firing, final firing of the night - 2 parallel A-grade-first forks: Offices via
---   untried-angle suburbs (boutique IT/MSP + architecture firms, see detail below), Education via
---   trade-training centres + independent South/West Auckland ECE centres (results pending/appended
---   separately below if they landed before the 00:55 NZT hard wrap-up). Offices is now meaningfully
---   over target (47% vs 40%) with the other 3 categories all close to target - a future firing should
---   steer away from Offices and prioritise Hospitality/Education/Clinic-standouts instead.
+--   untried-angle suburbs (boutique IT/MSP + architecture firms), Education via trade-training centres
+--   + independent South/West Auckland ECE centres): Offices added 1 A (Authentic Digital, Kingsland
+--   digital agency) + 2 B; Education added 1 A (North Shore Aero Club, flight training) + 1 B (First
+--   Training Ltd). Full per-fork detail is in the Batch 21 / 21b comments just below. Offices is now
+--   meaningfully over target (46% vs 40%); this is a good point to wrap up for the night - the file is
+--   in good shape across all 4 categories (all within 6 points of target) and ready for human review.
+--   Given the 00:55 NZT hard wrap-up and how dry most fresh angles proved tonight across 21 batches,
+--   this firing is stopping here rather than chasing a weaker-quality batch 22.
 -- Batch 20 (23:05 NZT firing, continuing - 2 parallel forks: Clinic/Other standout-only round 7
 --   (showrooms + specialty wellness studios, deliberately stricter-than-usual bar since this category
 --   is capped), Education via independent swim schools with their own dedicated pool premises (a
@@ -969,3 +972,25 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'WDA Studio', 'Architecture', 'https://www.wdastudio.co.nz', NULL, '4 Kawaka Street, Mt Eden, Auckland 1024', 'Xinwei Gu / Dian Zhang', 'Co-founder', 'design@wdastudio.co.nz', '09-360-9392', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Untried-angle suburb (Mt Eden) boutique architecture studio with own office (not land surveyor/geotech). Co-founders Xinwei Gu and Dian Zhang named on own /about page (https://www.wdastudio.co.nz/about) but no formal "owner/director" title and staff headcount could not be confirmed within time budget (ArchiPro shows 10 projects since 2019, likely a small team) - capped at B pending staff-size confirmation. Address and email independently re-verified on https://www.wdastudio.co.nz/contact. MX ok (Zoho Mail). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('WDA Studio'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('design@wdastudio.co.nz'));
+
+-- Batch 21b (00:05 NZT firing - 2nd parallel fork, Education via trade-training centres + independent
+--   South/West Auckland ECE): 1 A add (North Shore Aero Club - flight training, CEO John Punshon) plus
+--   1 B add (First Training Ltd - first-aid/workplace PTE, named contact with no stated role). Most
+--   other candidates were dry: several Henderson/South Auckland ECE centres are independently owned
+--   per ERO but have no discoverable own-site email at all (directory/ERO-only), a few trade-training
+--   providers (Celtine Beauty Academy, Auckland Aero Club, National Forklift Training) had
+--   Cloudflare-blocked or JS-rendered sites with no recoverable email, and one (The Vines ELC
+--   Henderson) was skipped on chain-risk grounds (ERO cross-lists the same address under "Active
+--   Explorers Henderson").
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'North Shore Aero Club', 'Flight training school / aero club (Part 141 pilot training)', 'https://nsac.co.nz', '10-30', '300 Postman Road, Albany, Auckland 0794', 'John Punshon', 'CEO', 'info@nsac.co.nz', '09 426 4273', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education (trade/flight training). Independent, single-site aero club and Part 141 flight school (also operates Auckland International Pilot Academy under the same CEO) at its own Albany/Dairy Flat premises - not a chain. John Punshon named as CEO of NSAC, North Shore Airport and Auckland International Pilot Academy on nsac.co.nz/staff. Email info@nsac.co.nz decoded from Cloudflare email-protection markup on nsac.co.nz/contact - published on the club''s own domain. MX ok (nsac-co-nz.mail.protection.outlook.com). No specific cleaning-renewal hint found; premises includes clubrooms, hangars and a training academy.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('North Shore Aero Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@nsac.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'First Training Ltd', 'NZQA-registered first aid / workplace training provider (PTE)', 'https://www.first-training.co.nz', '5-20', 'Unit 5/22 Moselle Avenue, Henderson, Auckland 0610', NULL, NULL, 'team@first-training.co.nz', '0800 178 243', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Education (trade training - first aid / workplace training PTE, NZQA-registered since 2006, single head office at Henderson, not a chain). Email team@first-training.co.nz published on the company''s own site at first-training.co.nz/contact. Page also names an Auckland contact "Kirsten Benton" but without a stated title/role, so capped at B rather than A. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('First Training Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('team@first-training.co.nz'));
