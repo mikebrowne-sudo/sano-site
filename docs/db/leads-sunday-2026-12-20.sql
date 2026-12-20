@@ -2,9 +2,15 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 65 | A: 44 | B: 21
+-- Total: 68 | A: 45 | B: 23
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 29 (45%) | Education: 15 (23%) | Hospitality: 12 (18%) | Clinic/Other: 9 (14%)
+--   Offices: 32 (47%) | Education: 15 (22%) | Hospitality: 12 (18%) | Clinic/Other: 9 (13%)
+-- Batch 21 (00:05 NZT firing, final firing of the night - 2 parallel A-grade-first forks: Offices via
+--   untried-angle suburbs (boutique IT/MSP + architecture firms, see detail below), Education via
+--   trade-training centres + independent South/West Auckland ECE centres (results pending/appended
+--   separately below if they landed before the 00:55 NZT hard wrap-up). Offices is now meaningfully
+--   over target (47% vs 40%) with the other 3 categories all close to target - a future firing should
+--   steer away from Offices and prioritise Hospitality/Education/Clinic-standouts instead.
 -- Batch 20 (23:05 NZT firing, continuing - 2 parallel forks: Clinic/Other standout-only round 7
 --   (showrooms + specialty wellness studios, deliberately stricter-than-usual bar since this category
 --   is capped), Education via independent swim schools with their own dedicated pool premises (a
@@ -937,3 +943,29 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'K.S. Thompson Picture Framers', 'Clinic/Other - custom & conservation picture framing', 'https://ksthompson.co.nz', 'small (owner-operated, long-tenured staff)', '156 Great South Road, Epsom, Auckland', 'Bill Hart / Christine Hart', 'Owners', 'info@ksthompson.co.nz', '09 520 0578', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout - established 1928, single-site boutique showroom/workshop). Independent, long-established (97 years) framing business. Own site independently re-verified via curl fallback after WebFetch hit a Cloudflare challenge: "Established in 1928, K.S. Thompson Picture Framers is owned and operated by Bill & Christine Hart who have been involved with the company since 1972" (https://ksthompson.co.nz/about/). Email independently re-confirmed via curl on the Contact page; address independently re-confirmed via WebFetch (the curl text-strip missed it inside a map widget). MX ok (self-hosted mail.ksthompson.co.nz). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('K.S. Thompson Picture Framers'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@ksthompson.co.nz'));
+
+-- Batch 21 (00:05 NZT firing - parallel fork, Offices via untried-angle suburbs: boutique IT/MSP and
+--   architecture firms in East Tamaki/Mt Eden/Kingsland, deliberately steering clear of recruitment/
+--   insurance-broker/property-management niches already well-mined tonight): 1 clean A add, Authentic
+--   Digital (Kingsland digital marketing agency, GM Craig Martin) plus 2 B adds (named contact missing
+--   a title, or staff size unconfirmed). Rejected on dedupe/no-named-contact/address-unconfirmed:
+--   Sumich Chaplin Architects (exact duplicate, already in this file), Method Studios/method.digital
+--   (no confirmed address or named contact), The Engineering Collective (wrong suburb, only
+--   departmental emails), several IT/architecture directory-only hits not pursued within budget.
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Authentic Digital', 'Marketing / digital agency', 'https://authenticdigital.nz', 'approx 12-15', 'Level 2/409 New North Road, Kingsland, Auckland 1021', 'Craig Martin', 'General Manager', 'info@authenticdigital.nz', '0800 400 736', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Untried-angle suburb (Kingsland) digital marketing agency, own leased office (not co-working), ~12-person named team on /about/team page. Named decision-maker Craig Martin, General Manager, independently found on https://authenticdigital.nz/about/team. Email info@authenticdigital.nz independently re-verified on the firm''s own /contact page (https://authenticdigital.nz/contact). MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Authentic Digital'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@authenticdigital.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Premium IT', 'IT support / MSP', 'https://premiumit.co.nz', '20', 'Building 1, Unit B, 15 Accent Drive, East Tamaki, Auckland 2013', NULL, NULL, 'hello@premiumIT.co.nz', '0800 22 55 48', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Untried-angle suburb (East Tamaki) boutique MSP with its own office, described on own /about page as "this 20-strong team." No named decision-maker found on homepage, /about or /contact (https://premiumit.co.nz/about, https://premiumit.co.nz/contact) - capped at B per rule 5 despite email being on the firm''s own site. Email independently re-verified on https://premiumit.co.nz/contact. MX ok. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Premium IT'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@premiumIT.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'WDA Studio', 'Architecture', 'https://www.wdastudio.co.nz', NULL, '4 Kawaka Street, Mt Eden, Auckland 1024', 'Xinwei Gu / Dian Zhang', 'Co-founder', 'design@wdastudio.co.nz', '09-360-9392', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Untried-angle suburb (Mt Eden) boutique architecture studio with own office (not land surveyor/geotech). Co-founders Xinwei Gu and Dian Zhang named on own /about page (https://www.wdastudio.co.nz/about) but no formal "owner/director" title and staff headcount could not be confirmed within time budget (ArchiPro shows 10 projects since 2019, likely a small team) - capped at B pending staff-size confirmation. Address and email independently re-verified on https://www.wdastudio.co.nz/contact. MX ok (Zoho Mail). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('WDA Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('design@wdastudio.co.nz'));
