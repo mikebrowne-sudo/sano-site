@@ -2,9 +2,30 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 39 | A: 20 | B: 19
+-- Total: 45 | A: 25 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 15 (38%) | Education: 11 (28%) | Hospitality: 8 (21%) | Clinic/Other: 5 (13%)
+--   Offices: 17 (38%) | Education: 11 (24%) | Hospitality: 10 (22%) | Clinic/Other: 7 (16%)
+-- Batch 13 (21:05 NZT firing, continuing - 3 parallel forks: Offices via recruitment agencies +
+--   PR/comms agencies + medical back-office niches, Clinic/Other round 6 via eyewear/skin-clinic/
+--   jewellery/showroom niches, Hospitality via independent catering companies with their own kitchen):
+--   another strong A-heavy batch - 5 clean A adds, all independently re-verified by this session
+--   (name+role+email personally confirmed on each business's own site, MX ok, not on exclusion list):
+--   Niche Recruitment (Fort St CBD, MD Carl Church), Boyd PR (Fort St CBD, Founder/CEO John Boyd),
+--   Michael Holmes Premium Eyewear (Newmarket, Owner Michael Holmes), La Pelle Skin Clinic (K Road,
+--   Founder Dr Rachel Lee), Southern Spit Roast & BBQ Catering (Takanini, Founder Graham Corse-Scott -
+--   new Hospitality niche, independent catering with its own commercial kitchen, not venue-based). Also
+--   added 1 B (Gatting's Events & Catering, St Johns - named contact Sally Gatting but no role stated
+--   next to her name, so capped at B). Medical billing/practice-management back-office companies
+--   confirmed as an essentially non-existent Auckland business category (NZ GPs handle billing in-house
+--   via PHOs/software) - drop this sub-niche from future bursts. Clinic/Other is now at 16%, just over
+--   its ~15% cap - STOP adding Clinic/Other leads for the rest of the night unless something truly
+--   exceptional surfaces. B-grade share is now 20/45 (44%) - a big improvement from 59% four batches
+--   ago, still above the ~20% cap but the trend is strongly in the right direction after 4 of the last 5
+--   batches ran A-grade-heavy. All 4 categories are now close to their target shares. Next batch: push
+--   Offices (still the single biggest target share) via another genuinely fresh niche (e.g. independent
+--   graphic design/branding studios, specialist training/HR consultancies, or customs brokers/freight
+--   forwarders with an Auckland office) and ease off Clinic/Other and Education; Hospitality is close to
+--   target too, only pursue if a standout surfaces.
 -- Batch 12 (21:05 NZT firing, continuing - A-grade only, 2 parallel forks: Education via English
 --   language schools + NZQA PTEs Auckland-wide (fresh niche, not yet tried this campaign), Clinic/Other
 --   round 5 via independent vets/pet grooming/bridal boutiques/driving schools/dance-martial-arts
@@ -582,3 +603,37 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Republic Home', 'Clinic/Other - boutique homewares/furniture showroom', 'https://republichome.com', NULL, '1 Shipwright Lane, Parnell, Auckland 1010', 'David Peez', 'Owner', 'info@republichome.com', '09 361 1137', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout showroom). Independent flagship homewares/furniture showroom - own site''s About page states "today, all roads lead to our flagship showroom in Parnell", confirming a single current site (prior Ponsonby/Newmarket locations have been consolidated). Owner David Peez independently re-verified on the business''s own "Meet the Owner" page (https://republichome.com/pages/meet-the-owner) - "David acquired Republic Home in 2011". Email and address independently re-verified on the Contact page. MX ok (Google Workspace). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Republic Home'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@republichome.com'));
+
+-- Batch 13 (21:05 NZT firing, continuing - see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Niche Recruitment', 'Recruitment & executive search (legal, professional services)', 'https://www.nicherecruitment.co.nz', 'approx 9-18', 'Level 9, 53 Fort Street, Auckland 1010', 'Carl Church', 'Managing Director (Kaiwhakahaere Matua)', 'carl.church@nicherecruitment.co.nz', '09 377 2248', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent boutique legal/professional-services recruitment firm, single CBD office. Managing Director Carl Church (and co-owner/Director Moana Jane Kara Temel) independently re-verified with role and individual email on the firm''s own About Us page (https://www.nicherecruitment.co.nz/about-us). MX ok. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Niche Recruitment'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('carl.church@nicherecruitment.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Boyd PR', 'PR / communications agency', 'https://www.boydpr.co.nz', 'approx 9', '2/85 Fort Street, Auckland CBD, Auckland 1010', 'John Boyd', 'Founder / CEO', 'info@boydpr.co.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent boutique PR/communications agency, single CBD office, not a network chain. Founder/CEO John Boyd independently re-verified on the agency''s own About page (https://www.boydpr.co.nz/about). Email and address independently re-verified on the agency''s own homepage. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Boyd PR'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@boydpr.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Michael Holmes Premium Eyewear', 'Clinic/Other - boutique eyewear showroom & optometry (standout)', 'https://www.premiumeyewear.co.nz', 'approx 8-9', '25 Teed Street, Newmarket, Auckland 1023', 'Michael Holmes', 'Owner', 'reception@premiumeyewear.co.nz', '09 523 0343', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout - eyewear showroom + clinical optometry rooms, new subtype this campaign). Independent, single-site boutique eyewear retail + optometry clinic. Owner Michael Holmes independently re-verified on the business''s own Optometry Team page - "our owner and head of the clinical team, Michael Holmes" (https://www.premiumeyewear.co.nz/optometry-team). Email independently re-verified on the homepage. MX ok (Microsoft 365). No renewal hint found. NOTE: Clinic/Other is now at its ~15% target cap - hold off adding more unless truly exceptional.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Michael Holmes Premium Eyewear'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@premiumeyewear.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'La Pelle Skin Clinic', 'Clinic/Other - boutique skin/cosmetic-medicine clinic (standout)', 'https://www.lapelle.nz', 'approx 3-5', '582 Karangahape Road, Auckland (within Ponsonby Doctors)', 'Dr Rachel Lee', 'Founder', 'info@lapelle.co.nz', '09 280 2923', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout - skin/cosmetic-medicine clinic, new subtype this campaign). Independent, single-site boutique skin clinic (skin checks, mole removal, injectables) operating within the Ponsonby Doctors building. Founder Dr Rachel Lee independently re-verified on the clinic''s own homepage - "Dr. Rachel Lee Founder, La Pelle" (https://www.lapelle.nz). Email independently re-verified on the same page. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('La Pelle Skin Clinic'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@lapelle.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Southern Spit Roast & BBQ Catering', 'Hospitality - independent event/corporate catering (own commercial kitchen)', 'https://southernspitroast.co.nz', NULL, '14 Westbrook Avenue, Takanini, Auckland 2105', 'Graham Corse-Scott', 'Founder', 'graham@ssbbq.co.nz', '09 268 9990', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Hospitality (new niche - independent catering with its own commercial kitchen, not venue-based). Family-run spit roast/BBQ catering business, own A-grade-certified kitchen premises, founded 1998, caters 50+ events/week. Founder Graham Corse-Scott independently re-verified on the business''s own About page - "Graham Corse-Scott - Founder... The man who started it all" (https://southernspitroast.co.nz/about). Email independently re-verified as the mailto link behind the published "Email" contact on the Contact page (https://southernspitroast.co.nz/contact). MX ok (Spark Business Mail). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Southern Spit Roast & BBQ Catering'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('graham@ssbbq.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Gatting''s Events & Catering', 'Hospitality - independent event catering (own premises)', 'https://gattings.co.nz', NULL, '52 Simkin Avenue, St Johns, Auckland 1072', 'Sally Gatting', NULL, 'info@gattings.co.nz', NULL, 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent event caterer (20+ years trading), own premises, not venue-based. Sally Gatting is named on the business''s own About page but with no role/title stated next to her name (surname matches the company name, strongly implying ownership, but this isn''t confirmed on-site), so capped at B. Email independently re-verified on the Contact page. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Gatting''s Events & Catering'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@gattings.co.nz'));
