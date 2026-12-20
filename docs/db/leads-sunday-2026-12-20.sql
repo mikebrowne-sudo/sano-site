@@ -2,16 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 24 | A: 10 | B: 14
+-- Total: 26 | A: 11 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 10 (42%) | Education: 8 (33%) | Hospitality: 5 (21%) | Clinic/Other: 1 (4%)
--- NOTE: B-grade share is 14/24 (58%), above the ~20% cap - keep prioritizing A-grade over the rest of
---   the night. Category mix is now close to balanced against target (Offices/Hospitality both near
---   target, Education still a bit over, Clinic/Other still under but hard to fill). Forks have had
---   direct grep access to the cross-branch exclusion list since batch 4. From batch 7 onward, when a
---   fork returns several weak-B candidates in one category, only the strongest 1-2 are added rather
---   than all of them, to stop the B-grade share climbing further - several otherwise-clean B candidates
---   (GandhiLala Lawyers, Vertech IT, Technology Distributors) were deliberately held back this batch.
+--   Offices: 11 (42%) | Education: 8 (31%) | Hospitality: 5 (19%) | Clinic/Other: 2 (8%)
+-- NOTE: B-grade share is 15/26 (58%), above the ~20% cap - keep prioritizing A-grade over the rest of
+--   the night. Category mix is reasonably balanced against target now (Offices/Hospitality near
+--   target, Education a bit over, Clinic/Other still under but genuinely hard to fill - 2 added after
+--   ~20 candidates tried across 4 batches). Forks have had direct grep access to the cross-branch
+--   exclusion list since batch 4. Weak-B management continues: a borderline Clinic/Other B candidate
+--   (Devonport Optometrists - named professional but the business's own site never literally pairs his
+--   name with "owner/director", only "independently owned" nearby) was deliberately held back this
+--   batch rather than stretched in.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -370,3 +371,37 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Resolute Lawyers', 'Law firm', 'https://resolutelawyers.co.nz', NULL, 'Level 5, 3 Te Kehu Way, Sylvia Park, Mount Wellington, Auckland', 'Anitesh Govind', NULL, 'web@resolutelawyers.co.nz', NULL, 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent single-site law firm. Anitesh Govind is referenced on the firm''s own site via a client testimonial, but no formal decision-maker role is stated there, and the email is a generic web@ inbox, so capped at B. MX ok. No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Resolute Lawyers'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('web@resolutelawyers.co.nz'));
+
+-- Batch 8 (16:05 NZT firing, continuing - 2 parallel research forks: Clinic/Other standout round 2
+--   with the same strict "name+role stated outright on own site" bar that found True Pilates NZ;
+--   Offices via Beachlands/Maraetai/Clevedon plus accountants in Ellerslie/Panmure/Glen
+--   Innes/St Heliers/Kohimarama): Beachlands/Maraetai/Clevedon turned out to have almost no staffed
+--   professional-services offices at all - what exists is either franchise real-estate branches
+--   (excluded as chains), sole practitioners/barristers below the 5-staff floor, or businesses based
+--   elsewhere that just list these towns as a service area - a genuine gap in the office-tenant
+--   footprint, not a search miss. The accountant sweep found most small independent Ellerslie/Panmure/
+--   St Heliers firms have only a Xero advisor profile or directory listing, no owned website - fails
+--   this campaign''s address-verification rule outright. Net 1 new B-grade Offices (Mint Advisory
+--   Limited, St Heliers - independently re-verified Director Susan Hall and email on the firm''s own
+--   site; downgraded from A to B only because staff headcount can''t be confirmed on-site). Clinic/
+--   Other found 1 new A-grade (Ornament, Birkenhead - independently re-verified Owner Ginamarie Riley
+--   and email on the business''s own About page; a boutique homewares/furniture showroom, which fits
+--   this category''s explicit "showrooms" subtype) and 1 borderline B (Devonport Optometrists) that was
+--   investigated and correctly held back by the fork itself - the clinic''s own site never literally
+--   pairs the named optometrist''s name with an owner/director title, only says "independently owned"
+--   nearby, so it doesn''t clear the strict bar and wasn''t added. Both forks confirm this campaign''s
+--   remaining ground (Offices in far-fringe towns, generic clinics) is now quite thin - future batches
+--   should keep leaning on strict verification and niche-first (not suburb-first) discovery rather than
+--   sweeping more suburbs generically.
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ornament', 'Clinic/Other - boutique homewares/furniture showroom', 'https://ornament.co.nz', NULL, '100 Hinemoa Street, Birkenhead, Auckland', 'Ginamarie Riley', 'Owner', 'store@ornament.co.nz', '0276 386 386', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout showroom). Independent boutique homewares/furniture retail studio (2 Auckland locations - Birkenhead + Grey Lynn - under the chain threshold). Owner Ginamarie Riley independently re-verified on the business''s own About page, email on the same page. MX ok. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ornament'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('store@ornament.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mint Advisory Limited', 'Chartered accountancy', 'https://mintadvisory.co.nz', NULL, 'Suite 6, Level 1, 8 Turua Street, St Heliers, Auckland', 'Susan Hall', 'Director & Chartered Accountant', 'susan.hall@mintadvisory.co.nz', NULL, 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent chartered accountancy practice. Director Susan Hall independently re-verified with role, and email, on the firm''s own site. Downgraded from A to B purely because staff headcount (5-100 floor) can''t be confirmed anywhere on-site - appears to be a small boutique practice. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mint Advisory Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('susan.hall@mintadvisory.co.nz'));
