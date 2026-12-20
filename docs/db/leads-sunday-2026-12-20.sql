@@ -2,9 +2,34 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 63 | A: 42 | B: 21
+-- Total: 65 | A: 44 | B: 21
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 29 (46%) | Education: 15 (24%) | Hospitality: 12 (19%) | Clinic/Other: 7 (11%)
+--   Offices: 29 (45%) | Education: 15 (23%) | Hospitality: 12 (18%) | Clinic/Other: 9 (14%)
+-- Batch 20 (23:05 NZT firing, continuing - 2 parallel forks: Clinic/Other standout-only round 7
+--   (showrooms + specialty wellness studios, deliberately stricter-than-usual bar since this category
+--   is capped), Education via independent swim schools with their own dedicated pool premises (a
+--   genuinely new niche)): swim schools came back almost entirely dry (chains, defunct sites, or
+--   school-owned pools) with one marginal candidate (Northern Arena, Silverdale) that this session
+--   DELIBERATELY DROPPED rather than add - its founder/COO name+role only appears in the site's hidden
+--   JSON-LD structured data, never in the actual rendered page a visitor (or this session's own
+--   WebFetch re-check of /about-us and /contact) would see, so it doesn't genuinely satisfy "name+role
+--   together on the business''s own site" even though the underlying facts are probably true.
+--   Clinic/Other''s stricter standout pass found 2 clean adds, both independently re-verified by this
+--   session: Hana (Grey Lynn + Parnell, infrared sauna/red-light-therapy wellness studio, Founder Sara
+--   Higgins - ex-pharmacist, NZ''s first of its kind per own site) and K.S. Thompson Picture Framers
+--   (Epsom, est. 1928, owned & operated by Bill & Christine Hart since 1972 - independently re-
+--   confirmed via curl fallback after WebFetch was Cloudflare-challenged on first try, address
+--   separately confirmed via WebFetch after the curl text-strip missed it inside a map widget). Many
+--   near-misses this round for the same recurring reasons: first-name-only owners (Sgraffito, Skin
+--   Moment, Artedomus), no email published (Rug Gallery, Masterworks Gallery, Peach Boxing has no
+--   address), ambiguous/by-appointment-only premises (SLOW Store, European Antiques - same caution
+--   applied to We Are Loud Music School earlier tonight), or a franchise despite looking boutique
+--   (O-Studio, 6 sites nationally). Clinic/Other is now right at its ~15% target (14%) - this is a
+--   good point to stop pushing it further tonight. All 4 categories are now within 5 points of target
+--   - the file is in excellent shape. Given the hour (23:55 NZT) and how consistently dry most fresh
+--   angles tried this firing have proven (Hospitality x3, Education PTEs/tutoring, swim schools),
+--   this is a reasonable point for this firing to wrap up; the 00:05 firing can pick up from here if
+--   there''s appetite for one more targeted push, otherwise the file is ready for human review as-is.
 -- Batch 19 (23:05 NZT firing, continuing - 2 parallel A-grade-only forks, deliberately steering away
 --   from Offices per the note above: Education via dance/drama/art/pottery studios in fresh suburbs,
 --   Hospitality via boutique B&Bs/lodges with function rooms + independent catering companies (2nd
@@ -900,3 +925,15 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Apollo Clay and Art', 'Education - pottery/ceramics studio (dedicated fitted-out premises)', 'https://www.apolloclayandart.co.nz', 'small (founder + at least 1 tutor)', 'Unit 7/35 Apollo Drive, Rosedale, Auckland 0632', 'Joanne Fairley', 'Founder and Tutor', 'info@apolloclayandart.co.nz', '021 128 9022', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education (new niche - pottery/ceramics studio). Independent single-site studio - own site confirms the business moved into this Apollo Drive unit in 2024 and "fitted out the studio" for pottery classes/workshops, a genuine dedicated teaching premises (specifically checked given this campaign''s earlier same-night drop of an ambiguous-address music-school candidate). Founder Joanne Fairley independently re-verified with role on the studio''s own About page (https://www.apolloclayandart.co.nz/about). Email confirmed on the same site. MX ok (Google Workspace). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Apollo Clay and Art'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@apolloclayandart.co.nz'));
+
+-- Batch 20 (23:05 NZT firing, continuing - see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hana', 'Clinic/Other - specialty wellness studio (infrared sauna, red light therapy, ice bath, massage)', 'https://hana.nz', NULL, '18 Westmoreland St West, Grey Lynn, Auckland 1021 (also a Parnell site)', 'Sara Higgins', 'Founder', 'hello@hana.nz', '09 954 0920', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout - specialty wellness studio). Independent specialty wellness brand (2 Auckland sites, under the chain threshold) - founded by a former pharmacist, self-described as NZ''s first dedicated infrared sauna + red light therapy studio. Founder Sara Higgins independently re-verified on the business''s own About page (https://hana.nz/pages/about). Email and both addresses confirmed on the Contact page (https://hana.nz/pages/contact). MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hana'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@hana.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'K.S. Thompson Picture Framers', 'Clinic/Other - custom & conservation picture framing', 'https://ksthompson.co.nz', 'small (owner-operated, long-tenured staff)', '156 Great South Road, Epsom, Auckland', 'Bill Hart / Christine Hart', 'Owners', 'info@ksthompson.co.nz', '09 520 0578', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout - established 1928, single-site boutique showroom/workshop). Independent, long-established (97 years) framing business. Own site independently re-verified via curl fallback after WebFetch hit a Cloudflare challenge: "Established in 1928, K.S. Thompson Picture Framers is owned and operated by Bill & Christine Hart who have been involved with the company since 1972" (https://ksthompson.co.nz/about/). Email independently re-confirmed via curl on the Contact page; address independently re-confirmed via WebFetch (the curl text-strip missed it inside a map widget). MX ok (self-hosted mail.ksthompson.co.nz). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('K.S. Thompson Picture Framers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@ksthompson.co.nz'));
