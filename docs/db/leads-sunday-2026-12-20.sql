@@ -2,17 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 26 | A: 11 | B: 15
+-- Total: 29 | A: 12 | B: 17
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 11 (42%) | Education: 8 (31%) | Hospitality: 5 (19%) | Clinic/Other: 2 (8%)
--- NOTE: B-grade share is 15/26 (58%), above the ~20% cap - keep prioritizing A-grade over the rest of
---   the night. Category mix is reasonably balanced against target now (Offices/Hospitality near
---   target, Education a bit over, Clinic/Other still under but genuinely hard to fill - 2 added after
---   ~20 candidates tried across 4 batches). Forks have had direct grep access to the cross-branch
---   exclusion list since batch 4. Weak-B management continues: a borderline Clinic/Other B candidate
---   (Devonport Optometrists - named professional but the business's own site never literally pairs his
---   name with "owner/director", only "independently owned" nearby) was deliberately held back this
---   batch rather than stretched in.
+--   Offices: 12 (41%) | Education: 8 (28%) | Hospitality: 7 (24%) | Clinic/Other: 2 (7%)
+-- NOTE: B-grade share is 17/29 (59%), above the ~20% cap - keep prioritizing A-grade over the rest of
+--   the night. Category mix is reasonably balanced against target now. A "recently-opened businesses"
+--   discovery angle (fresh press coverage + newer About pages) worked well for Hospitality this batch -
+--   worth repeating. Applied a consistent rule this batch: a restaurant/venue "Created by X" or
+--   "Curated by X" branding on the business's own site, without an explicit owner/founder/director
+--   word, is capped at B (same standard already applied to Devonport Optometrists and Black Box
+--   Architects) rather than inferring ownership from branding convention. Bon Pinard (Birkenhead) was
+--   investigated again this batch but deliberately excluded, consistent with a prior week's judgment
+--   call - its owners also run 2 other venues on the same street (Duo Eatery, Osteria Uno), reading as
+--   a small group rather than a clean independent single-site business.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -405,3 +407,36 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Mint Advisory Limited', 'Chartered accountancy', 'https://mintadvisory.co.nz', NULL, 'Suite 6, Level 1, 8 Turua Street, St Heliers, Auckland', 'Susan Hall', 'Director & Chartered Accountant', 'susan.hall@mintadvisory.co.nz', NULL, 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent chartered accountancy practice. Director Susan Hall independently re-verified with role, and email, on the firm''s own site. Downgraded from A to B purely because staff headcount (5-100 floor) can''t be confirmed anywhere on-site - appears to be a small boutique practice. MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Mint Advisory Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('susan.hall@mintadvisory.co.nz'));
+
+-- Batch 9 (16:05 NZT firing, continuing - 1 research fork trying a new discovery angle: Auckland
+--   businesses that opened in the last 1-3 years, Hospitality + Offices, no suburb restriction):
+--   this angle worked well for Hospitality (fresh press + newer About pages surface named owners more
+--   reliably) but Offices niches other than marketing/creative agencies were dry - law, accounting,
+--   recruitment, insurance, property management and engineering searches found only acquisitions,
+--   leadership-appointment news at large existing firms, or large international-firm NZ-branch
+--   openings, not genuinely new independent SMB offices. Net new: 1 A-grade Offices (Foundry
+--   Collective, Takapuna - independently re-verified CEO Emily Ostrowska, email and address all on
+--   the agency''s own Contact page), 2 B-grade Hospitality (First Mates Last Laugh, Westhaven and The
+--   College Hill Wine Room, Freemans Bay - both independently re-verified as genuinely new venues with
+--   own-site email/address, but both are branded "Created by X" / "Curated by X" without an explicit
+--   owner/founder/director word anywhere on-site, so capped at B per the standard applied earlier
+--   tonight to similar cases). Next batch: this new-business discovery angle is worth repeating for
+--   Education and Clinic/Other too (new ECE centres, new dental/physio practices, new boutique studios
+--   often get "opening soon" local press that names the owner).
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Foundry Collective', 'Marketing / creative agency', 'https://foundrycollective.nz', 'approx 20', '464 Lake Road, Takapuna, Auckland', 'Emily Ostrowska', 'CEO', 'emily@foundrycollective.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Newly launched (2025/2026), independent Auckland marketing/creative agency group, single site. CEO Emily Ostrowska independently re-verified with role, email and address on the agency''s own Contact page. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Foundry Collective'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('emily@foundrycollective.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'First Mates, Last Laugh', 'Hospitality - restaurant/bar', 'https://firstmateslastlaugh.co.nz', NULL, '121 Westhaven Drive, Westhaven Marina, Auckland', 'Judith Tabron', NULL, 'restaurant@fmll.co.nz', '09 414 4410', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Newly opened (2025) waterfront restaurant/bar at Westhaven Marina, single site. Own site independently re-verified: "Created by Judith Tabron" - no explicit owner/founder/director title given, so capped at B. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('First Mates, Last Laugh'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('restaurant@fmll.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The College Hill Wine Room', 'Hospitality - wine bar/retail/private dining', 'https://www.thewineroom.nz', NULL, '2/43 College Hill, Freemans Bay, Auckland', 'David Nash', NULL, 'concierge@thewineroom.nz', '09 302 1921', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Newly opened (Nov 2024) wine bar/retail/private dining venue with a substantial fit-out, single site. Own site independently re-verified: "Curated by David Nash" - no explicit owner/founder/director title given, so capped at B. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The College Hill Wine Room'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('concierge@thewineroom.nz'));
