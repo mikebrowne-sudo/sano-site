@@ -2,15 +2,15 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 11 | A: 5 | B: 6
+-- Total: 14 | A: 6 | B: 8
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 5 (45%) | Education: 3 (27%) | Hospitality: 3 (27%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is 6/11 (55%), above the ~20% cap - keep prioritizing A-grade. Offices is now at
---   target share. Clinic/Other still at 0% (hard cap category, only add genuine standouts) - 5
---   candidates tried across 2 batches (Lynfield Vets, Glow Dental, Cora Studio, Zaveri Orthodontic,
---   Oral & Facial Surgery) all failed independent verification (duplicates, or named contact's role/
---   full name couldn't be confirmed on the business's own site) - this category is proving genuinely
---   hard to fill without stretching the grading rules, which we are not doing.
+--   Offices: 5 (36%) | Education: 5 (36%) | Hospitality: 4 (29%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is 8/14 (57%), above the ~20% cap - keep prioritizing A-grade over the rest of
+--   the night. Clinic/Other still at 0% (hard cap category, only add genuine standouts) - 5 candidates
+--   tried across 2 batches all failed independent verification - this category is proving genuinely
+--   hard to fill without stretching the grading rules, which we are not doing. Starting batch 4, forks
+--   were given direct grep access to the cross-branch exclusion list (prior-companies.txt) before
+--   verifying candidates, cutting down on wasted verification effort on exact duplicates.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -195,3 +195,51 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Kinetic Recruitment', 'Recruitment / staffing agency', 'https://www.kinetic.co.nz', 'approx 20 (nationwide, 1 Auckland office)', 'Level 5/3 Te Kehu Way, Auckland', NULL, NULL, 'auckland@kinetic.co.nz', '09 366 9977', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent NZ recruitment agency (founded Wellington 1997, 3 NZ offices total - Auckland/Wellington/Tauranga, not a 3+ Auckland-site chain). No named owner/director/GM found anywhere on the site (named staff hold BD/consultant/ops titles, none decision-maker-equivalent), so capped at B. Address and email independently re-verified on the firm''s own Contact page, MX ok (Proofpoint). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Kinetic Recruitment'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('auckland@kinetic.co.nz'));
+
+-- Batch 4 (16:05 NZT firing, continuing - 3 parallel research forks, all given direct grep access to
+--   the cross-branch exclusion list this time: Offices via property managers/accountants,
+--   Education via private schools/language schools, Hospitality via larger cafes/boutique motels):
+--   the exclusion-list grep worked well - the Offices fork dropped 7 exact duplicates (First Hand
+--   Property Management, VGA/Allan/Chapmans/Carter & Associates/JDW/Twigley accountants) before
+--   spending any verification time on them. Offices came up empty this batch for a different reason:
+--   its only 2 candidates (Smart Rental Property Management, Renthub Ltd) both had a named contact and
+--   a working own-site email, but NEITHER could produce a confirmed physical street address - third-
+--   party sources gave conflicting or PO-box-only addresses, and neither firm's own site publishes
+--   one. Since a cleaning lead is useless without a real premises to clean, both were dropped entirely
+--   rather than guessed. Independent (non-state, non-state-integrated) schools proved genuinely scarce
+--   in the specific target suburbs (Three Kings/One Tree Hill/Royal Oak/Glendowie/Mission
+--   Bay/Kohimarama/St Heliers/Sandringham/Mt Roskill are served almost exclusively by state/integrated
+--   schools, confirmed via Wikipedia's Auckland schools list cross-checked against ERO/Education
+--   Counts authority types) - the fork widened to adjacent Mt Eden/Onehunga and found 2 genuine
+--   independent primary schools instead. Net new this batch: 1 A-grade Education (Ficino School, Mt
+--   Eden - independently re-verified as a private school on its own About page, Principal Peter
+--   Crompton confirmed on the Our People page, email re-decoded from the site''s own Cloudflare
+--   markup), 1 B-grade Education (Golden Grove School, Onehunga - Montessori private primary, Principal
+--   named via the official Education Counts register but the email is only published on a third-party
+--   Montessori Association directory, not the school''s own site, so capped at B), 1 B-grade
+--   Hospitality (Mission Bay Cafe - independently re-verified email, no named owner anywhere on the
+--   site, only first names "Mark & Eco" via a magazine profile). Dry/method notes: OTA booking
+--   aggregators (Expedia/Hotels.com/Trip.com/TradeMe/LINK Business broker listings) dominate search
+--   results for independent Auckland motels, crowding out the operators'' own sites almost entirely -
+--   next attempt should try clicking through Google Maps listings' own "website" button directly
+--   rather than general web search; several multi-venue hospitality groups (Hip Group, Browns, Star
+--   Group) keep surfacing under what look like independent single-venue names - always check for a
+--   parent group before verifying further; NZPIF/REINZ don't have an openly search-indexed member
+--   directory reachable via web search - would need a direct site visit to nzpif.org.nz/reinz.co.nz.
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ficino School', 'Education - independent primary school', 'https://ficino.school.nz', NULL, '27 Esplanade Road, Mount Eden, Auckland', 'Peter Crompton', 'Principal', 'office@ficino.school.nz', '09 623 3385', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education. Genuinely independent, privately-governed primary school (Years 1-8) - own site''s About page explicitly describes it as "a philosophically-inspired, private school education", not state or state-integrated. Principal Peter Crompton independently re-verified on the school''s own Our People page. Email independently re-decoded from the school''s own Cloudflare-protected markup (not guessed) - confirmed office@ficino.school.nz. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ficino School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@ficino.school.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Golden Grove School', 'Education - independent primary school (Montessori)', 'https://www.goldengrove.school.nz', NULL, '57 Grey Street, Onehunga, Auckland', 'Helena Royden', 'Principal', 'helena@goldengrove.school.nz', '09 636 4461', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Education. Independent/private Montessori primary school - own site describes itself as a "Montessori Private school in Onehunga". Principal Helena Royden named via the official Education Counts government register. Email only found on a third-party Montessori Association of NZ directory listing (not the school''s own site, which publishes no email), so capped at B. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Golden Grove School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('helena@goldengrove.school.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mission Bay Cafe', 'Hospitality - larger independent cafe/restaurant', 'https://missionbaycafe.co.nz', NULL, '85 Tamaki Drive, Mission Bay, Auckland', NULL, NULL, 'Manager@missionbaycafe.co.nz', '09 528 0017', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent, single-site beachfront cafe/restaurant operating in Mission Bay for over 20 years, not part of a chain. Owners referenced only as "Mark & Eco" (first names only) in a magazine profile - no full name found anywhere, including the business''s own site, so capped at B. Email independently re-verified on the business''s own site footer. MX ok (Spark Business Mail / Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mission Bay Cafe'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('Manager@missionbaycafe.co.nz'));
