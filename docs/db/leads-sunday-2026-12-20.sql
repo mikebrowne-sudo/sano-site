@@ -2,14 +2,15 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 9 | A: 4 | B: 5
+-- Total: 11 | A: 5 | B: 6
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 3 (33%) | Education: 3 (33%) | Hospitality: 3 (33%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is 5/9 (56%), above the ~20% cap - improving batch over batch, keep prioritizing
---   A-grade. Offices is under its 40% target share - next batches should lean Offices. Clinic/Other
---   still at 0% (hard cap category, only add genuine standouts) - two candidates tried this batch
---   (Lynfield Vets, Glow Dental) turned out to be exact duplicates already in the merged main-branch
---   file, so this category remains a priority to find a genuinely new standout.
+--   Offices: 5 (45%) | Education: 3 (27%) | Hospitality: 3 (27%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is 6/11 (55%), above the ~20% cap - keep prioritizing A-grade. Offices is now at
+--   target share. Clinic/Other still at 0% (hard cap category, only add genuine standouts) - 5
+--   candidates tried across 2 batches (Lynfield Vets, Glow Dental, Cora Studio, Zaveri Orthodontic,
+--   Oral & Facial Surgery) all failed independent verification (duplicates, or named contact's role/
+--   full name couldn't be confirmed on the business's own site) - this category is proving genuinely
+--   hard to fill without stretching the grading rules, which we are not doing.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -156,3 +157,41 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Nocton Woolshed', 'Hospitality - rustic wedding/event venue', 'https://www.noctonwoolshed.co.nz', NULL, '684 North Road, Clevedon, Auckland', NULL, NULL, 'nikki@noctonwoolshed.co.nz', '+64 21 973 799', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent single-site rustic wedding/event venue. Contact is named only as "Nikki" (first name only, no surname published) on the venue''s own Contact page, so capped at B even though the email is a personal (not generic) address on the venue''s own domain. MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Nocton Woolshed'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('nikki@noctonwoolshed.co.nz'));
+
+-- Batch 3 (16:05 NZT firing, continuing - 2 parallel research forks: Offices via recruitment/
+--   insurance/engineering niches Auckland-wide, standout-only Clinic/Other): heavy duplicate/
+--   verification losses this batch - 4 of 7 Offices candidates (Dobbie Engineers, Donaldson Brown
+--   (DBIB), Draft NZ, Jamie & Co) turned out to be exact duplicates already sitting A-grade in earlier
+--   seed files or unmerged branch files, and a 5th (Cato Bolam Consultants) was independently
+--   re-verified to have 4 Auckland-region offices (Henderson, Highbrook, Orewa, Waiheke) via its own
+--   site - a confirmed chain under the 3-site threshold, matching the exact same exclusion already
+--   made for this firm in the 2026-12-13 file. All 3 Clinic/Other candidates (Cora Studio, Zaveri
+--   Orthodontic & Periodontic Centre, Oral & Facial Surgery) were independently re-verified and NOT
+--   added: Cora Studio's founder's full surname only appeared in what reads as leftover lorem-ipsum
+--   placeholder text on the site (only the first name "Mibella" is reliably confirmed); Zaveri's own
+--   site describes Dr Zaveri only as the treating specialist, never as owner/principal/director despite
+--   the practice bearing his name; Oral & Facial Surgery's email is a generic reception@ inbox with no
+--   stated owner role either. Given the task brief's explicit "only take a clinic if it is a standout
+--   A" bar for this capped category, none were stretched in. Net new this batch: 1 A-grade Offices
+--   (APM - Auckland Property Management, Grafton - independently re-verified GM Celia Burbery and the
+--   Cloudflare-obfuscated email, both genuinely on the business's own site) and 1 B-grade Offices
+--   (Kinetic Recruitment, Auckland CBD - independently re-verified address and email, no named
+--   decision-maker found). Dry/method notes for next batch: the ACENZ "Find a Consultant" directory
+--   lists member names/sites only, with no addresses/staff/contacts on the directory page itself - slow
+--   to use, budget per-firm time rather than expecting a shortcut; search queries with boolean
+--   exclusions (e.g. "-Loan Market -NZHL") don't reliably filter out franchise/chain results, so chain
+--   candidates still need manual filtering; independent property managers are hard to find via generic
+--   web search (dominated by Barfoot/Bayleys/Ray White/Harcourts SEO content) - try REINZ's property
+--   management members list or NZ Property Investors Federation partner lists next time instead.
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'APM - Auckland Property Management', 'Property management', 'https://residential.apm.kiwi', 'approx 70+', 'Level 2, Spartik House, 6 Edward Wayte Place, Grafton, Auckland', 'Celia Burbery', 'General Manager', 'residential@apm.kiwi', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent (100% Kiwi-owned per third-party reporting) property management company, single Grafton premises - not a franchise/branch network. General Manager Celia Burbery named with role on the business''s own site (testimonial section). Email independently re-decoded from the business''s own Cloudflare-protected markup (not guessed) - confirmed residential@apm.kiwi. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('APM - Auckland Property Management'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('residential@apm.kiwi'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kinetic Recruitment', 'Recruitment / staffing agency', 'https://www.kinetic.co.nz', 'approx 20 (nationwide, 1 Auckland office)', 'Level 5/3 Te Kehu Way, Auckland', NULL, NULL, 'auckland@kinetic.co.nz', '09 366 9977', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent NZ recruitment agency (founded Wellington 1997, 3 NZ offices total - Auckland/Wellington/Tauranga, not a 3+ Auckland-site chain). No named owner/director/GM found anywhere on the site (named staff hold BD/consultant/ops titles, none decision-maker-equivalent), so capped at B. Address and email independently re-verified on the firm''s own Contact page, MX ok (Proofpoint). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kinetic Recruitment'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('auckland@kinetic.co.nz'));
