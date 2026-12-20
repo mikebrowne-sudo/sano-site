@@ -2,17 +2,16 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 21 | A: 9 | B: 12
+-- Total: 24 | A: 10 | B: 14
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 8 (38%) | Education: 8 (38%) | Hospitality: 4 (19%) | Clinic/Other: 1 (5%)
--- NOTE: B-grade share is 12/21 (57%), above the ~20% cap - keep prioritizing A-grade over the rest of
---   the night. Education has run ahead of its 25% target share (now 38%) - ease off Education unless a
---   standout surfaces, lean Hospitality/Clinic-Other/Offices instead. Forks have had direct grep access
---   to the cross-branch exclusion list since batch 4, cutting down on wasted verification effort on
---   exact duplicates. This batch deliberately held back 2 weaker B candidates (Kiwi Web Design - likely
---   under the 5-staff floor; Kickstart Digital - no named contact at all, just a generic inbox) and 1
---   ambiguous one (Howick Little Theatre - volunteer-run community org, no named decision-maker) rather
---   than padding the B count further.
+--   Offices: 10 (42%) | Education: 8 (33%) | Hospitality: 5 (21%) | Clinic/Other: 1 (4%)
+-- NOTE: B-grade share is 14/24 (58%), above the ~20% cap - keep prioritizing A-grade over the rest of
+--   the night. Category mix is now close to balanced against target (Offices/Hospitality both near
+--   target, Education still a bit over, Clinic/Other still under but hard to fill). Forks have had
+--   direct grep access to the cross-branch exclusion list since batch 4. From batch 7 onward, when a
+--   fork returns several weak-B candidates in one category, only the strongest 1-2 are added rather
+--   than all of them, to stop the B-grade share climbing further - several otherwise-clean B candidates
+--   (GandhiLala Lawyers, Vertech IT, Technology Distributors) were deliberately held back this batch.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -332,3 +331,42 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Black Box Architects Ltd', 'Architecture firm', 'https://www.blackboxarchitects.co.nz', NULL, '47 Mt Eden Road, Newton, Auckland', 'Jonathan Hawksworth', 'Key Contact', 'jh@blackboxarchitects.co.nz', NULL, 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent boutique architecture firm (1 Auckland site, plus a Paihia/Bay of Islands office - not a chain). Jonathan Hawksworth and Tony Davis independently re-verified as named contacts with individual emails on the firm''s own Contact page; a third-party source (uptown.co.nz) describes them as the firm''s founders but that role isn''t stated on the firm''s own site, so capped at B. Address independently re-verified directly on the firm''s own site after conflicting directory data. MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Black Box Architects Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('jh@blackboxarchitects.co.nz'));
+
+-- Batch 7 (16:05 NZT firing, continuing - 2 parallel research forks: Hospitality via function venues
+--   attached to gardens/farms, independent catering companies, and larger cafes in fresh suburbs;
+--   Offices via law firms in Three Kings/One Tree Hill/Royal Oak/Mt Wellington plus IT resellers
+--   Auckland-wide): Hospitality continues to be the hardest category - garden/orchard/farm function
+--   venues are now confirmed as dead a niche as golf/bowling clubs (every candidate routes through
+--   third-party booking marketplaces instead of an owned domain, or has only first-name "hosts"); only
+--   1 of ~20+ candidates investigated survived (Meadow Restaurant, St Johns/Meadowbank - independently
+--   re-verified "owned and run by your hosts Clint and Gina" on the venue's own homepage, first names
+--   only so capped at B). Offices found 5 candidates but only the 2 strongest were added to manage the
+--   B-grade ratio: Rocket IT Ltd (Rosedale, A-grade - independently re-verified MD Simon Gibson named
+--   in a case study on the firm's own site, plus address and email) and Resolute Lawyers (Mt Wellington,
+--   B-grade - named Anitesh Govind referenced in an own-site testimonial but no formal role stated, and
+--   the email is a generic web@ inbox). GandhiLala Lawyers, Vertech IT, and Technology Distributors
+--   were held back despite being clean (own-site address/email, MX pass) because none had a named
+--   contact and the file is already B-heavy. Genuinely dry: law firms physically located IN Three Kings
+--   or One Tree Hill itself (directory hits all resolve to neighbouring suburbs with different
+--   addresses) - this is a real gap, not a search miss. Next batch: Hospitality may be near fully
+--   exhausted for this toolset campaign-wide - consider accepting the current B-heavy mix there rather
+--   than spending more budget; push Clinic/Other again (still under target) and try Offices in
+--   genuinely fresh suburbs not yet logged (Beachlands/Maraetai/Clevedon offices angle - only tried for
+--   hospitality/education so far).
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Rocket IT Ltd', 'IT Managed Service Provider', 'https://www.rocketit.co.nz', 'approx 5-10', 'Unit BB1, 16 Saturn Place, Rosedale, Auckland', 'Simon Gibson', 'Managing Director', 'support@rocketit.co.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent, single-site IT managed services provider. Managing Director Simon Gibson independently re-verified, named in a client case study on the firm''s own site. Email and address confirmed on the same site. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Rocket IT Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('support@rocketit.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Meadow Restaurant, Bar & Cafe', 'Hospitality - restaurant/bar/cafe', 'https://meadowrestaurant.co.nz', NULL, '20 St Johns Road, St Johns, Auckland', NULL, NULL, 'info@meadowrestaurant.co.nz', '09 521 1462', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent, single-site all-day restaurant/bar/cafe. Own site independently re-verified: "Proudly independent, owned and run by your hosts Clint and Gina" - first names only, no surname published on the venue''s own site, so capped at B. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Meadow Restaurant, Bar & Cafe'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@meadowrestaurant.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Resolute Lawyers', 'Law firm', 'https://resolutelawyers.co.nz', NULL, 'Level 5, 3 Te Kehu Way, Sylvia Park, Mount Wellington, Auckland', 'Anitesh Govind', NULL, 'web@resolutelawyers.co.nz', NULL, 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent single-site law firm. Anitesh Govind is referenced on the firm''s own site via a client testimonial, but no formal decision-maker role is stated there, and the email is a generic web@ inbox, so capped at B. MX ok. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Resolute Lawyers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('web@resolutelawyers.co.nz'));
