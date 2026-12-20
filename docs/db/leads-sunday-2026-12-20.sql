@@ -2,9 +2,29 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 35 | A: 16 | B: 19
+-- Total: 39 | A: 20 | B: 19
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 15 (43%) | Education: 9 (26%) | Hospitality: 8 (23%) | Clinic/Other: 3 (9%)
+--   Offices: 15 (38%) | Education: 11 (28%) | Hospitality: 8 (21%) | Clinic/Other: 5 (13%)
+-- Batch 12 (21:05 NZT firing, continuing - A-grade only, 2 parallel forks: Education via English
+--   language schools + NZQA PTEs Auckland-wide (fresh niche, not yet tried this campaign), Clinic/Other
+--   round 5 via independent vets/pet grooming/bridal boutiques/driving schools/dance-martial-arts
+--   studios): strong batch, 4 clean A adds, all independently re-verified by this session (name+role+
+--   email personally confirmed on each business's own site, MX ok, not on exclusion list): Auckland
+--   English Academy (CBD language school, 2 Directors of Studies named), Crown Institute of Studies
+--   (CBD/Parnell NZQA PTE, Managing Director Dr Josephine Do - note: a historical TEC compliance report
+--   exists for this PTE, flagging for human judgment before outreach even though it''s still trading from
+--   both addresses per its own current site), Three Poodles Dog Grooming (Howick, Owner Bridget Jones -
+--   dog grooming is a genuinely new niche for this campaign), Republic Home (Parnell showroom, Owner
+--   David Peez). B-grade share is now 19/39 (49%) - a real improvement from 59% two batches ago, though
+--   still above the ~20% cap; this is now the best run of the night, 3 batches in a row A-grade only.
+--   Offices eased back toward target (38%, was briefly at 43%). Clinic/Other is now at 13%, closing in
+--   on its 15% cap - 1-2 more standouts and it''s done for the night. Next batch: Hospitality is now
+--   slightly under target (21%) for the first time tonight - worth one more careful attempt if a
+--   genuinely fresh angle appears (e.g. independent catering companies with their own kitchen premises,
+--   not yet tried), otherwise continue leaning on Offices (still the biggest share needed) via a fresh
+--   niche not yet tried (e.g. independent recruitment firms beyond Kinetic Recruitment, or small PR/
+--   comms agencies, or specialist medical billing/practice-management office tenants) and Clinic/Other
+--   standouts until the cap is reached.
 -- Batch 11 (21:05 NZT firing, continuing - 3 parallel forks: Offices via architecture studios +
 --   mortgage/financial advisers + independent insurance brokers, Offices via a 2nd law-firm pass in
 --   Mt Wellington/Three Kings/One Tree Hill/Royal Oak + engineering/QS consultancies, Clinic/Other
@@ -540,3 +560,25 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Cuesko Limited', 'Quantity surveying & construction cost consultancy', 'https://cuesko.co.nz', 'approx 20+ (NZ-wide, Auckland branch office)', 'B:Hive Building, Smales Farm, 74 Taharoto Road, Takapuna, Auckland 0622', 'Tristram van der Meijden', 'Director', 'tristram.vandermeijden@cuesko.co.nz', '09 477 4880', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent quantity surveying & construction cost consultancy, Auckland branch office, surfaced via an engineering/QS niche search rather than a Takapuna suburb sweep. Director Tristram van der Meijden independently re-verified with role and individual email together on the firm''s own People page (https://cuesko.co.nz/people). MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Cuesko Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('tristram.vandermeijden@cuesko.co.nz'));
+
+-- Batch 12 (21:05 NZT firing, continuing - A-grade only, see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Auckland English Academy', 'Education - English language school (international students)', 'https://www.english.co.nz', 'approx 20-30', '10-14 Lorne Street, Auckland CBD, Auckland 1010', 'James Fleming', 'Director of Studies - Language Division', 'info@icl.ac.nz', '09 368 4343', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education. Independent CBD English language school for international students (part of ICL Education Group - single Auckland site under this brand, not a 3+ site chain). Director of Studies James Fleming (and a second Director of Studies, Leah Winsley) independently re-verified with title on the school''s own Our Staff page (https://www.english.co.nz/about/our-staff). Email independently re-verified in the site footer. MX ok (Microsoft 365, icl.ac.nz). No renewal hint found. Real classroom/common-area premises needing regular high-frequency cleaning.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland English Academy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@icl.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Crown Institute of Studies', 'Education - NZQA-registered PTE (travel/tourism, hospitality, business, health & wellbeing)', 'https://www.crown.ac.nz', 'approx 20-40', '80 Anzac Avenue, Auckland CBD, Auckland 1010 (also a Parnell campus)', 'Dr Josephine Do', 'Managing Director', 'info@crown.ac.nz', '09 357 3161', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education. NZQA-registered private training establishment, 2 Auckland campuses under one ownership (CBD + Parnell, not a chain). Managing Director Dr Josephine Do independently re-verified with title on the PTE''s own site (https://crown.ac.nz/managing-directors-welcome/). Email and both addresses independently re-verified on the Contact Us page. MX ok (Microsoft 365). CAUTION for human reviewer: a historical TEC compliance investigation report exists online for this PTE - still trading from both addresses per its own current site, but worth a quick check before outreach. No cleaning-contract renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Crown Institute of Studies'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crown.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Three Poodles Dog Grooming', 'Clinic/Other - pet grooming salon (standout)', 'https://www.threepoodles.co.nz', 'approx 4', 'Shop 2, 59 Juliet Avenue, Howick, Auckland 2014', 'Bridget Jones', 'Owner', 'info@threepoodles.co.nz', '09 537 2244', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout - new niche, pet grooming). Independent, single-site standalone shopfront grooming salon in Howick. Owner Bridget Jones independently re-verified on the salon''s own About page - "Bridget Jones - Owner" (https://www.threepoodles.co.nz/about). Email independently re-verified on the salon''s own Contact page. MX ok (mta.hosts.net.nz). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Three Poodles Dog Grooming'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@threepoodles.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Republic Home', 'Clinic/Other - boutique homewares/furniture showroom', 'https://republichome.com', NULL, '1 Shipwright Lane, Parnell, Auckland 1010', 'David Peez', 'Owner', 'info@republichome.com', '09 361 1137', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Clinic/Other (standout showroom). Independent flagship homewares/furniture showroom - own site''s About page states "today, all roads lead to our flagship showroom in Parnell", confirming a single current site (prior Ponsonby/Newmarket locations have been consolidated). Owner David Peez independently re-verified on the business''s own "Meet the Owner" page (https://republichome.com/pages/meet-the-owner) - "David acquired Republic Home in 2011". Email and address independently re-verified on the Contact page. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Republic Home'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@republichome.com'));
