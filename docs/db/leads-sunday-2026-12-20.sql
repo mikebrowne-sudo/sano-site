@@ -2,11 +2,14 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 3 | A: 1 | B: 2
+-- Total: 9 | A: 4 | B: 5
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 1 (33%) | Education: 1 (33%) | Hospitality: 1 (33%) | Clinic/Other: 0 (0%)
--- NOTE: B-grade share is 2/3 (67%), well above the ~20% cap - this is only batch 1, expect this to
---   come down as more A-grade supply is found tonight; don't pad further B without matching A.
+--   Offices: 3 (33%) | Education: 3 (33%) | Hospitality: 3 (33%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade share is 5/9 (56%), above the ~20% cap - improving batch over batch, keep prioritizing
+--   A-grade. Offices is under its 40% target share - next batches should lean Offices. Clinic/Other
+--   still at 0% (hard cap category, only add genuine standouts) - two candidates tried this batch
+--   (Lynfield Vets, Glow Dental) turned out to be exact duplicates already in the merged main-branch
+--   file, so this category remains a priority to find a genuinely new standout.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -87,3 +90,69 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Bungalo Cafe', 'Hospitality - larger independent cafe', 'https://www.bungalo.co.nz', NULL, '96 Mokoia Road, Birkenhead, Auckland', NULL, NULL, 'info@bungalo.co.nz', '09 480 2819', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. One of Birkenhead''s busiest independent cafes per its own job listing (describes a fast-paced daytime kitchen requiring staff able to supervise junior team members), single site, no group affiliation found. No owner/manager named anywhere on the site, so capped at B. Email confirmed via mailto link on the business''s own homepage, MX ok (mail.bungalo.co.nz). Would benefit from a follow-up phone call to get a named decision-maker before outreach.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Bungalo Cafe'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@bungalo.co.nz'));
+
+-- Batch 2 (16:05 NZT firing, continuing - 3 parallel research forks: Offices via marketing/IT agencies
+--   niche-first (not suburb-restricted), Education following up on specific Waiuku/Tuakau/Helensville
+--   ECE centres named in batch 1's dry-ends list, Clinic/Other standout sweep + Hospitality via
+--   dedicated event/function venues): good yield, 6 net new leads (3 A, 3 B). Two candidates dropped as
+--   exact duplicates already sitting in the merged main-branch 2026-10-11 file (Lynfield Vets, Glow
+--   Dental - same address/email) and one dropped as an exact duplicate already in the unmerged
+--   2026-12-13 branch file (Mint Technology, Birkenhead - this fork found the founder's full name
+--   "Cameron Hicks" vs the existing B-grade row's first-name-only "Cam", which could upgrade that
+--   existing row to A, but per the no-duplicates rule it was not re-added here; worth flagging to the
+--   human reviewer when merging PRs). Waiuku Montessori Preschool's only findable email came from
+--   third-party directories and its domain returned NXDOMAIN on MX lookup - dropped. Independently
+--   re-verified (own-site WebFetch + MX + Cloudflare-hash decode) before adding: Kinetics (Managing
+--   Director/Founder Andrew Hunt confirmed on the firm's own Team page, email on the firm's own Contact
+--   page) and Webzilla (Director Bowen He confirmed on the firm's own About Us page, email decoded from
+--   the firm's own Cloudflare-protected markup) both check out cleanly. La Maison (Clevedon wedding
+--   venue, co-founders Megan McQuinn and Ben Calway named on the venue's own Our Story page) also
+--   independently re-verified. Dry niches/suburbs recorded for next batch: most Auckland independent
+--   IT MSPs (Mace IT, OneHQ, Cyclone, The IT Team, Terabyte) have real offices but systematically
+--   publish no email anywhere on their own site, only a contact form - a structural pattern for this
+--   niche, not worth repeating without a different discovery angle (e.g. a phone-call step); several
+--   named creative-agency principals (Rainger & Rolfe, Good Lemon Creative, Seed Studio, Human Digital)
+--   have weak/unfindable own-domain web presence despite strong press coverage; Education Counts
+--   profile pages are confirmed blocked (HTTP 403) as an official-register fallback for ECE
+--   owner/licensee names; outer-fringe independent ECE centres (Little Stars/A1 Kids Tuakau, Creative
+--   Garden Waiuku - also flagged as possibly a 5-site chain operator) mostly have no website at all;
+--   Snells Beach/Algies Bay/Kawakawa Bay have no commercial event venues, only council/community halls
+--   (out of scope); Kauri Bay Boomrock (Clevedon) only has a press-named "managing director", not an
+--   owner named on its own site, so held back; Deer Valley (Drury rural) has no email at all, only a
+--   contact form. Next batch: push Offices harder (still under its 40% target share) via a second
+--   niche-first pass (recruitment firms, insurance/finance brokers, property managers, independent
+--   engineering/surveying consultancies) Auckland-wide rather than suburb-restricted; try one more
+--   Clinic/Other standout pass since two candidates were lost to duplicates this batch; Hospitality and
+--   Education are both already at their target share or above, so ease off unless a standout surfaces.
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kinetics', 'IT Managed Service Provider', 'https://kinetics.co.nz', 'approx 38-43', '3 Melrose Street, Newmarket, Auckland', 'Andrew Hunt', 'Managing Director & Founder', 'info@kinetics.co.nz', '09 379 8200', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent, Auckland-headquartered managed IT services provider (also a Christchurch office - 1 Auckland site, under the chain threshold). Founder/Managing Director Andrew Hunt named with role on the firm''s own Team page (https://kinetics.co.nz/team/). Email independently re-verified as a mailto link on the same page - info@kinetics.co.nz. MX ok (mx1/mx2.securemx.biz). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kinetics'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@kinetics.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Webzilla', 'Digital marketing / creative agency', 'https://webzilla.global', 'approx 16 (NZ office)', 'Unit 2, Building I/4 Orbit Drive, Rosedale, Auckland', 'Bowen He', 'Director', 'info@webzilla.global', '09 600 1667', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Auckland-headquartered digital marketing/creative agency (secondary offices in Australia and China - 1 Auckland site, under the chain threshold). Director Bowen He named with role on the agency''s own About Us page (https://webzilla.global/nz/about-us/). Email independently re-decoded from the agency''s own Cloudflare-protected Contact page markup (not guessed) - confirmed info@webzilla.global. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Webzilla'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@webzilla.global'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'La Maison', 'Hospitality - wedding/event venue', 'https://www.lamaison.co.nz', NULL, '262 Creightons Road, Clevedon, Auckland', 'Megan McQuinn', 'Co-founder', 'info@lamaison.co.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent single-site wedding/event venue (~120 guest capacity), not part of any hotel/event management group found. Co-founders Megan McQuinn and Ben Calway named on the venue''s own Our Story page (https://www.lamaison.co.nz/our-story) - independently re-verified. Email independently re-verified on the venue''s own Contact page footer - info@lamaison.co.nz. MX ok (mx1/mx2.titan.email). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('La Maison'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@lamaison.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Gumboots Early Learning Centre', 'Education - early childhood / childcare centre', 'https://gumbootselc.co.nz', NULL, '1157 Peak Road, RD2, Helensville, Auckland', NULL, 'Centre Manager', 'office@gumbootselc.co.nz', '09 411 9038', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Education. Independent, single-site ECE centre (roll of 81 children per ERO). Centre Manager named only as "Lucy" (first name only, no surname published) on the centre''s own single-page site, so capped at B. Email found via raw HTML of the centre''s own site (office@gumbootselc.co.nz), MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Gumboots Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@gumbootselc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Chasing Joy Early Learning', 'Education - early childhood / childcare centre', 'https://chasingjoy.co.nz', NULL, '49 Mahutonga Avenue, Beachlands, Auckland', NULL, 'Centre Manager', 'manager@chasingjoy.co.nz', '09 281 3615', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Education. Independent, single-site ECE centre under new ownership since Oct 2022 per ERO. Centre Manager named only as "Emma" (first name only) on the centre''s own Our People page, so capped at B. Email on the centre''s own site footer and Our People page, MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Chasing Joy Early Learning'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@chasingjoy.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Nocton Woolshed', 'Hospitality - rustic wedding/event venue', 'https://www.noctonwoolshed.co.nz', NULL, '684 North Road, Clevedon, Auckland', NULL, NULL, 'nikki@noctonwoolshed.co.nz', '+64 21 973 799', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent single-site rustic wedding/event venue. Contact is named only as "Nikki" (first name only, no surname published) on the venue''s own Contact page, so capped at B even though the email is a personal (not generic) address on the venue''s own domain. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Nocton Woolshed'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('nikki@noctonwoolshed.co.nz'));
