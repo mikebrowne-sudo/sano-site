@@ -2,9 +2,29 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 45 | A: 25 | B: 20
+-- Total: 47 | A: 27 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 17 (38%) | Education: 11 (24%) | Hospitality: 10 (22%) | Clinic/Other: 7 (16%)
+--   Offices: 19 (40%) | Education: 11 (23%) | Hospitality: 10 (21%) | Clinic/Other: 7 (15%)
+-- Batch 14 (21:05 NZT firing, continuing - A-grade only, 2 parallel forks: Offices via graphic
+--   design/branding studios + HR/training consultancies + wholesale/import distributors, Offices via
+--   customs brokers/freight forwarders + independent travel agencies + boutique architecture): added 2
+--   clean A (Dave Clark Design Associates - CBD, GM NZ Katie Tat named with role, note: part of a
+--   larger multi-city/multi-country agency group but only 1 Auckland site so it clears the chain rule;
+--   Marx Design - Birkenhead, Owner/Executive Creative Director Ryan Marx), both independently
+--   re-verified by this session. Deliberately held back 2 weaker candidates to keep the B-ratio
+--   improving: UB Freight Ltd (Airport Oaks freight forwarder, clean MX but zero named contact or email
+--   on-site, just a phone) and Profile Ltd (Mt Wellington workwear distributor, corporate-subsidiary-
+--   owned, no named local decision-maker). HR/training/coaching consultancies and independent travel
+--   agencies both confirmed as weak niches for this toolset - most either have no stated physical
+--   address on-site (home-based/virtual pattern) or rely on third-party-only address data this session
+--   couldn't independently confirm; recommend a NZ Companies Office register cross-check for Burnard
+--   International and Advanced Customs Service next time (real premises + MX, just couldn't load a
+--   named contact from the live site tonight). Offices has now reached its ~40% target share almost
+--   exactly; Clinic/Other is right at its ~15% cap too. All 4 categories are now close to target. Next
+--   batch: this is a good point to ease off broad Offices sweeps and try one more genuinely fresh angle
+--   if time/usage allows (e.g. veterinary practice groups under the 3-site threshold, or independent
+--   optometrists/physio one more careful pass), otherwise the file is in good shape to hand to the human
+--   reviewer as-is.
 -- Batch 13 (21:05 NZT firing, continuing - 3 parallel forks: Offices via recruitment agencies +
 --   PR/comms agencies + medical back-office niches, Clinic/Other round 6 via eyewear/skin-clinic/
 --   jewellery/showroom niches, Hospitality via independent catering companies with their own kitchen):
@@ -637,3 +657,15 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Gatting''s Events & Catering', 'Hospitality - independent event catering (own premises)', 'https://gattings.co.nz', NULL, '52 Simkin Avenue, St Johns, Auckland 1072', 'Sally Gatting', NULL, 'info@gattings.co.nz', NULL, 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Hospitality. Independent event caterer (20+ years trading), own premises, not venue-based. Sally Gatting is named on the business''s own About page but with no role/title stated next to her name (surname matches the company name, strongly implying ownership, but this isn''t confirmed on-site), so capped at B. Email independently re-verified on the Contact page. MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Gatting''s Events & Catering'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@gattings.co.nz'));
+
+-- Batch 14 (21:05 NZT firing, continuing - A-grade only, see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Dave Clark Design Associates', 'Graphic design / branding agency', 'https://www.daveclarkdesign.com', 'approx 15-30 (Auckland studio; 70+ across the wider group)', 'Level 1, Hayman Kronfeld Building, 15 Galway Street, Auckland CBD 1010', 'Katie Tat', 'General Manager, New Zealand', 'auckland@daveclark.co.nz', '09 300 1610', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Established (25+ year) design/branding agency, single Auckland studio (part of a wider group with Australian/Singapore/Wellington studios under the same brand - not a 3+ Auckland-site chain). General Manager NZ Katie Tat independently re-verified with role on the agency''s own About page (https://www.daveclarkdesign.com/about), alongside Managing Director/Partner Andy Brown and founder Dave Clark. Email and address independently re-verified on the Contact page. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Dave Clark Design Associates'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('auckland@daveclark.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Marx Design', 'Graphic design / branding studio', 'https://www.marxdesign.co.nz', 'approx 13', '92B Hinemoa Street, Birkenhead, Auckland 0626', 'Ryan Marx', 'Owner, Executive Creative Director & Managing Director', 'enquire@marxdesign.co.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent design/branding studio (established 2012), single Birkenhead site. Owner Ryan Marx independently re-verified on the studio''s own Studio page - "Ryan Marx / Executive Creative Director & Managing Director" and "As our owner, design leader and creative director..." (https://www.marxdesign.co.nz/studio). Email and address independently re-verified on the Contact page. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Marx Design'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquire@marxdesign.co.nz'));
