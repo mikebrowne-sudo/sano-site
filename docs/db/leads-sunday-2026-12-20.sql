@@ -2,14 +2,17 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 17 | A: 7 | B: 10
+-- Total: 21 | A: 9 | B: 12
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 7 (41%) | Education: 5 (29%) | Hospitality: 4 (24%) | Clinic/Other: 1 (6%)
--- NOTE: B-grade share is 10/17 (59%), above the ~20% cap - keep prioritizing A-grade over the rest of
---   the night. Clinic/Other finally got its first lead (True Pilates NZ, Grey Lynn) after 8 candidates
---   failed across 3 batches - held to a very strict "name+role stated outright on own site" bar, which
---   is working but is slow. Forks have had direct grep access to the cross-branch exclusion list since
---   batch 4, cutting down on wasted verification effort on exact duplicates.
+--   Offices: 8 (38%) | Education: 8 (38%) | Hospitality: 4 (19%) | Clinic/Other: 1 (5%)
+-- NOTE: B-grade share is 12/21 (57%), above the ~20% cap - keep prioritizing A-grade over the rest of
+--   the night. Education has run ahead of its 25% target share (now 38%) - ease off Education unless a
+--   standout surfaces, lean Hospitality/Clinic-Other/Offices instead. Forks have had direct grep access
+--   to the cross-branch exclusion list since batch 4, cutting down on wasted verification effort on
+--   exact duplicates. This batch deliberately held back 2 weaker B candidates (Kiwi Web Design - likely
+--   under the 5-staff floor; Kickstart Digital - no named contact at all, just a generic inbox) and 1
+--   ambiguous one (Howick Little Theatre - volunteer-run community org, no named decision-maker) rather
+--   than padding the B count further.
 -- Ground covered by prior Sunday runs (2026-10-11, 11-22, 11-29, 12-06, 12-13), per their summary
 --   blocks - avoid re-treading: Takapuna, Parnell, Albany, East Tamaki, St Heliers, Newmarket,
 --   Howick, Eden Terrace, CBD, Ponsonby, Mt Eden, Ellerslie, Avondale, Mt Albert, Three Kings,
@@ -285,3 +288,47 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Franklin Law', 'Law firm', 'https://www.franklinlaw.co.nz', 'approx 15-20', 'Level 2, 1 Wesley Street, Pukekohe, Auckland', 'Kelly Jones', 'Partner', 'info@franklinlaw.co.nz', '09 237 0226', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent law firm with 2 Auckland-region offices (Pukekohe + Papakura, under the chain threshold) - address independently re-confirmed directly on the firm''s own site after an earlier batch tonight mistakenly reported a Waiuku address for this firm (corrected and dropped at the time). Partner Kelly Jones named with role on the firm''s own Our People page. Email independently re-decoded from the firm''s own Cloudflare-protected markup - confirmed info@franklinlaw.co.nz. MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Franklin Law'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@franklinlaw.co.nz'));
+
+-- Batch 6 (16:05 NZT firing, continuing - 2 parallel research forks: Offices via web design/digital
+--   agencies + small architecture firms Auckland-wide, plus a far-fringe suburb sweep (Wellsford,
+--   Bombay, Karaka, Kingseat); Education via driving schools with dedicated premises, dance/drama/art
+--   studios, and a second NZQA PTE pass): far-fringe Offices sweep came back almost entirely dry -
+--   Wellsford/Bombay/Karaka/Kingseat have real small accounting/law/engineering practices but almost
+--   none have a locatable firm website with a published email (small enough that they haven't built
+--   out a web presence) - this ground needs a phone-call or Companies-Office-register approach, out of
+--   scope for this toolset. Education found 2 solid new A-grade dance/theatre studios plus 1 B; 1
+--   ambiguous B (Howick Little Theatre, a volunteer-run community theatre with no named decision-maker)
+--   was investigated but NOT added - a community org is a weaker commercial fit and the file already
+--   has plenty of B-grade leads. Offices found 3 web/digital-agency B-grade candidates but only 1
+--   (Black Box Architects) was added after review - independently re-verified the two named contacts
+--   (Jonathan Hawksworth, Tony Davis) and their individual emails directly on the firm''s own Contact
+--   page, following the standing lesson to verify addresses on the firm''s own site rather than a
+--   directory (this address had conflicting directory data too). The other 2 (Kiwi Web Design,
+--   Kickstart Digital) were held back - Kiwi Web Design is likely under the 5-staff floor, and
+--   Kickstart Digital has no named contact at all, just a generic inbox - not worth padding the B count
+--   further. Next batch: Education is now ahead of target share, ease off; lean into Hospitality and
+--   Clinic/Other, and try a fresh Offices angle (e.g. small IT/telecom resellers, or a second NZ Law
+--   Society pass in Three Kings/One Tree Hill/Royal Oak/Mt Wellington, still not tried for law firms
+--   specifically even though hospitality/physio were tried there).
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Neverland Studios', 'Education - dance studio', 'https://neverlandstudios.co.nz', 'approx 10-15', '45D Ben Lomond Crescent, Pakuranga, Auckland', 'Ash Habgood', 'Owner/Director', 'eastoffice@neverlandstudios.co.nz', '09 479 9321', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education. Independent dance studio with dedicated premises (2 NZ locations - Albany and Pakuranga - under the chain threshold). Owner/Director Ash Habgood independently re-verified on the studio''s own About Us page (co-owners Alley Williams and studio director Michelle Christensen also named). Email and address confirmed on the studio''s own Connect page. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Neverland Studios'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('eastoffice@neverlandstudios.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Children''s Musical Theatre Studio', 'Education - musical theatre / drama school', 'https://cmtsnz.squarespace.com', NULL, '120 Vincent Street, Howick, Auckland', 'Lynnette Leggett', 'Co-founder', 'cmtsnz@gmail.com', '021 224 2687', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education. Independent, single-site musical theatre/drama school with dedicated studio premises. Co-founders Lynnette Leggett and Susanne Dell independently re-verified on the school''s own About page ("formed Children''s Musical Theatre Studio in 2013"). Email is a gmail address but is genuinely the one published on the business''s own Contact page - noting as free-mail per campaign rules. MX ok. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Children''s Musical Theatre Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('cmtsnz@gmail.com'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'SABA Young Ballet', 'Education - ballet/dance studio', 'https://www.saba.co.nz', NULL, '386 Manukau Road, Epsom, Auckland', NULL, NULL, 'emma@saba.co.nz', '021 116 1267', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Education. Long-established (since 1952) independent ballet/dance studio, single site. Contact named only as "Emma" (first name only, no surname) on the studio''s own site, so capped at B. MX ok. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('SABA Young Ballet'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('emma@saba.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Black Box Architects Ltd', 'Architecture firm', 'https://www.blackboxarchitects.co.nz', NULL, '47 Mt Eden Road, Newton, Auckland', 'Jonathan Hawksworth', 'Key Contact', 'jh@blackboxarchitects.co.nz', NULL, 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent boutique architecture firm (1 Auckland site, plus a Paihia/Bay of Islands office - not a chain). Jonathan Hawksworth and Tony Davis independently re-verified as named contacts with individual emails on the firm''s own Contact page; a third-party source (uptown.co.nz) describes them as the firm''s founders but that role isn''t stated on the firm''s own site, so capped at B. Address independently re-verified directly on the firm''s own site after conflicting directory data. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Black Box Architects Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('jh@blackboxarchitects.co.nz'));
