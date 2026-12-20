@@ -2,9 +2,31 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 47 | A: 27 | B: 20
+-- Total: 49 | A: 28 | B: 21
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 19 (40%) | Education: 11 (23%) | Hospitality: 10 (21%) | Clinic/Other: 7 (15%)
+--   Offices: 20 (41%) | Education: 12 (24%) | Hospitality: 10 (20%) | Clinic/Other: 7 (14%)
+-- Batch 15 (21:05 NZT firing, continuing - 2 parallel forks: Offices via software/tech + environmental/
+--   RM consultancies + independent property valuers, Education via fresh fringe suburbs (Blockhouse
+--   Bay/Green Bay/Mt Wellington/One Tree Hill/Royal Oak/Highbrook/Flat Bush town centre/Botany
+--   Downs/etc.) + independent beauty-therapy PTEs): 1 A add (Bentley & Co Limited, CBD resource
+--   management/planning consultancy, Director Craig McGarr independently re-verified with role and
+--   personal email on the firm''s own Our People page) and 1 B add (Superstart Childcare, East
+--   Tamaki/Panmure, 2-site ECE operator - real premises and clean emails, but no named decision-maker
+--   anywhere on-site). IMPORTANT CATCH: a 2nd candidate from the Offices fork, "Seagars (Seagar &
+--   Partners)" property valuers, was independently re-verified by this session as clean (named director,
+--   email, MX) but turned out to be an EXACT DUPLICATE already sitting in a 2026-07-05 seed file
+--   (info@seagars.co.nz) - correctly caught by the exclusion-list grep before being added, good reminder
+--   that every candidate needs the dedup check even after independent re-verification passes everything
+--   else. Education''s fringe-suburb sweep was almost entirely dry - most centres in these specific
+--   suburbs are either confirmed 3+-site chains (Treetops Early Learning, Aspiring Language Institute)
+--   or have no own-domain website at all, only third-party directory listings which don''t qualify.
+--   Independent beauty-therapy PTEs are largely consolidated into multi-brand groups (New Zealand
+--   School of Tourism Ltd owns Cut Above/Elite/Face and Beauty) or already-excluded (Servilles). All 4
+--   categories are now within 1-2 points of their target share - the file is in strong shape. Next
+--   batch: campaign-wide easy ground is thinning fast across every category and niche tried tonight;
+--   worth a final push on genuinely untried ground (e.g. independent medical centres/urgent care - note
+--   this overlaps Clinic/Other which is at cap, so only if truly standout) or simply wrapping up what''s
+--   already a solid, well-balanced file for the human reviewer.
 -- Batch 14 (21:05 NZT firing, continuing - A-grade only, 2 parallel forks: Offices via graphic
 --   design/branding studios + HR/training consultancies + wholesale/import distributors, Offices via
 --   customs brokers/freight forwarders + independent travel agencies + boutique architecture): added 2
@@ -669,3 +691,17 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Marx Design', 'Graphic design / branding studio', 'https://www.marxdesign.co.nz', 'approx 13', '92B Hinemoa Street, Birkenhead, Auckland 0626', 'Ryan Marx', 'Owner, Executive Creative Director & Managing Director', 'enquire@marxdesign.co.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent design/branding studio (established 2012), single Birkenhead site. Owner Ryan Marx independently re-verified on the studio''s own Studio page - "Ryan Marx / Executive Creative Director & Managing Director" and "As our owner, design leader and creative director..." (https://www.marxdesign.co.nz/studio). Email and address independently re-verified on the Contact page. MX ok (Microsoft 365). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Marx Design'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('enquire@marxdesign.co.nz'));
+
+-- Batch 15 (21:05 NZT firing, continuing - see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Bentley & Co Limited', 'Resource management & planning consultancy', 'https://www.bentley.co.nz', 'approx 8-10', 'Citigroup Centre, Level 12, 23 Customs Street East, Auckland CBD 1010', 'Craig McGarr', 'Director', 'cmcgarr@bentley.co.nz', '09 309 5367', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices. Independent resource management/planning consultancy (RMA consenting, Māori planning), founded 1981, single CBD office. Director Craig McGarr (and 2 other named directors) independently re-verified with role and personal email together on the firm''s own Our People page (https://www.bentley.co.nz/our-people). MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Bentley & Co Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('cmcgarr@bentley.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Superstart Childcare', 'Education - early childhood / childcare centre', 'http://www.superstart.co.nz', NULL, '88 Lady Ruby Drive, East Tamaki, Auckland (also a Panmure branch)', NULL, NULL, 'info@superstart.co.nz', '09 274 9226', 'sunday-burst-2026-12-20', 'B', 'new', '[Sunday burst 2026-12-20] Category: Education. Privately owned, 2-site ECE operator (East Tamaki + Panmure, under the chain threshold). No owner/director/manager named anywhere on the centre''s own site, so capped at B. Email independently re-verified on the site''s own homepage contact block. MX ok (Microsoft 365). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Superstart Childcare'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@superstart.co.nz'));
