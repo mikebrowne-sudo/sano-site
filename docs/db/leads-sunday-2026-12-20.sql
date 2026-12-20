@@ -2,9 +2,31 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 61 | A: 40 | B: 21
+-- Total: 63 | A: 42 | B: 21
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 29 (48%) | Education: 13 (21%) | Hospitality: 12 (20%) | Clinic/Other: 7 (11%)
+--   Offices: 29 (46%) | Education: 15 (24%) | Hospitality: 12 (19%) | Clinic/Other: 7 (11%)
+-- Batch 19 (23:05 NZT firing, continuing - 2 parallel A-grade-only forks, deliberately steering away
+--   from Offices per the note above: Education via dance/drama/art/pottery studios in fresh suburbs,
+--   Hospitality via boutique B&Bs/lodges with function rooms + independent catering companies (2nd
+--   pass on the niche that found Southern Spit Roast earlier tonight)): Hospitality came back
+--   completely dry again (0 survivors from ~14 candidates checked) - the exclusion corpus's own
+--   running notes already flagged this as the campaign's hardest category across 80+ prior batches,
+--   and this round reproduced that exactly (centralised-group-managed lodges, first-name-only owners,
+--   businesses for sale with no named founder, or no locatable own-domain site at all). Education
+--   found 2 clean A adds after 3 near-misses turned out to be exact duplicates already in the
+--   exclusion corpus (Patricia Rowley Dance Studio, The Dance Studio/Morningside, Excel School of
+--   Performing Arts - all caught at the dedupe-grep step before wasting verification time): Mairangi
+--   Arts Centre (Mairangi Bay, a long-established community arts-centre charitable trust with 3
+--   galleries + 4 dedicated studios incl. a Clay Studio, GM Clint Taniguchi) and Apollo Clay and Art
+--   (Rosedale, independent pottery studio that moved into and fitted out its own unit in 2024,
+--   Founder & Tutor Joanne Fairley). Both independently re-verified by this session, including a
+--   specific premises-dedication check for each (given the earlier We Are Loud Music School drop
+--   tonight) - both confirmed as real fitted-out teaching studios, not ambiguous/trust-only addresses.
+--   Mix is now in good shape (all 4 categories within 6 points of target); Offices remains the only
+--   one meaningfully over (46% vs 40%) - continue steering away from it. Given how consistently dry
+--   Hospitality has proven across 3 fresh-angle attempts tonight (bars/breweries, standalone function
+--   venues, B&Bs/catering), it's reasonable to treat Hospitality as near-exhausted for this toolset
+--   this week unless a genuinely different discovery method becomes available.
 -- Batch 18 (23:05 NZT firing, continuing - 3 more parallel A-grade-only forks: Education via NZQA
 --   business/IT/hospitality-management PTEs + independent primary/intermediate schools in untried
 --   West/South/North Shore suburbs, Offices via general land surveying + wider mortgage/finance broker
@@ -866,3 +888,15 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Mortgage Centre (Auckland)', 'Mortgage broking / financial advice', 'https://www.themortgagecentre.co.nz', 'approx 6 (Auckland branch)', '137 Oteha Valley Road, Fairview Heights, Albany, Auckland 0632', 'Kevin Liu', 'Director and Principal Adviser, Auckland Region', 'kevin@themortgagecentre.co.nz', '021 588 518', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Offices (mortgage/finance broker). Brand also has Rotorua/Hamilton/Waikato/Bay of Plenty teams, but independently re-verified as only ONE physical Auckland office (Albany) - clears the "3+ Auckland sites" chain rule even though it''s a multi-region brand. Director Kevin Liu (co-director Baffin Wong also named the same way) independently re-verified with role, email and address together on the firm''s own Meet the Team page (https://www.themortgagecentre.co.nz/meet-the-team). MX ok (Google Workspace). No renewal hint found.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Mortgage Centre (Auckland)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('kevin@themortgagecentre.co.nz'));
+
+-- Batch 19 (23:05 NZT firing, continuing - see summary above)
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mairangi Arts Centre', 'Education - community visual/performing arts centre (charitable trust, dedicated studios & galleries)', 'https://mairangiarts.co.nz', 'small team (GM + 3 named admin/office staff + board)', '20 Hastings Road, Mairangi Bay, Auckland 0630', 'Clint Taniguchi', 'General Manager', 'manager@mairangiarts.co.nz', NULL, 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education (new niche - dedicated community arts-centre studios/galleries). Long-established arts centre with "three galleries... four art studios, including a Clay Studio" per its own site, 8-week class terms run on-site - a real, dedicated teaching/exhibition premises, not a shared or ambiguous address. General Manager Clint Taniguchi independently re-verified with role and personal email on the centre''s own Management/Board page (https://mairangiarts.co.nz/about-us/management-staff-board-members/). MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mairangi Arts Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@mairangiarts.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Apollo Clay and Art', 'Education - pottery/ceramics studio (dedicated fitted-out premises)', 'https://www.apolloclayandart.co.nz', 'small (founder + at least 1 tutor)', 'Unit 7/35 Apollo Drive, Rosedale, Auckland 0632', 'Joanne Fairley', 'Founder and Tutor', 'info@apolloclayandart.co.nz', '021 128 9022', 'sunday-burst-2026-12-20', 'A', 'new', '[Sunday burst 2026-12-20] Category: Education (new niche - pottery/ceramics studio). Independent single-site studio - own site confirms the business moved into this Apollo Drive unit in 2024 and "fitted out the studio" for pottery classes/workshops, a genuine dedicated teaching premises (specifically checked given this campaign''s earlier same-night drop of an ambiguous-address music-school candidate). Founder Joanne Fairley independently re-verified with role on the studio''s own About page (https://www.apolloclayandart.co.nz/about). Email confirmed on the same site. MX ok (Google Workspace). No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Apollo Clay and Art'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@apolloclayandart.co.nz'));
