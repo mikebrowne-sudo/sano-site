@@ -1,0 +1,16 @@
+-- Sano Sunday lead burst 2026-12-27 - review, then run in the Supabase SQL editor
+-- Each insert skips existing companies/emails.
+--
+-- SUMMARY (running totals, updated after each batch)
+-- Total: 0 | A: 0 | B: 0
+-- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
+--   Offices: 0 (0%) | Education: 0 (0%) | Hospitality: 0 (0%) | Clinic/Other: 0 (0%)
+-- Sectors/suburbs covered this file: none yet.
+-- Cross-file dedup: checked against docs/db/*sales-leads*.sql, docs/db/leads-sunday-*.sql (main),
+--   and the 5 unmerged prior Sunday branches (claude/sunday-leads-2026-11-22 through -12-20),
+--   ~964 companies / ~1041 emails already logged. Prior runs heavily mined dental/physio/vet/
+--   optometry/chiro/osteo clinics, accountants, law firms, insurance/mortgage brokers, architects/
+--   engineers, recruitment, ECE, gyms/studios and showrooms across most Auckland suburbs. This run
+--   prioritises Education + Hospitality (under-target historically) and fresh Offices niches
+--   (marketing/creative agencies, IT/MSP, property management) in less-mined suburbs, and takes
+--   Clinic/Other only as rare standouts.
