@@ -2,9 +2,25 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 27 | A: 16 | B: 11
+-- Total: 45 | A: 32 | B: 13
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 8 (30%) | Education: 8 (30%) | Hospitality: 9 (33%) | Clinic/Other: 2 (7%)
+--   Offices: 13 (29%) | Education: 12 (27%) | Hospitality: 18 (40%) | Clinic/Other: 2 (4%)
+-- Batch 4 (19:05-19:50 NZT firing, 3 parallel report-only research forks, all instructed to prioritise
+--   A-grade and report honestly rather than pad): Offices via architects/law/IT in Avondale/Mt
+--   Albert/Three Kings/Grey Lynn/Ponsonby (4 A, 1 B; Three Kings and recruitment/marketing agencies
+--   came back dry); Hospitality via named owner-operator restaurants/bars in Ponsonby/Grey Lynn/
+--   Kingsland/Mt Eden (8 A, 1 B - strong yield from press-profiled independent owner-chefs, e.g. Viva/
+--   Metro/Denizen features, with every email still independently confirmed on the business's own
+--   site); Education via East Auckland ECE (Howick/Botany/Half Moon Bay/Kohimarama, 4 A - Pakuranga,
+--   Highland Park, dance/music/driving schools and PTEs all came back dry). B-grade now 13/45 (29%) -
+--   continuing to improve toward the ~20% cap. Hospitality is now over-target (40% vs 20%) on volume
+--   but at very high A-grade quality (8 of 9 this batch); will favour Offices specifically in the next
+--   round to rebalance. Coordinator independently re-verified every email in this batch directly
+--   against each business's own site (via curl and, where Cloudflare/JS rendering blocked curl, via
+--   WebFetch) before insertion, including resolving one case (The Learning Ladder, Howick) where a
+--   plain-text curl fetch initially appeared to show a different business's email on the same contact
+--   page - WebFetch confirmed the page genuinely lists both businesses' separate emails side by side
+--   (shared ECE-group contact page), and the correct address was kept.
 -- Batch 3 (18:20-19:05 NZT firing, 3 parallel report-only research forks, all instructed to prioritise
 --   A-grade and report honestly rather than pad): Offices via recruitment firms in Penrose (2 A, rest
 --   of Penrose/Mt Wellington/East Tamaki/Manukau/Ellerslie engineering/architecture/property-mgmt dry
@@ -211,3 +227,93 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Premier Wellness', 'Multidisciplinary Clinic (Osteopathy/Physio/Acupuncture/Massage/Nutrition)', 'https://premierwellness.co.nz', '14', '1 View Road, Unit 2, Glenfield, North Shore, Auckland 0627', 'Tonia Peachey', 'Director', 'info@premierwellness.co.nz', '09 444 3231', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Clinic/Other (standout). Large, genuinely multidisciplinary independent clinic (osteo+physio+acupuncture+massage+nutrition+functional medicine) with 14 named practitioners across 2 North Shore/Hibiscus Coast sites - well above the single-practitioner norm already heavily mined in this category. Name+role+email all confirmed directly on https://premierwellness.co.nz/premier-staff and https://premierwellness.co.nz/. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Premier Wellness'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@premierwellness.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'ASC Architects', 'Architects', 'https://www.ascarchitects.co.nz', '35', '17 Maidstone Street, Grey Lynn, Auckland 1021', 'John Sofo', 'Director', 'team@ascarchitects.co.nz', '+64 9 377 5332', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent architecture practice, own leased studio in Grey Lynn since 2013, ~35 staff (3 directors: John Sofo, Logan Hooi, Vanessa Liu). Name+role confirmed on https://www.ascarchitects.co.nz/people; email confirmed directly on https://www.ascarchitects.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('ASC Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('team@ascarchitects.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ponting Fitzgerald Architects', 'Architects', 'https://www.pfa.nz', '10-20', '6/66 Surrey Crescent, Grey Lynn, Auckland', 'David Ponting', 'Director', 'studio@pfa.nz', '+64 9 360 9515', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. 30-year architecture practice, NZ studio led by founding director David Ponting from Grey Lynn (co-founder Matthew Fitzgerald leads a separate US studio). Name+role confirmed on https://www.pfa.nz/people; email confirmed directly on https://www.pfa.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ponting Fitzgerald Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('studio@pfa.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'End 2 End Limited', 'IT/MSP', 'https://www.end2end.co.nz', '7-10', '124B Ponsonby Road, Grey Lynn, Auckland 1011', 'Scott Pettit', 'Director', 'support@end2end.co.nz', '+64 9 950 2220', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Founded 2006, independently owned small IT support firm, real staffed office (visitors asked to call ahead). Name+role (Scott Pettit and co-director Thomas Jelley) confirmed on https://www.end2end.co.nz/about-us; email confirmed directly on https://www.end2end.co.nz/contact-us. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('End 2 End Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('support@end2end.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Avondale Law', 'Law Firm', 'https://www.avondalelaw.co.nz', '9', 'Level 1, 1660 Great North Road, Avondale, Auckland', 'Parti Marc', 'Partner', 'parti@avondalelaw.co.nz', '09 820 8635', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent general-practice law firm (immigration/property/wills/family/criminal/commercial), real leased Avondale office, 9 named staff with individual published emails. Name+role+email confirmed directly on https://www.avondalelaw.co.nz/about.html and /contact.html. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Avondale Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('parti@avondalelaw.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Dynamic IT Limited', 'IT/MSP', 'https://dynamicit.co.nz', '10', 'Level 1 (above Evo Cycles), 63 St Lukes Road, Mt Albert, Auckland 1025', NULL, NULL, 'hello@dynamicit.co.nz', NULL, 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Small, independently-run IT support business since 2008, genuine leased Mt Albert office (clients asked to call ahead - confirms staffed premises). Email confirmed directly on https://dynamicit.co.nz/contact. MX ok. Capped at B - no individual named with an explicit title on the firm''s own site.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Dynamic IT Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@dynamicit.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Parro', 'Restaurant', 'https://www.parro.co.nz', NULL, '359 Dominion Road, Mount Eden, Auckland', 'Gleber Chaparro', 'Chef and Owner', 'parrorestaurant@gmail.com', '+64 22 490 7935', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Michelin Bib Gourmand, Cuisine Good Food Guide 2026 listed Mediterranean charcoal-grill restaurant, independent single site, opened 2024 as owner Gleber Chaparro''s first solo venture (per https://www.thedenizen.co.nz/dining/parro/ and https://www.cuisine.co.nz/parro/). Email confirmed directly on https://www.parro.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Parro'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('parrorestaurant@gmail.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Urbanaut', 'Brewery / Bar & Taproom', 'https://www.urbanautbeer.com', NULL, '597 New North Road, Kingsland, Auckland 1021', 'Thomas Rowe', 'Co-founder', 'taproom@urbanaut.co.nz', '09 215 9074', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independent Kingsland production brewery + taproom with food service, single site. Co-founder named via press (NZ Herald, Metro - site itself names no individual); email confirmed directly on https://www.urbanautbeer.com/ ("email us" link). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Urbanaut'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('taproom@urbanaut.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Lilian', 'Restaurant (Osteria/Wine Bar)', 'https://lilian.co.nz', NULL, '472 Richmond Road, Grey Lynn, Auckland', 'Otis Schapiro', 'Head Chef & Co-Owner', 'hello@lilian.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Acclaimed, long-running Grey Lynn restaurant (co-owners Otis Schapiro, Hugo Baird, Willy Gresson), strong repeat press coverage (NZ Herald Viva, restaurantandcafe.co.nz). Email confirmed directly on https://lilian.co.nz/. MX ok. (Schapiro''s separate sports bar "Schapiros" on Symonds St is already logged - this is a different venue.)'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Lilian'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@lilian.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hotel Ponsonby', 'Bar / Bistro', 'https://www.hotelponsonby.co.nz', NULL, '1 Saint Marys Road, Ponsonby, Auckland', 'Hugo Baird', 'Owner-Operator', 'hello@hotelponsonby.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Busy bar/bistro in a heritage building on the Ponsonby/St Marys Bay corner, same operator group as Lilian. Owner named via press (The Denizen "Best New Guard Operator" feature); email confirmed directly on https://www.hotelponsonby.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hotel Ponsonby'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@hotelponsonby.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Jacuzzi', 'Restaurant & Bar/Bistro', 'https://www.jacuzzibar.co.nz', NULL, '150 Ponsonby Road, Ponsonby, Auckland', 'Bronwyn Payne', 'Owner', 'hello@jacuzziponsonby.co.nz', '021 026 99436', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. New (2026) bar & bistro in the iconic former SPQR site on Ponsonby Rd, high-traffic late-night venue. Owners (sisters Bronwyn and Jessica Payne, also behind Elmo''s and Hoppers) named via press (The Denizen); email confirmed directly on https://www.jacuzzibar.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Jacuzzi'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@jacuzziponsonby.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Juno', 'All-Day Eatery / Cafe-Restaurant', 'https://www.junoauckland.com', NULL, 'The Greenhouse, 20 Williamson Avenue, Grey Lynn, Auckland 1021', 'John Yip', 'Chef-Owner', 'hi@junoauckland.com', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. New all-day dining venue in Grey Lynn''s Greenhouse precinct, from the team behind Omni. Chef-owner named via press (NZ Herald Viva, The Denizen); email confirmed directly on https://www.junoauckland.com/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Juno'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hi@junoauckland.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Blue', 'Cafe / Wine Bar', 'https://www.blueonfranklin.co.nz', NULL, '1/1A Franklin Road, Ponsonby, Auckland 1011', 'Joe Dale-Dickson', 'Co-Owner', 'kiaora@blueonfranklin.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. New 2025/2026 cafe-by-day/wine-bar-by-night at the top of Franklin Road, from the team behind Roses Dining Room (co-owners Joe Dale-Dickson, Katie Riley, Karl and Ophelia Bayly). Owner named via press (The Denizen, NZ Herald Viva); email confirmed directly on https://www.blueonfranklin.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Blue'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kiaora@blueonfranklin.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Umu Pizza', 'Restaurant (Wood-Fired Pizza)', 'https://www.umupizza.co.nz', NULL, '469 New North Road, Kingsland, Auckland', 'Simon Murphy', 'Owner', 'eatmorepizza@umupizza.co.nz', '+64 21 141 9770', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Established Kingsland pizzeria since 2018; owner also runs adjoining cocktail bar "Next Door." Owner named via press (NZ Herald Viva lifestyle profile, Metro); email confirmed directly on https://www.umupizza.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Umu Pizza'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('eatmorepizza@umupizza.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Nate''s Plaice', 'Restaurant/Takeaway (Fish & Chips)', 'https://www.natesplaice.nz', NULL, '411 Richmond Road, Grey Lynn, Auckland', 'Nathan Ward', 'Owner', 'quincehgroup@gmail.com', '09 360 2388', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Well-profiled owner (also founder of hospitality mental-health charity "From The Pass") per RNZ and The Denizen features. Email is third-party only (Verve Magazine functions listing) - own site natesplaice.nz has only a contact form, confirmed directly, no published email found anywhere on it. MX ok. Capped at B - directory-only email.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Nate''s Plaice'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('quincehgroup@gmail.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Learning Ladder', 'Early Childhood Education', 'https://www.thelearningladder.co.nz', '13', '169 Moore Street, Howick, Auckland 2014', 'Dee Walker', 'Director/Owner', 'thelearningladder2018ltd@gmail.com', '09 534 3567', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Small, privately-owned, purpose-built centre in a refurbished commercial building in Howick village; owner on-site daily. Name+role confirmed on https://www.thelearningladder.co.nz/who-we-are/; email confirmed directly (via WebFetch, since the page also cross-lists a second, related ECE business''s separate email on the same contact page) on https://www.thelearningladder.co.nz/contact-enquiry/. MX ok (gmail.com).'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Learning Ladder'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('thelearningladder2018ltd@gmail.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kohimarama Private Preschool', 'Early Childhood Education (Montessori-heritage)', 'https://kohimontessori.co.nz', NULL, '36 Allum Street, Kohimarama, Auckland 1071', 'Hayley French', 'Owner', 'kohimontessori@xtra.co.nz', '(09) 528 7970', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Boutique preschool adjacent to St Heliers, changed ownership in 2025 (a good time to re-tender service contracts). Name+role confirmed on https://kohimontessori.co.nz/about-us/; email confirmed directly on https://kohimontessori.co.nz/contact/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kohimarama Private Preschool'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kohimontessori@xtra.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Saplings Early Learning (Half Moon Bay)', 'Early Childhood Education', 'https://saplingsel.co.nz/half-moon-bay/', NULL, '1 Ara Tai Drive, Half Moon Bay Marina, Auckland', 'Lumin Zheng', 'Centre Director', 'hmb@saplingsel.co.nz', '09 537 6074', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Purpose-built, modern centre at Half Moon Bay Marina next to the Waiheke ferry terminal; only 2 sites in the group (other is Taupo), not a chain under the 3+ rule. Name+role+email all confirmed directly on https://saplingsel.co.nz/half-moon-bay/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Saplings Early Learning (Half Moon Bay)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hmb@saplingsel.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select '1+1 Preschool', 'Early Childhood Education', 'https://1plus1preschool.co.nz', NULL, '32 Feeny Crescent, Botany, Auckland', 'Yufan', 'Center Manager', 'info@1plus1preschool.co.nz', '09 271 2321', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Privately-owned, purpose-built centre in Botany/East Tamaki. Name+role confirmed on https://1plus1preschool.co.nz/team/ (only first name "Yufan" published, no surname); email confirmed directly on https://1plus1preschool.co.nz/contact/. MX ok. Flag: first-name-only contact, slightly lower confidence than a full-name match, but meets the letter of the A-grade rule.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('1+1 Preschool'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@1plus1preschool.co.nz'));
