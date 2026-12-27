@@ -2,11 +2,35 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 123 | A: 96 | B: 27
+-- Total: 127 | A: 100 | B: 27
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 53 (43%) | Education: 32 (26%) | Hospitality: 33 (27%) | Clinic/Other: 5 (4%)
--- B-grade ratio: 27/123 = 22.0% (still slightly over the ~20% guideline, improving steadily -
---   24.5% -> 23.0% -> 22.7% -> 22.0% across the last four batches; added 0 new B this batch).
+--   Offices: 54 (43%) | Education: 35 (28%) | Hospitality: 33 (26%) | Clinic/Other: 5 (4%)
+-- B-grade ratio: 27/127 = 21.3% (still slightly over the ~20% guideline, improving steadily across
+--   five straight batches: 24.5% -> 23.0% -> 22.7% -> 22.0% -> 21.3%; added 0 new B this batch).
+-- Batch 17 (23:05 firing continued, 2 more parallel report-only research forks on genuinely fresh
+--   ground after the prior retry-closure batch found nothing): Education via independent flight
+--   training schools/aero clubs at North Shore Aerodrome and Ardmore Airfield, a sub-niche explicitly
+--   in Sano's target list ("driving/flight/trade training centres") but never separately searched this
+--   campaign (3 A - North Shore Aero Club, Dairy Flat; Auckland Aero Club, Ardmore; Ardmore Helicopters
+--   Ltd, Ardmore; all independent single-site clubs/schools with their own clubhouse/hangar/office, not
+--   chains; Ardmore Flying School and Heliflite were real candidates but had broken/ambiguous web
+--   presence and are flagged for a future phone-verification pass rather than more web search).
+--   Independent driving schools with their own classroom premises (not solo mobile instructors) were
+--   also checked as part of this fork and confirmed dry, consistent with an earlier batch's South
+--   Auckland finding - this sub-niche should not be retried. Offices via Manukau/Papatoetoe/Otahuhu
+--   insurance/finance brokers (1 A - Legal Associates Limited, a law firm that surfaced via this search
+--   even though accountants/law firms in this specific zone turned out to already be heavily mined in
+--   the 2026-08-02 seed files - a correction to this campaign's own "fresh ground" assumption, now
+--   recorded here so a future firing doesn't re-try Manukau/Papatoetoe/Otahuhu accountants/law firms;
+--   the insurance/finance-broker sub-niche there is thin but not fully dry - R Jay Finance is a strong
+--   candidate whose site returned HTTP 500 both checks, worth a retry). Net this batch: 4 new A-grade
+--   leads, 0 new B-grade. Mix: Offices steady (43% vs 40%), Education now over target (28% vs 25%, all
+--   high quality, a one-off niche with no more expected volume), Hospitality closer to target (26% vs
+--   20%), Clinic/Other still well under its 15% cap (4%, by design). B-grade ratio now 21.3%, nearly at
+--   the ~20% guideline. This firing (23:05-23:4x NZT) has now run 4 research batches plus a QA pass and
+--   found fresh leads in every one; given the clock approaching 00:55 Monday NZT, this is a good
+--   natural stopping point for this firing - remaining time should be reserved for final QA, branch
+--   push confirmation, and the PR, rather than opening more new niches this late.
 -- QA pass (23:30-23:35 NZT, same 23:05 firing): verified no internal duplicate company names or
 --   emails anywhere in this file; insert count (123), A-count (96) and B-count (27) all match this
 --   summary header exactly; re-checked MX records for a random sample of 8 older rows spanning several
@@ -1005,3 +1029,23 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Web Guys (NZ)', 'Digital/Web Marketing Agency', 'https://thewebguys.co.nz', '30', 'Unit 1/114 St Georges Bay Road, Parnell, Auckland 1052', 'Sam Raines', 'Founder / Managing Director', 'hello@thewebguys.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent Parnell HQ (one other office is in Sydney, not a 3+-Auckland-site chain). Founder/MD name+role+email confirmed on https://thewebguys.co.nz/about. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Web Guys (NZ)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@thewebguys.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'North Shore Aero Club', 'Flight Training / Aviation Education', 'https://www.nsac.co.nz', '20', '300 Postman Road, Dairy Flat, Auckland 0794', 'John Punshon', 'CEO', 'info@nsac.co.nz', '09 426 4273', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent single-site aero club with clubhouse/office/hangar complex at North Shore Aerodrome, not a chain. Name+role+email confirmed directly on https://www.nsac.co.nz/contact (decoded Cloudflare-obfuscated mailto). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('North Shore Aero Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@nsac.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Auckland Aero Club', 'Flight Training / Aviation Education', 'https://aac.org.nz', '12', '500 Harvard Lane, Ardmore, Papakura 2582, Auckland', 'Gavin Weir', 'Chief Flying Instructor (A-Cat)', 'flightdesk@aac.org.nz', '09 299 8590', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent single-site club at Ardmore Airfield with own clubrooms/office, operating since 1928, not a chain. Name+role+email confirmed directly on https://aac.org.nz homepage. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland Aero Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('flightdesk@aac.org.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Ardmore Helicopters Ltd', 'Flight Training (Helicopter) / Aviation Education', 'https://chopper.co.nz', NULL, '453 Airfield Road, Ardmore Airport, Papakura, Auckland 2244', 'Frank Parker', 'Chief Flying Instructor', 'info@chopper.co.nz', '0508 246 7737', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent single-site helicopter flight school/hangar at Ardmore since 1996, not a chain. Name+role+email confirmed directly on https://chopper.co.nz/ (schema.org Organization/Place markup). MX ok. Use chopper.co.nz, not a third-party pages.dev lookalike domain found during research.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Ardmore Helicopters Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@chopper.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Legal Associates Limited', 'Law Firm (barristers, solicitors & Notary Public)', 'https://legalassociates.co.nz', NULL, 'Level 1, 31 East Tamaki Road, Papatoetoe, Auckland 2025', 'Ashima Singh', 'Partner / Co-founder', 'ashima@legalassociates.co.nz', '09 279 9439', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent Papatoetoe office (1 other office is in Hamilton, a different city - not a 3+-Auckland-site chain). Name+role confirmed on the official NZ Law Society register (https://www.lawsociety.org.nz/register/ashima-singh); email confirmed directly on https://legalassociates.co.nz homepage. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Legal Associates Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('ashima@legalassociates.co.nz'));
