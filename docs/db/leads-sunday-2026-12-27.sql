@@ -207,6 +207,8 @@ select 'New Zealand Warbirds Association', 'Flight Training / Aviation', 'https:
 where not exists (select 1 from public.sales_leads where lower(company) = lower('New Zealand Warbirds Association'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('office@nzwarbirds.org.nz'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'White Rabbit', 'Design Agency', 'https://whiterabbit.nz', NULL, '292 Broadway, Newmarket, Auckland', NULL, NULL, 'hello@whiterabbit.nz', '0800 944 837', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent creative/design studio, 11+ years trading, own Newmarket premises, not a chain. No named decision-maker found (checked homepage, /about, /the-burrow); email confirmed directly on https://whiterabbit.nz/ footer. MX ok. Capped at B - no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('White Rabbit'))
@@ -266,6 +268,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Pakuranga United Rugby Club', 'Hospitality - Sports Club & Function Centre', 'https://purc.co.nz', NULL, '78 Bells Road, Pakuranga, Auckland 2010', 'Rachael Sinclair', 'Events / Bar Manager', 'functions@purc.co.nz', '021 498 266', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Trades as Montressor''s Function Centre (300-capacity) out of this club''s own premises. Name+role+email confirmed directly on https://purc.co.nz/contact-us-1/Staff (also lists GM Mike Anderson, gm@purc.co.nz, as an alternate contact). MX ok. Two prior Sunday-burst passes checked Montressor''s via sporty.co.nz and found no contact - this is a genuinely new find via the club''s own purc.co.nz domain.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Pakuranga United Rugby Club'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('functions@purc.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Duke Institute of Studies Limited', 'NZQA Private Training Establishment (English Language School)', 'https://www.duke.ac.nz', NULL, '12/14 Huron Street, Takapuna Beach, Auckland', 'Seyoun Kim', NULL, 'english@duke.ac.nz', '09 488 0505', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Small, independent, family-run English-language PTE on its own Takapuna Beach premises. Name+email both confirmed directly on the official NZQA provider register (https://www.nzqa.govt.nz/providers/details.do?providerId=744978001), which lists "Mr Seyoun Kim" under "Contact" - no explicit decision-maker title given there, and duke.ac.nz itself publishes no email (checked directly), so capped at B rather than A despite NZQA being an allowed official register. MX ok.'
@@ -332,6 +336,8 @@ select 'Avondale Law', 'Law Firm', 'https://www.avondalelaw.co.nz', '9', 'Level 
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Avondale Law'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('parti@avondalelaw.co.nz'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Dynamic IT Limited', 'IT/MSP', 'https://dynamicit.co.nz', '10', 'Level 1 (above Evo Cycles), 63 St Lukes Road, Mt Albert, Auckland 1025', NULL, NULL, 'hello@dynamicit.co.nz', NULL, 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Small, independently-run IT support business since 2008, genuine leased Mt Albert office (clients asked to call ahead - confirms staffed premises). Email confirmed directly on https://dynamicit.co.nz/contact. MX ok. Capped at B - no individual named with an explicit title on the firm''s own site.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Dynamic IT Limited'))
@@ -376,6 +382,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Umu Pizza', 'Restaurant (Wood-Fired Pizza)', 'https://www.umupizza.co.nz', NULL, '469 New North Road, Kingsland, Auckland', 'Simon Murphy', 'Owner', 'eatmorepizza@umupizza.co.nz', '+64 21 141 9770', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Established Kingsland pizzeria since 2018; owner also runs adjoining cocktail bar "Next Door." Owner named via press (NZ Herald Viva lifestyle profile, Metro); email confirmed directly on https://www.umupizza.co.nz/contact. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Umu Pizza'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('eatmorepizza@umupizza.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Nate''s Plaice', 'Restaurant/Takeaway (Fish & Chips)', 'https://www.natesplaice.nz', NULL, '411 Richmond Road, Grey Lynn, Auckland', 'Nathan Ward', 'Owner', 'quincehgroup@gmail.com', '09 360 2388', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Well-profiled owner (also founder of hospitality mental-health charity "From The Pass") per RNZ and The Denizen features. Email is third-party only (Verve Magazine functions listing) - own site natesplaice.nz has only a contact form, confirmed directly, no published email found anywhere on it. MX ok. Capped at B - directory-only email.'
@@ -432,6 +440,8 @@ select 'Epiphany Accounting Solutions Ltd', 'Accounting/Bookkeeping', 'https://w
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Epiphany Accounting Solutions Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@epiphanyaccountingsolutions.co.nz'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Expert Online', 'Marketing/Digital Agency', 'https://www.expertonline.co.nz', NULL, 'Unit 1/597 Great South Road, Manukau City Centre, Auckland 2104', NULL, NULL, 'info@expertonline.co.nz', '0800 897 979', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Genuine Manukau CBD office (part of the "Expert Group" alongside Expert IT and Expert Voice - same small operator, not a franchise chain). No named decision-maker found on own site. Email confirmed directly on https://www.expertonline.co.nz/. MX ok. Capped at B - no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Expert Online'))
@@ -461,6 +471,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Kiwi English Academy Ltd', 'NZQA Private Training Establishment (English Language School)', 'http://www.kiwienglish.co.nz', '12', 'Ground Floor, 27 Davis Crescent, Newmarket, Auckland 1023', 'Dr Kate Herbert', 'Principal', 'kate@kiwienglish.co.nz', '+64 9 524 4711', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Small, independently-run (two-director) NZQA PTE operating from its own ground-floor premises in Newmarket since 1991 - own classrooms, not a chain. Name+role confirmed on http://www.kiwienglish.co.nz/staff/; email is Cloudflare-protected (non-standard /cdn-cgi/l/email-protection href format) on the same page, decoded directly by the coordinator to confirm it genuinely reads kate@kiwienglish.co.nz (not guessed). MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Kiwi English Academy Ltd'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('kate@kiwienglish.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Alpha Educational Institute Limited', 'NZQA Private Training Establishment (English Language School)', 'https://www.aei.ac.nz', NULL, 'Level 6 & 7, 3 City Road, Grafton, Auckland 1010', NULL, NULL, 'info@aei.ac.nz', '+64 9 320 3236', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent (two-director) PTE on its own leased floors in Grafton/CBD, not a chain. Email confirmed directly on https://www.aei.ac.nz/ and cross-confirmed on the NZQA register (https://www.nzqa.govt.nz/providers/details.do?providerId=849134001), which also names a contact (Mrs Teena Hireme) but with no stated title/role, so capped at B rather than A. MX ok.'
@@ -502,6 +514,8 @@ select 'Geronimo Performing Arts', 'Performing Arts / Dance School', 'https://ww
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Geronimo Performing Arts'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('office@geronimo.co.nz'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Renaissance School of Dance', 'Dance Studio', 'https://www.rsd.co.nz', NULL, '269 St George Street, Papatoetoe, Auckland 2025', NULL, NULL, 'hello@rsd.co.nz', '021 756 858', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent dance school with own purpose-built studio space in Papatoetoe (also hires out studio). No named decision-maker with a confirmed full name+title found despite checking About/Contact pages. Email confirmed directly on https://www.rsd.co.nz/contact/. MX ok. Capped at B - no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Renaissance School of Dance'))
@@ -537,6 +551,8 @@ select 'Conveyancing Shop Lawyers Limited', 'Law Firm (Property/Conveyancing)', 
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Conveyancing Shop Lawyers Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@conveyancingshop.co.nz'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Webtane', 'Marketing/Digital Agency', 'https://webtane.co.nz', '5', '2/182 Great South Road, Papakura, Auckland 2110', NULL, NULL, 'info@webtane.co.nz', NULL, 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Small (2025-founded) digital agency with its own leased office suite in Papakura (multi-tenant building, same as other verified local firms). No decision-maker carries an explicit director/owner/partner/founder title on site (only CMO/consultant roles). Email is Cloudflare-display-obfuscated on https://webtane.co.nz/, decoded directly by the coordinator to confirm it genuinely reads info@webtane.co.nz (not guessed). MX ok. Capped at B - no named decision-maker.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Webtane'))
@@ -557,6 +573,8 @@ select 'Pym''s of Milford', 'Bar and Eatery', 'https://www.pymsofmilford.com', N
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Pym''s of Milford'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('drink@pymsofmilford.com'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Bays Club', 'Licensed Social/Sports Club (Restaurant/Bar/Function Rooms)', 'https://baysclub.co.nz', NULL, '6 Anzac Road, Browns Bay, Auckland', NULL, NULL, 'gm@baysclub.co.nz', '09 478 8171', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Strong scale fit for commercial cleaning: on-site Tiri View Restaurant, bar, multiple function rooms for weddings/events, open 6 days. No named GM found anywhere (own site dead-ends on a role-only "gm@" address). Email confirmed directly on https://baysclub.co.nz/contact. MX ok. Capped at B - no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Bays Club'))
@@ -567,6 +585,8 @@ select 'New Zealand College of Chinese Medicine', 'Vocational Training (TCM & Ma
 where not exists (select 1 from public.sales_leads where lower(company) = lower('New Zealand College of Chinese Medicine'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('auck@chinesemedicine.ac.nz'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Samala Robinson Academy', 'Vocational Training (Makeup Artistry, NZQA PTE)', 'https://www.sramakeup.com', NULL, 'Level 6/7, 3 City Road, Grafton, Auckland CBD 1010', NULL, NULL, 'recruit@sramakeup.com', '027 437 7231', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. NZQA-registered PTE teaching Makeup Artistry/Hairstyling and Skin Care/Cosmetics certificates from its own Grafton premises (plus a Manukau delivery site - 2 Auckland sites, not a chain). NZQA register lists a contact (Matt Wilcox) with no title given, so capped at B. Email confirmed directly on https://www.sramakeup.com/about-us. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Samala Robinson Academy'))
@@ -576,6 +596,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Corban Revell Lawyers', 'Law Firm', 'https://www.corbanrevell.co.nz', '15', '2 Trig Road, West Harbour, Auckland 0618', 'John Kahukiwa', 'Managing Partner', 'jkahukiwa@corbanrevell.co.nz', '+64 9 837 0550', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent West Auckland law firm, single office (not a chain), real physical premises. Name+role+email all confirmed directly on https://www.corbanrevell.co.nz/our-people/. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Corban Revell Lawyers'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('jkahukiwa@corbanrevell.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Computer Repair Specialists (Repair Specialists Ltd)', 'IT/MSP', 'https://www.repairspecialists.co.nz', NULL, '13 Vintage Drive, Henderson, Auckland 0612', NULL, NULL, 'info@repairspecialists.co.nz', '09 835 1227', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Henderson-based, 100% NZ owned and operated, 12+ years trading, offers business IT services (networking/email/on-site support) alongside retail repair. No named decision-maker found on site. Email confirmed directly on https://www.repairspecialists.co.nz/. MX ok. Capped at B - no named contact; staff size unverified, may be below the usual 5-staff floor.'
@@ -591,6 +613,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Shucker Brothers', 'Oyster Bar / Seafood Restaurant', 'https://shuckerbrothers.co.nz', NULL, 'Auckland Ferry Building, 99 Quay Street West, Auckland CBD', 'Geoff Tippett', 'Owner/Operator', 'ahoy@shuckerbrothers.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independent all-day oyster bar in the Ferry Building (co-owner Ana Schwarz also named; the same couple''s other brand, Island Gelato, is separate, not a multi-venue restaurant group). Owners named via press (NZ Herald Viva); email confirmed directly on https://shuckerbrothers.co.nz. MX ok. Note: venue is compact, worth a quick staff-size check before prioritising.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Shucker Brothers'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('ahoy@shuckerbrothers.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'The Conservatory', 'Bar & Restaurant', 'https://theconservatory.co.nz', NULL, '1-17 Jellicoe Street, North Wharf, Wynyard Quarter, Auckland 1010', NULL, NULL, 'info@theconservatory.co.nz', '+64 9-307 2222', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Long-running, genuinely independent Wynyard Quarter bar (not part of any multi-venue group), own site states "individually owned and operated, same owners since it opened" in 2011. No named individual confirmed. Email confirmed directly on https://theconservatory.co.nz. MX ok. Capped at B - no named contact.'
@@ -612,6 +636,8 @@ select 'A1 Student School', 'Independent Private School (Arrowsmith/Neurodiverge
 where not exists (select 1 from public.sales_leads where lower(company) = lower('A1 Student School'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('office@a1student.com'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Drury Christian School', 'Independent Private Christian School', NULL, NULL, '13 Sutton Road, Drury, Auckland 2113', NULL, NULL, 'drury@xtra.co.nz', '09 294 7332', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Genuinely independent (not state-funded/integrated) Christian school operated by the Drury Church Trust; confirmed via ERO 2022 review and the MoE schools directory. No named decision-maker found; email comes from the government schools directory (educationcounts.govt.nz) rather than the school''s own site, since its own domain (drurychurch.co.nz) is behind a Cloudflare bot-challenge that blocked access. MX ok. Capped at B - directory-sourced email, no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Drury Christian School'))
@@ -627,6 +653,8 @@ select 'Gateway Lawyers Limited', 'Law Firm', 'https://www.gatewaylawyers.co.nz'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Gateway Lawyers Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('rani@gatewaylawyers.co.nz'));
 
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'Nassau International Limited', 'Freight Forwarding / Customs Brokerage', 'https://nassau.co.nz', NULL, '1/23 Highbrook Drive, East Tamaki, Auckland 2013', NULL, NULL, 'jackie@nassau.co.nz', '+64 9 636 2066', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Privately-owned international freight forwarder/customs brokerage per own site. A third-party CBAFF directory names co-founder Jackie Nassau, but no title appears on the firm''s own site, so capped at B. Email confirmed directly on https://nassau.co.nz/. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Nassau International Limited'))
@@ -636,6 +664,8 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Spit Roast Catering Company', 'Corporate & Event Catering', 'https://srcc.co.nz', NULL, '6 Cryers Road, East Tamaki, Auckland', 'Graham Peet', 'Owner', 'info@srcc.co.nz', '0800 762 787', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Founded 1997, own A-grade commercial kitchen base in East Tamaki (plus a Hamilton satellite kitchen - not a 3+-site Auckland chain), explicitly markets corporate functions/events. Name+role+email confirmed directly on https://srcc.co.nz/about-us/. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Spit Roast Catering Company'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@srcc.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
 
 insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
 select 'LittleWolf Catering', 'Corporate & Event Catering', 'https://www.littlewolfcatering.co.nz', NULL, '3 Burns Street, Grey Lynn, Auckland 1021', NULL, NULL, 'info@littlewolf.co.nz', '09 571 0157', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Established (founded 2010), well-reviewed Auckland full-service event caterer with its own base kitchen(s), explicitly marketed for corporate occasions. No named owner/founder found on site or in press. Email is Cloudflare-display-obfuscated on https://www.littlewolfcatering.co.nz/, decoded directly by the coordinator to confirm it genuinely reads info@littlewolf.co.nz (not guessed). MX ok. Capped at B - no named contact.'
