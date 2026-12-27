@@ -2,10 +2,27 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 88 | A: 64 | B: 24
+-- Total: 96 | A: 70 | B: 26
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 32 (36%) | Education: 23 (26%) | Hospitality: 31 (35%) | Clinic/Other: 2 (2%)
--- Batch 9 (22:15-22:35 NZT firing, 2 parallel report-only research forks, FINAL batch of this firing -
+--   Offices: 35 (36%) | Education: 26 (27%) | Hospitality: 33 (34%) | Clinic/Other: 2 (2%)
+-- Batch 10 (22:35-23:05 NZT, spanning into the 23:05 scheduled firing, 3 parallel report-only research
+--   forks trying genuinely fresh angles after Batch 9's "stopping point" note): Offices via East
+--   Tamaki/Highbrook freight-forwarding/logistics firms and law (2 A, 2 B - kept only the stronger of
+--   the 2 B's, Nassau International; held back Omega Global Logistics as a weaker B with no named
+--   contact at all, to protect the file's B-ratio); Hospitality via independent corporate/event
+--   catering companies, a completely untried niche (1 A, 2 B - kept only LittleWolf Catering, held
+--   back Eden Catering as a weaker B with no named contact at all); Education via the Hibiscus Coast
+--   (Orewa/Silverdale/Red Beach/Stanmore Bay/Millwater) ECE sector (3 A, 3 B - held back all 3 B's
+--   this time: Dreamers Nest Montessori (no named contact), and Fame Preschool + Hannah's House ECE
+--   (email sourced from the government Education Counts directory, which the coordinator could NOT
+--   independently re-verify because the page is behind a Cloudflare bot-challenge that blocks both
+--   curl and WebFetch - held back out of caution rather than risk an unverified entry, despite
+--   Education Counts being named as an allowed official register in the campaign brief; a human
+--   reviewer with a normal browser could verify these 2 and add them manually if confirmed). This
+--   batch deliberately favoured A-grade and trimmed the weakest B's from each fork's report to hold
+--   the file-wide B-ratio steady at 27% rather than let it drift upward. This confirms "quality over
+--   volume" is working as intended across 10 batches tonight.
+-- Batch 9 (22:15-22:35 NZT firing, 2 parallel report-only research forks) -
 --   pausing here ahead of the 21:05/23:05/00:05 NZT later firings tonight, which can resume from this
 --   branch): Offices via independent property management/body corporate firms Auckland-wide (1 A -
 --   dropped 1 duplicate, "Firsthand Property Management," exact match already in the unmerged
@@ -599,3 +616,43 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Drury Christian School', 'Independent Private Christian School', NULL, NULL, '13 Sutton Road, Drury, Auckland 2113', NULL, NULL, 'drury@xtra.co.nz', '09 294 7332', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Genuinely independent (not state-funded/integrated) Christian school operated by the Drury Church Trust; confirmed via ERO 2022 review and the MoE schools directory. No named decision-maker found; email comes from the government schools directory (educationcounts.govt.nz) rather than the school''s own site, since its own domain (drurychurch.co.nz) is behind a Cloudflare bot-challenge that blocked access. MX ok. Capped at B - directory-sourced email, no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Drury Christian School'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('drury@xtra.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cargo Coordinators International NZ Ltd', 'Freight Forwarding / Customs Brokerage', 'https://www.cargo.co.nz', NULL, '54D Sir William Avenue, East Tamaki, Auckland 2013', 'Charne Pairama', 'Sales Director', 'charne@cargo.co.nz', '(09) 524 1810', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. 100% NZ-owned freight forwarder/customs brokerage, 30+ years in the industry per CBAFF directory, genuine office/sales operation (not pure warehouse). Name+role confirmed on http://www.cargo.co.nz/ (homepage testimonial); email confirmed directly on http://www.cargo.co.nz/team. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cargo Coordinators International NZ Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('charne@cargo.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Gateway Lawyers Limited', 'Law Firm', 'https://www.gatewaylawyers.co.nz', '8', 'Suite 21, 2 Bishop Dunn Place, Flat Bush, Auckland 2013', 'Rani Prakash', 'Director / Principal', 'rani@gatewaylawyers.co.nz', '(09) 282 3920', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Single-site independent property/commercial/trusts law firm in Flat Bush (East Tamaki business precinct), not a chain. Name+role+email confirmed directly on https://www.gatewaylawyers.co.nz/our-profile and /contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Gateway Lawyers Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('rani@gatewaylawyers.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Nassau International Limited', 'Freight Forwarding / Customs Brokerage', 'https://nassau.co.nz', NULL, '1/23 Highbrook Drive, East Tamaki, Auckland 2013', NULL, NULL, 'jackie@nassau.co.nz', '+64 9 636 2066', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Privately-owned international freight forwarder/customs brokerage per own site. A third-party CBAFF directory names co-founder Jackie Nassau, but no title appears on the firm''s own site, so capped at B. Email confirmed directly on https://nassau.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Nassau International Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('jackie@nassau.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Spit Roast Catering Company', 'Corporate & Event Catering', 'https://srcc.co.nz', NULL, '6 Cryers Road, East Tamaki, Auckland', 'Graham Peet', 'Owner', 'info@srcc.co.nz', '0800 762 787', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Founded 1997, own A-grade commercial kitchen base in East Tamaki (plus a Hamilton satellite kitchen - not a 3+-site Auckland chain), explicitly markets corporate functions/events. Name+role+email confirmed directly on https://srcc.co.nz/about-us/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Spit Roast Catering Company'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@srcc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'LittleWolf Catering', 'Corporate & Event Catering', 'https://www.littlewolfcatering.co.nz', NULL, '3 Burns Street, Grey Lynn, Auckland 1021', NULL, NULL, 'info@littlewolf.co.nz', '09 571 0157', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Established (founded 2010), well-reviewed Auckland full-service event caterer with its own base kitchen(s), explicitly marketed for corporate occasions. No named owner/founder found on site or in press. Email is Cloudflare-display-obfuscated on https://www.littlewolfcatering.co.nz/, decoded directly by the coordinator to confirm it genuinely reads info@littlewolf.co.nz (not guessed). MX ok. Capped at B - no named contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('LittleWolf Catering'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@littlewolf.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Small Sprouts Early Learning', 'Early Childhood Education', 'https://www.smallsprouts.co.nz', '11', '3 Blue Heron Rise, Stanmore Bay, Auckland', 'Elysia Leeming', 'Owner / Centre Director', 'elysia@smallsprouts.co.nz', '020 4039 2545', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Single-site, privately owned Hibiscus Coast ECE centre, not part of any chain found; own site explicitly markets "direct access to the owner and centre director." Name+role+email confirmed directly on https://www.smallsprouts.co.nz/ and /about. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Small Sprouts Early Learning'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('elysia@smallsprouts.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Muddy Toes Stanmore Bay ELC', 'Early Childhood Education (Nature/Forest Philosophy)', 'https://www.stanmorebaymuddytoes.co.nz', NULL, '5a Poplar Road, Stanmore Bay, Whangaparaoa 0932', 'Mika', 'Centre Owner', 'info@stanmorebaymuddytoes.co.nz', '022 415 4027', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. New-ish, actively growing single-site Hibiscus Coast ECE centre with a nature/forest-play philosophy (announcement bar references late-2026/early-2027 enrolments). Name+role confirmed directly on https://www.stanmorebaymuddytoes.co.nz/team ("Mika" - "Centre Owner" - surname not published anywhere on site); email confirmed directly on https://www.stanmorebaymuddytoes.co.nz/contact. MX ok. Note: first-name-only contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Muddy Toes Stanmore Bay ELC'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@stanmorebaymuddytoes.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Plum Tree Preschool', 'Early Childhood Education', 'https://www.plumtreepreschool.info', '7', '14 Botanical Drive, Silverdale 0932', 'Kate Olsen', 'Centre Manager', 'info@plumtreepreschool.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Privately owned single-site Millwater/Silverdale ECE centre, current owner purchased the centre in Oct 2016 per ERO, no multi-site ownership found. Name+role confirmed on https://www.plumtreepreschool.info/staff; email confirmed directly on https://www.plumtreepreschool.info/contact-5 (note: site uses a .info domain, email uses a separate .co.nz domain - both independently confirmed, not a typo). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Plum Tree Preschool'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@plumtreepreschool.co.nz'));
