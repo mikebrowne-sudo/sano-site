@@ -2,9 +2,21 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 45 | A: 32 | B: 13
+-- Total: 58 | A: 43 | B: 15
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 13 (29%) | Education: 12 (27%) | Hospitality: 18 (40%) | Clinic/Other: 2 (4%)
+--   Offices: 20 (34%) | Education: 14 (24%) | Hospitality: 22 (38%) | Clinic/Other: 2 (3%)
+-- Batch 5 (19:50-20:35 NZT firing, 3 parallel report-only research forks, all instructed to prioritise
+--   A-grade): Offices via law/accounting/IT/marketing in Epsom/Remuera/Birkenhead/Manukau (6 A, 1 B);
+--   Hospitality via named owner-operator venues in Parnell/Birkenhead/Devonport (4 A - Newmarket and
+--   Herne Bay came back dry); Education via PTEs/language schools in CBD/Mt Eden/Epsom/Newmarket/
+--   Parnell/Remuera (1 A, 1 B - the sector is now heavily saturated in these suburbs too). B-grade now
+--   15/58 (26%) - continuing to close in on the ~20% cap. Mix is in good shape: Offices 34% (vs 40%
+--   target), Education 24% (vs 25%, right on target), Hospitality 38% (vs 20%, still over on volume
+--   but very high A-grade quality), Clinic/Other 3% (vs 15% cap, deliberately under by design -
+--   category was heavily pre-mined before this run even started). Coordinator independently
+--   re-verified every email in this batch directly against each business's own site, including
+--   decoding a non-standard Cloudflare email-protection href format (/cdn-cgi/l/email-protection#HEX,
+--   distinct from the more common data-cfemail attribute) for Kiwi English Academy.
 -- Batch 4 (19:05-19:50 NZT firing, 3 parallel report-only research forks, all instructed to prioritise
 --   A-grade and report honestly rather than pad): Offices via architects/law/IT in Avondale/Mt
 --   Albert/Three Kings/Grey Lynn/Ponsonby (4 A, 1 B; Three Kings and recruitment/marketing agencies
@@ -317,3 +329,68 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select '1+1 Preschool', 'Early Childhood Education', 'https://1plus1preschool.co.nz', NULL, '32 Feeny Crescent, Botany, Auckland', 'Yufan', 'Center Manager', 'info@1plus1preschool.co.nz', '09 271 2321', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Privately-owned, purpose-built centre in Botany/East Tamaki. Name+role confirmed on https://1plus1preschool.co.nz/team/ (only first name "Yufan" published, no surname); email confirmed directly on https://1plus1preschool.co.nz/contact/. MX ok. Flag: first-name-only contact, slightly lower confidence than a full-name match, but meets the letter of the A-grade rule.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('1+1 Preschool'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@1plus1preschool.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Wells & Co Barristers & Solicitors', 'Law Firm', 'https://wellslawyers.co.nz', '10-15', '419 Remuera Road, Remuera, Auckland', 'Mark Wells', 'Partner', 'jmt.wells@wellslawyers.co.nz', '09 520 4800', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Long-established general-practice law firm, own Remuera office (second office in Howick - only 2 sites total, not a chain). Name+role+email confirmed directly on https://wellslawyers.co.nz/our-team. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Wells & Co Barristers & Solicitors'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('jmt.wells@wellslawyers.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Lockhart Legal', 'Law Firm', 'https://lockhartlegal.co.nz', '6', '7 Owens Road, Epsom, Auckland 1023', 'Mason Lockhart', 'Director', 'info@lockhartlegal.co.nz', '09 365 1056', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Boutique single-site Epsom property/commercial/trusts law firm (site self-describes as "Boutique law firm with offices in Epsom"). Name+role confirmed on https://lockhartlegal.co.nz/about-us/our-team/; email confirmed directly on https://lockhartlegal.co.nz/contact/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Lockhart Legal'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@lockhartlegal.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Native Digital', 'IT/MSP', 'https://www.nativedigital.co.nz', NULL, '5 Jack Conway Avenue, Manukau City, Auckland 2241', 'Anaru Te Wheoro', 'Founder', 'kiaora@nativedigital.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Maori-owned managed IT service provider based in Manukau City (co-founder Raj Lal also named; separate Hamilton/Tauranga branches are different cities, not an Auckland multi-site chain). Name+role confirmed on https://www.nativedigital.co.nz/about-us; email confirmed directly on https://www.nativedigital.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Native Digital'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kiaora@nativedigital.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pinpoint Digital', 'Marketing Agency', 'https://pinpoint.digital', '8', '11 Enterprise Street, Birkenhead, Auckland 0626', 'Nick Parkin', 'Managing Director', 'nick@pinpoint.digital', '0800 238 378', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. 8-person digital marketing agency serving trade/service businesses. Name+role confirmed on https://pinpoint.digital/about; email is Cloudflare-display-obfuscated on https://pinpoint.digital/contact-us/, decoded directly by the coordinator to confirm it genuinely reads nick@pinpoint.digital (not guessed). MX ok. Note: Birkenhead address is directory-sourced, not stated on the firm''s own site - worth a quick confirmation before outreach.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pinpoint Digital'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('nick@pinpoint.digital'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'NZ International Tax & Property Advisors Ltd', 'Accountants', 'https://nztaxprop.co.nz', '4-6', 'Unit 14, 28 Remuera Road, Auckland', 'Connie Lui', 'Director', 'connie@nztaxprop.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Boutique international-tax/property accounting practice, single Auckland office (Remuera Road) - also has Wellington/Christchurch/Queenstown branches but only one Auckland site. Name+role+email confirmed directly on https://nztaxprop.co.nz/about-us/our-people/ and https://nztaxprop.co.nz/contact-us/. MX ok. FLAG FOR REVIEWER: team page shows only 4 named people, slightly below the usual 5-staff office floor.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('NZ International Tax & Property Advisors Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('connie@nztaxprop.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Epiphany Accounting Solutions Ltd', 'Accounting/Bookkeeping', 'https://www.epiphanyaccountingsolutions.co.nz', NULL, '36 Maritime Terrace, Birkenhead, Auckland 0626', 'Kim Ahrens', 'Owner', 'info@epiphanyaccountingsolutions.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent Birkenhead bookkeeping/accounting practice with a real street office. Name+role confirmed on https://www.epiphanyaccountingsolutions.co.nz/about; email confirmed directly on https://www.epiphanyaccountingsolutions.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Epiphany Accounting Solutions Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@epiphanyaccountingsolutions.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Expert Online', 'Marketing/Digital Agency', 'https://www.expertonline.co.nz', NULL, 'Unit 1/597 Great South Road, Manukau City Centre, Auckland 2104', NULL, NULL, 'info@expertonline.co.nz', '0800 897 979', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Genuine Manukau CBD office (part of the "Expert Group" alongside Expert IT and Expert Voice - same small operator, not a franchise chain). No named decision-maker found on own site. Email confirmed directly on https://www.expertonline.co.nz/. MX ok. Capped at B - no named contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Expert Online'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@expertonline.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Twofold Bistro Brewery', 'Brewery / Bistro', 'https://www.twofold.beer', NULL, '196 Parnell Road, Parnell, Auckland', 'Bernard Neate', 'Co-Owner & Brewer', 'cheers@twofold.beer', '09 553 8989', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Family-owned brewery/bistro on Parnell Road with private function hire up to 150 guests - sizeable kitchen+bar+event footprint, single site. Co-owners (Bernard & Erica Neate, John & Alice Austin) named via press (The Denizen); email confirmed directly on https://www.twofold.beer/about. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Twofold Bistro Brewery'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('cheers@twofold.beer'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Rhu', 'Restaurant (All-Day Eatery)', 'https://www.rhuakl.com', NULL, '235 Parnell Road, Parnell, Auckland 1052', 'Tushar Grover', 'Founder & Chef', 'Contact@rhuakl.com', '0220591967', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Well-reviewed all-day-to-night eatery that recently expanded into dinner service, with a dedicated restaurant manager (Pierre Bernardeau) suggesting a full-size team. Founder named via press (The Denizen); email confirmed directly on https://www.rhuakl.com/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Rhu'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('Contact@rhuakl.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Bon Pinard', 'Wine Bar / Small-Plates Restaurant', 'https://www.bonpinard.co.nz', NULL, '134A Hinemoa Street, Birkenhead, Auckland', 'Sarah MacDonald', 'Owner', 'hello@bonpinard.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Third Birkenhead venture (opened June 2024) from an established local hospitality couple (Sarah and Jordan MacDonald, also run Duo and Osteria Uno nearby - both already logged, only this newest site is non-duplicate). Owners named via press (The Denizen, NZ Herald Viva); email confirmed directly on https://www.bonpinard.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Bon Pinard'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@bonpinard.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Dulcie', 'Cafe / All-Day Dining Restaurant', 'https://www.dulcie.co.nz', NULL, '33 King Edward Parade, Devonport, Auckland', 'Scott Kennedy', 'Owner', 'info@dulcie.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Refined all-day cafe dining with a dedicated Functions section on its own site (reservations + events), waterfront Devonport location, single site. Owner named via press (The Denizen); email confirmed directly on https://www.dulcie.co.nz/ and /contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Dulcie'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@dulcie.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kiwi English Academy Ltd', 'NZQA Private Training Establishment (English Language School)', 'http://www.kiwienglish.co.nz', '12', 'Ground Floor, 27 Davis Crescent, Newmarket, Auckland 1023', 'Dr Kate Herbert', 'Principal', 'kate@kiwienglish.co.nz', '+64 9 524 4711', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Small, independently-run (two-director) NZQA PTE operating from its own ground-floor premises in Newmarket since 1991 - own classrooms, not a chain. Name+role confirmed on http://www.kiwienglish.co.nz/staff/; email is Cloudflare-protected (non-standard /cdn-cgi/l/email-protection href format) on the same page, decoded directly by the coordinator to confirm it genuinely reads kate@kiwienglish.co.nz (not guessed). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kiwi English Academy Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kate@kiwienglish.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Alpha Educational Institute Limited', 'NZQA Private Training Establishment (English Language School)', 'https://www.aei.ac.nz', NULL, 'Level 6 & 7, 3 City Road, Grafton, Auckland 1010', NULL, NULL, 'info@aei.ac.nz', '+64 9 320 3236', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent (two-director) PTE on its own leased floors in Grafton/CBD, not a chain. Email confirmed directly on https://www.aei.ac.nz/ and cross-confirmed on the NZQA register (https://www.nzqa.govt.nz/providers/details.do?providerId=849134001), which also names a contact (Mrs Teena Hireme) but with no stated title/role, so capped at B rather than A. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Alpha Educational Institute Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@aei.ac.nz'));
