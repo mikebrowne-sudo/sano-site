@@ -2,9 +2,22 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 58 | A: 43 | B: 15
+-- Total: 67 | A: 50 | B: 17
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 20 (34%) | Education: 14 (24%) | Hospitality: 22 (38%) | Clinic/Other: 2 (3%)
+--   Offices: 23 (34%) | Education: 19 (28%) | Hospitality: 23 (34%) | Clinic/Other: 2 (3%)
+-- Batch 6 (20:35-21:00 NZT firing, 3 parallel report-only research forks): Offices via accountants/
+--   law/consultancies in St Heliers/Mission Bay/Orakei/Albany (3 A - this exact niche+suburb
+--   combination is now heavily picked over, confirming prior saturation); Hospitality via named-owner
+--   restaurants in West Auckland (Henderson/New Lynn/Titirangi/Kumeu-Huapai) and South Auckland
+--   (Manukau/Papatoetoe/Otahuhu) - only 1 A found (Hapunan, Huapai), South Auckland came back
+--   completely dry, West Auckland ground confirmed well-mined already; Education via dance/music/
+--   performing-arts studios using WebFetch to properly render JS-heavy Wix/Squarespace sites that a
+--   plain curl fetch had previously missed (3 A, 2 B - Panmure, Papatoetoe, Takanini and Hibiscus
+--   Coast/Silverdale all yielded genuine new finds once JS rendering was used properly). B-grade now
+--   17/67 (25%) - close to the ~20% cap. Both Hospitality and Offices research this round confirm the
+--   easy ground in their respective niches/suburbs is now largely exhausted for this campaign;
+--   remaining high-yield angles are likely Education (dance/music retry worked well) and any
+--   genuinely fresh Offices niche/suburb combination not yet tried tonight.
 -- Batch 5 (19:50-20:35 NZT firing, 3 parallel report-only research forks, all instructed to prioritise
 --   A-grade): Offices via law/accounting/IT/marketing in Epsom/Remuera/Birkenhead/Manukau (6 A, 1 B);
 --   Hospitality via named owner-operator venues in Parnell/Birkenhead/Devonport (4 A - Newmarket and
@@ -394,3 +407,48 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Alpha Educational Institute Limited', 'NZQA Private Training Establishment (English Language School)', 'https://www.aei.ac.nz', NULL, 'Level 6 & 7, 3 City Road, Grafton, Auckland 1010', NULL, NULL, 'info@aei.ac.nz', '+64 9 320 3236', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent (two-director) PTE on its own leased floors in Grafton/CBD, not a chain. Email confirmed directly on https://www.aei.ac.nz/ and cross-confirmed on the NZQA register (https://www.nzqa.govt.nz/providers/details.do?providerId=849134001), which also names a contact (Mrs Teena Hireme) but with no stated title/role, so capped at B rather than A. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Alpha Educational Institute Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@aei.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Vision Accounting', 'Chartered Accountants', 'https://visionaccounting.co.nz', '7', '4/33 Apollo Drive, Rosedale, North Harbour, Auckland 0632', 'Virginia Stallard', 'Founder', 'virginia@visionaccounting.co.nz', '(09) 415 0319', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent chartered accountancy practice operating since 2001, own office in the Apollo Drive/Albany business area. Name+role+email all confirmed directly on https://visionaccounting.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Vision Accounting'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('virginia@visionaccounting.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Lovegroves Lawyers', 'Law Firm', 'https://www.lovegroves.co.nz', '6-8', '11 Polygon Road, St Heliers Bay, Auckland 1071', 'Audrey Billington', 'Partner', 'audrey@lovegroves.co.nz', '09 575 6540', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independently owned general-practice firm established 1967, physical office in St Heliers village. Name+role+email confirmed directly on https://www.lovegroves.co.nz/lawyers/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Lovegroves Lawyers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('audrey@lovegroves.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Oxygen Consulting', 'Specialist Consultancy (Sustainability/ESG Advisory)', 'https://www.oxygen-consulting.co.nz', '3-10', 'Building A, 27-29 William Pickering Drive, Albany, Auckland 0632', 'Sarah Holden', 'Founder and Director', 'sarah@oxygen-consulting.co.nz', '+64 27 620 4406', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. B Corp-certified independent consultancy in an Albany business park office. Name+role+email all confirmed directly on https://www.oxygen-consulting.co.nz/about-oxygen-consulting and /contact. MX ok. FLAG FOR REVIEWER: staff count unconfirmed, third-party estimate 1-10, may be below the usual 5-staff floor - worth confirming before outreach.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Oxygen Consulting'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sarah@oxygen-consulting.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hapunan', 'Restaurant (Filipino Cuisine)', 'https://hapunan.co.nz', NULL, '316 Main Road, Huapai, Auckland', 'Aldrin Tabora', 'Co-Founder & Owner', 'hello@hapunan.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independent Filipino eatery that grew from a food truck to a permanent Huapai restaurant plus a CBD outpost (2 sites total, not a chain). Co-founders (Aldrin and Laura Tabora) named via own site and press (The Denizen); email confirmed directly on https://hapunan.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hapunan'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@hapunan.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Northern School of Performing Arts', 'Performing Arts School (Dance/Music/Theatre)', 'https://northernschoolofperformingarts.co.nz', '18', '661 Whangaparaoa Road, Stanmore Bay, Whangaparaoa', 'Alicia Chadwick-Cook', 'Dance Director', 'alicia@northernschoolofperformingarts.co.nz', '+64 (0) 9 600 3020', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent performing arts school (founded 2018), own dedicated Hibiscus Coast studio premises (also a separate Takapuna studio - 2 locations, not a chain); hires out studio space commercially too. Name+role confirmed on https://northernschoolofperformingarts.co.nz/meet-the-team/; email confirmed directly on https://northernschoolofperformingarts.co.nz/locations/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Northern School of Performing Arts'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('alicia@northernschoolofperformingarts.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Stewart Dance Studios', 'Dance Studio', 'https://www.stewartdancestudios.co.nz', NULL, '288 Great South Road, Takanini, Auckland', 'Sarah De Lille', 'Studio Director', 'hello@stewartdancestudios.co.nz', '09 296 1625', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Family-run dance studio operating in the Papakura/Takanini area since 1964, own premises on Great South Road (also a second location at Maraetai Community Hall - 2 locations, not a chain). Name+role confirmed on https://www.stewartdancestudios.co.nz/our-team; email confirmed directly on https://www.stewartdancestudios.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Stewart Dance Studios'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@stewartdancestudios.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Geronimo Performing Arts', 'Performing Arts / Dance School', 'https://www.geronimo.co.nz', NULL, '143 Pilkington Road, Panmure, Auckland', 'Jess Walker', 'Director', 'office@geronimo.co.nz', '09 528 2229', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent performing arts school with its own studio in Panmure, runs musical theatre productions. Name+role confirmed on https://www.geronimo.co.nz/our-team; email confirmed directly on https://www.geronimo.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Geronimo Performing Arts'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@geronimo.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Renaissance School of Dance', 'Dance Studio', 'https://www.rsd.co.nz', NULL, '269 St George Street, Papatoetoe, Auckland 2025', NULL, NULL, 'hello@rsd.co.nz', '021 756 858', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent dance school with own purpose-built studio space in Papatoetoe (also hires out studio). No named decision-maker with a confirmed full name+title found despite checking About/Contact pages. Email confirmed directly on https://www.rsd.co.nz/contact/. MX ok. Capped at B - no named contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Renaissance School of Dance'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@rsd.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Dance Dimensions', 'Dance Studio', 'https://www.dancedimensions.co.nz', NULL, '2/8 Curley Avenue, Silverdale, Auckland', NULL, NULL, 'silverdale@dancedimensions.co.nz', NULL, 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent dance studio with 2 NZ locations (Silverdale + Mangawhai - not a 3+-site chain). No named owner/director found on site, email is location-generic. Email confirmed directly on https://www.dancedimensions.co.nz/about. MX ok. Capped at B - no named contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Dance Dimensions'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('silverdale@dancedimensions.co.nz'));
