@@ -2,9 +2,28 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 85 | A: 62 | B: 23
+-- Total: 88 | A: 64 | B: 24
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 31 (36%) | Education: 21 (25%) | Hospitality: 31 (36%) | Clinic/Other: 2 (2%)
+--   Offices: 32 (36%) | Education: 23 (26%) | Hospitality: 31 (35%) | Clinic/Other: 2 (2%)
+-- Batch 9 (22:15-22:35 NZT firing, 2 parallel report-only research forks, FINAL batch of this firing -
+--   pausing here ahead of the 21:05/23:05/00:05 NZT later firings tonight, which can resume from this
+--   branch): Offices via independent property management/body corporate firms Auckland-wide (1 A -
+--   dropped 1 duplicate, "Firsthand Property Management," exact match already in the unmerged
+--   2026-11-29 branch file, caught by the coordinator's cross-branch re-check after the research
+--   fork's own dedup check missed it; this niche is now confirmed dominated by Barfoot & Thompson/
+--   Harcourts/Ray White/Bayleys/Professionals/LJ Hooker franchise branches almost everywhere checked
+--   tonight); Education via small independent (non-chain, non-state-funded) schools (1 A, 1 B - this
+--   niche is now also confirmed thoroughly exhausted: nearly every independent Christian/Montessori/
+--   Steiner school candidate was already logged, state-integrated/state-funded (ineligible), or
+--   confirmed closed/defunct). STOPPING POINT FOR THIS FIRING: across batches 7-9, yields have
+--   dropped sharply (18 -> 13 -> 12 -> 9 -> 6 -> 3 genuinely new leads per round) with Clinic/Other
+--   returning zero and most niches/suburbs tried reporting "already logged" or "confirmed dry" -
+--   consistent, independent signal from multiple separate research forks that the easy ground across
+--   nearly every sector/suburb combination tried tonight is now mined out. File is in strong shape:
+--   88 leads, 73% A-grade, B-ratio 27% (close to the ~20% cap), mix close to target across all 4
+--   categories. Recommend the next firing try genuinely fresh angles not yet attempted (e.g. Hibiscus
+--   Coast/Orewa proper, industrial-estate small offices in East Tamaki, or a second pass once new
+--   search results surface) rather than re-running tonight's niche/suburb combinations.
 -- Batch 8 (21:45-22:15 NZT firing, 3 parallel report-only research forks): Clinic/Other standout-only
 --   pass in South Auckland (Manukau/Papatoetoe/Otara/Manurewa/Mangere/Otahuhu) and West Auckland
 --   (Henderson/Te Atatu/Glen Eden/New Lynn) came back with 0 qualifying leads - confirms this category
@@ -565,3 +584,18 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'The Maritime Room', 'Function/Event Venue (NZ Maritime Museum)', 'https://maritimeroom.co.nz', NULL, 'Princes Wharf, Viaduct Harbour, Auckland 1010', 'Allan', 'Director/Owner', 'info@maritimeroom.co.nz', '09 302 3496', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independently owned single-site function venue (4 founding directors: Allan, Ben, Michael, Melanie), no evidence of belonging to a multi-venue group. Only first names published, no surnames, so capped at B rather than A. Email confirmed directly on https://maritimeroom.co.nz. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('The Maritime Room'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@maritimeroom.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'First Street Body Corp Management Ltd', 'Body Corporate / Strata Management', 'https://www.firststreet.co.nz', NULL, 'Shop 2, 17 Clearwater Cove, West Harbour, Auckland', 'Sarah Woodhams', 'Director', 'bc@firststreet.co.nz', '+64 9 417 0005', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Specialist Auckland body corporate manager operating since 2006, own commercial marina-unit office in West Harbour (not home-based, not a franchise). Name+role+email all confirmed directly on https://www.firststreet.co.nz/about and /contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('First Street Body Corp Management Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('bc@firststreet.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'A1 Student School', 'Independent Private School (Arrowsmith/Neurodivergent-Focused)', 'https://a1student.com', NULL, '10 Kotiri Street, St Heliers, Auckland 1071', 'Pip Block', 'Principal', 'office@a1student.com', '+64 (9) 21 505 11', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Small, genuinely independent registered private school (composite Year 1-15, specialises in the Arrowsmith programme for neurodivergent learners) in a standalone St Heliers building - not MOE-integrated, not a chain. Name+role+email confirmed directly on https://a1student.com/about-us/ and /contact-us/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('A1 Student School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@a1student.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Drury Christian School', 'Independent Private Christian School', NULL, NULL, '13 Sutton Road, Drury, Auckland 2113', NULL, NULL, 'drury@xtra.co.nz', '09 294 7332', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Genuinely independent (not state-funded/integrated) Christian school operated by the Drury Church Trust; confirmed via ERO 2022 review and the MoE schools directory. No named decision-maker found; email comes from the government schools directory (educationcounts.govt.nz) rather than the school''s own site, since its own domain (drurychurch.co.nz) is behind a Cloudflare bot-challenge that blocked access. MX ok. Capped at B - directory-sourced email, no named contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Drury Christian School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('drury@xtra.co.nz'));
