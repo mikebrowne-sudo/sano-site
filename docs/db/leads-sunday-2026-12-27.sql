@@ -2,9 +2,32 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 99 | A: 73 | B: 26
+-- Total: 103 | A: 77 | B: 26
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 36 (36%) | Education: 28 (28%) | Hospitality: 33 (33%) | Clinic/Other: 2 (2%)
+--   Offices: 40 (39%) | Education: 28 (27%) | Hospitality: 33 (32%) | Clinic/Other: 2 (2%)
+-- Batch 12 (21:13-21:35 NZT, same 21:05 firing, 3 more parallel report-only research forks trying
+--   fresh ground flagged by Batch 11): Offices via Mt Wellington/Panmure/Ellerslie/Onehunga/Mangere
+--   Bridge/Penrose (1 A - KempsWeir Limited, law firm, Ellerslie; this zone partially overlapped an
+--   earlier batch's East Tamaki/Manukau work and is now confirmed thin); Offices via environmental
+--   consultants/surveying/QS firms Auckland-wide, a genuinely fresh niche (3 A - Babingtons civil/
+--   environmental, Grey Lynn; Morphum Environmental, Auckland CBD; Thornley & Associates Surveying,
+--   Avondale; caught and dropped 1 duplicate, CM-NZ Ltd, already seeded under a different company-name
+--   string in 2026-08-02-sales-leads-seed-7.sql - a near-miss the exact-match dedup guard would not
+--   have caught on its own); CBD boutique offices (Priority 2) not reached, time fully used on the
+--   environmental/surveying niche. Hospitality via independently-owned boutique hotels/motels
+--   Auckland-wide, a genuinely fresh niche - 0 qualifying leads; this niche is structurally a poor fit
+--   for the campaign's sourcing rules (the sector runs almost entirely through OTA listings, not
+--   owner-branded own-sites with named contacts) and is now ruled out. Education via vocational/trade
+--   training centres in East/South Auckland - 0 qualifying leads; every candidate found was either a
+--   3+-campus PTE chain or a big-FM-tender Te Pukenga institution (MIT/Unitec), so this specific
+--   niche+suburb combination is also ruled out. Net this batch: 4 new A-grade leads, 0 B. Combined
+--   with Batch 11, this firing (21:05-21:35 NZT) added 7 new A-grade leads across 6 research forks,
+--   continuing the sharp yield decline from earlier firings tonight but still net-positive and
+--   100% A-grade. Mix: Offices now essentially at target (39% vs 40%), Education close (27% vs 25%),
+--   Hospitality still over (32% vs 20%, all high quality, by design not pursued further this firing),
+--   Clinic/Other still far under cap (2% vs 15%, exhausted by design). Untried ground for a future
+--   firing: CBD boutique offices (flagged but not reached this round), and any suburb/niche
+--   combination not yet explicitly tried per the batch notes above and in Batch 9/10's notes.
 -- Batch 11 (21:05-21:40 NZT firing - real wall-clock time was checked via `TZ=Pacific/Auckland date`
 --   this round, confirming prior batches' in-file timestamps were narrated estimates rather than
 --   verified clock reads; this firing actually ran 21:05-21:40 NZT, not any of the earlier batches'
@@ -729,3 +752,23 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Magical Years Childcare Centre', 'Early Childhood Education', 'https://magicalyears.co.nz', NULL, '4249 Great North Road, Glendene, Auckland 0602', 'Amindra Kumar', 'Centre Manager', 'info@magicalyears.co.nz', '09 818 1285', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Single-site West Auckland (Glendene) ECE centre, no other branches found via search or ERO/Education Counts. Named centre manager Amindra Kumar confirmed directly on own /about page; email confirmed directly on own /contact page. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Magical Years Childcare Centre'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@magicalyears.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'KempsWeir Limited', 'Law Firm', 'https://www.kempsweir.co.nz', '16', 'Ground Floor, Building 1, Central Park, 660-670 Great South Road, Greenlane/Ellerslie, Auckland 1051', 'Stuart Weir', 'Director', 'email@kempsweir.co.nz', '+64 9 525 7711', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-office law firm (16 staff on team page), not a chain. Name+role confirmed directly on https://www.kempsweir.co.nz/our-team; email confirmed directly on https://www.kempsweir.co.nz/ footer/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('KempsWeir Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('email@kempsweir.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Babingtons', 'Civil and Environmental Consultants', 'https://www.babingtons.co.nz', NULL, '5 Maidstone Street, Grey Lynn, Auckland 1021', 'Matthew Byrne', 'Director', 'matt@babingtons.co.nz', '021 755 013', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Single-site independent civil/environmental consultancy, not a chain. Named director (also Malcolm Todd) with a personal email confirmed directly on https://www.babingtons.co.nz/contacts. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Babingtons'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('matt@babingtons.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Morphum Environmental', 'Environmental Engineering & Ecology Consultancy', 'https://www.morphum.com', NULL, 'Level 4, 18 Sale Street, Auckland Central, Auckland 1010', 'Caleb Clarke', 'Director', 'info@morphum.com', '+64 9 377 9779', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Only one Auckland site (other offices are Christchurch/Wellington/Hamilton/Melbourne, so the 3+-Auckland-site chain rule does not apply). Named director confirmed directly on own /team page; email confirmed directly on own site. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Morphum Environmental'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@morphum.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Thornley & Associates Surveying', 'Land/Cadastral Surveying', 'https://thornley.co.nz', NULL, '527A Rosebank Road, Avondale, Auckland 1026', 'Rob Thornley / Darren Lloyd', 'Company Directors', 'office@thornley.co.nz', '09 820 5252', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Single Avondale office, two named directors confirmed on own /about-us page. Email was Cloudflare-obfuscated on /about-us and /contact-us, decoded directly to confirm it genuinely reads office@thornley.co.nz (not guessed). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Thornley & Associates Surveying'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('office@thornley.co.nz'));
