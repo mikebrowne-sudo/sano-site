@@ -2,11 +2,44 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 113 | A: 87 | B: 26
+-- Total: 119 | A: 92 | B: 27
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 48 (42%) | Education: 29 (26%) | Hospitality: 33 (29%) | Clinic/Other: 3 (3%)
--- B-grade ratio: 26/113 = 23.0% (slightly over the ~20% guideline; deliberately added 0 new B-grade
---   this batch to start correcting it back down - see Batch 14 note).
+--   Offices: 50 (42%) | Education: 32 (27%) | Hospitality: 33 (28%) | Clinic/Other: 4 (3%)
+-- B-grade ratio: 27/119 = 22.7% (still slightly over the ~20% guideline, improving from 23.0%/24.5% in
+--   the last two batches; kept adding only 1 strong B this batch to continue the correction).
+-- Batch 15 (23:05 firing continued, 3 more parallel report-only research forks targeting fresh ground
+--   flagged by Batch 14): Offices via architects/engineers/QS firms specifically in Takapuna/Milford
+--   (distinct from the already-covered Devonport) (2 A - Jurado Architects, Takapuna; Respond Architects,
+--   Takapuna, 17 staff per NZIA register - name/address/phone/email confirmed on the official NZIA
+--   practice register, "Director" role title corroborated only via ArchiPro since the firm's own site is
+--   Cloudflare-walled, noted as a minor caveat; Milford itself confirmed to have essentially no
+--   professional-services office stock in this niche, and QS firms could not be found with a
+--   Takapuna/Milford office at all - both now ruled out). Also retried "Worldwide School of English"
+--   per Batch 14's flag - its site is still unreachable (now a TLS cert error, not just 503), AND its own
+--   sister-brand Crown Institute of Studies' site confirms the two schools share the same 80 Anzac Avenue
+--   CBD premises, so this candidate is retired for good as a duplicate-premises match, not a live lead.
+--   Education via ECE in South Auckland (Manukau/Papatoetoe/Otahuhu/Mangere/Mangere Bridge) and the
+--   eastern bays (Mission Bay/St Heliers/Glendowie/Kohimarama/Orakei), both genuinely fresh zones (2 A -
+--   Glendowie Montessori Preschool; Small Miracles Pre-School, St Heliers; 1 B - Kiddos Childcare
+--   Otahuhu, no named contact; eastern bays now confirmed exhausted beyond these two finds - Mission
+--   Bay/Orakei/Kohimarama yielded only community-funded/parent-participation/already-logged operators;
+--   South Auckland ECE still has real independently-owned centres but almost none publish a verifiable
+--   own-site email, so it needs a future phone-verification pass rather than more web research).
+--   Clinic/Other standout-only pass via Remuera/Epsom/Mt Eden/Parnell/Ponsonby-Grey Lynn boutique
+--   studios and clinics (1 A - Cora Studio, Grey Lynn wellness/Pilates studio with multiple distinct
+--   cleaned spaces; Remuera pilates/yoga and Ponsonby/Grey Lynn yoga now confirmed exhausted at the
+--   standout bar - mostly chains, closed, or unnamed owners; Epsom/Mt Eden dental/physio/vet and Parnell
+--   dental/vet were not reached this pass, flagged for a future batch). Net this batch: 5 new A-grade
+--   leads, 1 new B-grade. Mix: Offices steady at target (42% vs 40%), Education now slightly over (27%
+--   vs 25%, acceptable), Hospitality still over (28% vs 20%, high quality, by design not pursued),
+--   Clinic/Other still well under its 15% cap (3%, by design - genuinely thin category). Untried ground
+--   flagged for a later firing: Epsom/Mt Eden/Parnell standout clinics (not reached this pass); a
+--   register-based (NZIQS/Engineering NZ) rather than web-search-based pass for QS/engineering firms;
+--   South Auckland ECE via phone verification once a web-only pass is exhausted (this pass's rules don't
+--   permit substituting a phone call for an unguessed email, so it's a structurally different approach
+--   needed, not more of the same search). Given the 00:55 Monday NZT wrap-up is approaching, remaining
+--   time should prioritise final QA (spot-checking MX records on a sample of older rows, confirming the
+--   B-grade ratio) and pushing/opening the PR over squeezing in more low-yield research.
 -- Batch 14 (23:05 firing, real wall-clock time checked via `TZ=Pacific/Auckland date` at the start of
 --   this firing: 23:05-23:40 NZT; 3 parallel report-only research forks targeting fresh ground flagged
 --   by Batch 13's stopping note): Offices via insurance brokers/mortgage brokers/recruitment agencies in
@@ -886,3 +919,35 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Crown Institute of Studies', 'NZQA-registered PTE (Travel, Hospitality, Business, Health & Wellbeing)', 'https://crown.ac.nz', NULL, '80 Anzac Avenue, Auckland CBD, Auckland 1010', 'Dr Josephine Do', 'Managing Director', 'info@crown.ac.nz', '09 357 3161', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent PTE (2 Auckland campuses, not a 3+-site chain), own CBD premises. Name+role+email confirmed directly on https://crown.ac.nz/managing-directors-welcome/ and https://crown.ac.nz/contact-us/. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Crown Institute of Studies'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crown.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Jurado Architects', 'Architecture', 'https://juradoarchitects.com', NULL, '72 Taharoto Road, Takapuna, Auckland 0622', 'Scott Jury', 'Director', 'studio@jurado.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent boutique Takapuna architecture practice, own registered office, not a chain. Name+role+email confirmed directly on https://juradoarchitects.com/our-team and https://juradoarchitects.com/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Jurado Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('studio@jurado.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Respond Architects', 'Architecture', 'https://www.respondarchitects.co.nz', '17', 'Level 8, PD Insurance House, 5-7 Byron Ave, Takapuna, Auckland 0622', 'Natasha Cockerell', 'Director', 'natasha@respondarchitects.co.nz', '09 913 0400', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-office Takapuna architecture practice (17 staff per NZIA practice listing), not a chain. Name, address, phone and email confirmed directly on the official NZIA practice register (https://www.nzia.co.nz/practice/respondarchitects/6560); own site is Cloudflare-walled so the "Director" role title is corroborated via ArchiPro rather than the firm''s own site - noted as a minor sourcing caveat. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Respond Architects'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('natasha@respondarchitects.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Glendowie Montessori Preschool', 'Early Childhood Education (Montessori)', 'https://www.glendowiemontessori.net.nz', NULL, '227 West Tamaki Road, Glendowie, Auckland', 'Heather Skelton', 'Owner / Manager', 'admin@glendowiemontessori.net.nz', '09 575 6453', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent single-site owner-operated Montessori preschool (licensed ~37 children), not a chain. Name+role confirmed on https://www.glendowiemontessori.net.nz/team; email confirmed on https://www.glendowiemontessori.net.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Glendowie Montessori Preschool'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@glendowiemontessori.net.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Small Miracles Pre-School', 'Early Childhood Education (community preschool)', 'https://www.smallmiracles.org.nz', NULL, '100 St Heliers Bay Road, St Heliers, Auckland', 'Ingrid de Villiers', 'Head Teacher', 'smallmiracles@sthelierscentre.org.nz', '09 585 4006', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent single-site St Heliers preschool (roll 51 per ERO), not a chain. Name+role confirmed on https://smallmiracles.org.nz/our-teaching-team/; email confirmed on https://www.smallmiracles.org.nz/about. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Small Miracles Pre-School'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('smallmiracles@sthelierscentre.org.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cora Studio', 'Boutique Wellness/Pilates Studio', 'https://corastudio.co.nz', '11', '2 Kingsley Street, Grey Lynn, Auckland', 'Mibella Villafana', 'Founder', 'mibella@corastudio.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Clinic/Other (standout). Independent single-site Grey Lynn wellness premises (reformer Pilates + contrast therapy + IV Loft + gallery - multiple distinct cleaned spaces), not a chain. Founder name confirmed on own site team page; surname cross-confirmed via The Denizen and Ponsonby News press profiles. Email confirmed on own https://corastudio.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cora Studio'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('mibella@corastudio.co.nz'));
+
+-- ===== B-GRADE (no named contact / directory-only email) =====
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kiddos Childcare Otahuhu (Church Street Educare)', 'Early Childhood Education / childcare centre', 'https://sites.google.com/view/kiddoschildcareotahuhu/home', NULL, '37-39 Church Street, Otahuhu, Auckland 1062', NULL, NULL, 'jdin@kiddoschildcareotahuhu.co.nz', '09 276 2894', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent single-site Otahuhu childcare centre, not a chain. Email confirmed directly on the centre''s own Google Sites page. No named decision-maker found - capped at B. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kiddos Childcare Otahuhu (Church Street Educare)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('jdin@kiddoschildcareotahuhu.co.nz'));
