@@ -2,9 +2,47 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 106 | A: 80 | B: 26
+-- Total: 113 | A: 87 | B: 26
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 42 (40%) | Education: 28 (26%) | Hospitality: 33 (31%) | Clinic/Other: 3 (3%)
+--   Offices: 48 (42%) | Education: 29 (26%) | Hospitality: 33 (29%) | Clinic/Other: 3 (3%)
+-- B-grade ratio: 26/113 = 23.0% (slightly over the ~20% guideline; deliberately added 0 new B-grade
+--   this batch to start correcting it back down - see Batch 14 note).
+-- Batch 14 (23:05 firing, real wall-clock time checked via `TZ=Pacific/Auckland date` at the start of
+--   this firing: 23:05-23:40 NZT; 3 parallel report-only research forks targeting fresh ground flagged
+--   by Batch 13's stopping note): Offices via insurance brokers/mortgage brokers/recruitment agencies in
+--   CBD/Parnell/Newmarket/Remuera/Takapuna-Milford, a sub-niche not yet explicitly separated from the
+--   broader "offices" sweep (2 A - Stainton & Co., insurance brokerage, Auckland CBD; Kris Pedersen
+--   Mortgages, Takapuna; 1 B found but not added this batch - Triangle Recruitment, Newmarket, named
+--   contact on own site but email only on a third-party directory - to keep the B-grade ratio under
+--   control). Offices via Takapuna/Milford/Devonport "village" offices (accounting/law/architecture/IT),
+--   explicitly distinct from the already-ruled-out Albany/Rosedale/Glenfield/Wairau Valley/Northcote
+--   business-park corridor (4 A - Devonport Law; Jespersen & Associates (Devonport) Limited; HPCA
+--   Limited, Milford accountants; Macfie Architecture, Devonport - flagged as a small 2-principal studio
+--   below the usual 5+ staff floor but kept on own-premises/named-contact fit, same precedent as Bennett
+--   Advisory already in this file; 2 B found but not added this batch - Chapman Jones Law, Insight
+--   Accounting; also confirmed this Takapuna/Milford/Devonport accountant/law niche is now heavily mined
+--   and IT/MSP has no genuine village-office presence here, so both are ruled out for future batches).
+--   Education via English-language schools / independent tutoring centres Auckland-wide, a genuinely
+--   fresh niche this campaign (1 A - Crown Institute of Studies, CBD PTE; 3 B found but not added this
+--   batch - Seafield School of English, Zest Education Centre, Imperial College of NZ; this sub-niche is
+--   now confirmed thin on named contacts - most schools publish only a study@/info@ inbox with no named
+--   principal/director anywhere public - and largely exhausted by this pass plus prior files). Net this
+--   batch: 7 new A-grade leads, 0 new B-grade (6 strong B candidates were found and documented in this
+--   note but deliberately held back, since the running B-grade ratio was already at 24.5% against the
+--   ~20% guideline cap - adding them would have pushed it further over). Mix: Offices now essentially on
+--   target (42% vs 40%), Education close (26% vs 25%), Hospitality still over (29% vs 20%, high quality,
+--   deliberately not pursued further), Clinic/Other still far under its 15% cap (3%, by design). Ground
+--   now confirmed exhausted: Takapuna/Milford/Devonport accountants/law/IT, CBD/Parnell/Remuera
+--   insurance brokers, CBD English-language PTEs, Epsom/Mt Eden/Remuera/Albany tutoring (dominated by
+--   NumberWorks'nWords/Kumon/Kip McGrath franchises). Untried ground flagged for a later firing tonight:
+--   architects/engineers specifically in Takapuna/Milford (only Devonport covered this round); a second
+--   accounting/law pass via the NZ Law Society register and CA ANZ member directory directly (to surface
+--   named contacts for real-office firms whose own sites are hard to reach, e.g. WBB, AMD Chartered
+--   Accountants); Manukau/Albany/South Auckland independent tutoring; and Worldwide School of English
+--   (worldwideschool.nz / worldwideschoolofenglish.com - both returned HTTP 503 all attempts despite
+--   valid MX, has a named MD via LinkedIn, worth a retry). A later firing should also consider spending
+--   time on final QA (re-verifying older rows' MX records, confirming the B-grade ratio) ahead of the
+--   00:55 Monday NZT wrap-up.
 -- Batch 13 (21:18-21:45 NZT, same 21:05 firing, 3 more parallel report-only research forks): Offices
 --   via CBD/Grafton/Newton/Eden Terrace/Parnell boutique professional-services firms (2 A - Network
 --   Communication, PR agency, Auckland CBD; Agents of Architecture/AOA Studio, architecture, Auckland
@@ -813,3 +851,38 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Carbon Method CrossFit', 'Independent CrossFit Gym', 'https://www.carbonmethodcrossfit.co.nz', NULL, '3 George Street, Mount Eden, Auckland', 'Mark Holyoake', 'Founder', 'hello@carbonmethodcrossfit.co.nz', '+64 021 157 1136', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Clinic/Other (standout). Single-site independent CrossFit box, not a chain. Named founder confirmed on own /about page; email confirmed directly on own /contact page. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Carbon Method CrossFit'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@carbonmethodcrossfit.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Devonport Law', 'Law Firm', 'https://devlaw.nz', NULL, 'Unit E, Top Floor, 31 Bartley Terrace, Devonport, Auckland 0624', 'John Waugh', 'Director', 'john@devlaw.nz', '09 445 3105', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-office general-practice law firm in Devonport village, not a chain. Name+role+email confirmed directly on https://devlaw.nz/our-team/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Devonport Law'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('john@devlaw.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Jespersen & Associates (Devonport) Limited', 'Law Firm', 'https://www.jespersendevonport.co.nz', NULL, '40A Victoria Road, Devonport, Auckland 0624', 'Graeme Jespersen', 'Director', 'jespersen@jespersen.co.nz', '09 445 4090', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-office Devonport law firm. Director name+role found on https://www.jespersendevonport.co.nz/contact-us/; email was Cloudflare-obfuscated, decoded to confirm; real mail domain is jespersen.co.nz (the display domain itself has no MX). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Jespersen & Associates (Devonport) Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('jespersen@jespersen.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'HPCA Limited', 'Accountants (business advisory)', 'https://hpca.co.nz', '12', '1 Ihumata Road, Milford, Auckland 0620', 'Zancha Koegelenberg', 'Senior Manager, CA ANZ', 'reception@hpca.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-office Milford accounting/advisory practice, 12 staff named on https://hpca.co.nz/meet-the-team. Named contact + role confirmed on own team page; email is the firm''s general reception@ inbox on the same domain (no one is labelled Director on the team page). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('HPCA Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@hpca.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Macfie Architecture', 'Architects', 'https://www.macfiearchitecture.co.nz', NULL, '3 Devon Lane, Devonport, Auckland 0624', 'Michael Macfie', 'Architectural Director', 'michael@macfiearchitecture.co.nz', '09 379 6687', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-studio Devonport architecture practice, not a chain. Name+role+personal email confirmed directly on https://www.macfiearchitecture.co.nz/. Small boutique (2 named principals) - below the usual 5+ staff floor but own-premises/named-contact fit is clear. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Macfie Architecture'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('michael@macfiearchitecture.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Stainton & Co.', 'Insurance Brokerage', 'https://staintonandco.co.nz', NULL, 'Level 2, 110 Symonds Street, Auckland CBD, Auckland 1010', 'Fraser Stainton', 'Director & Insurance Adviser', 'hello@staintonandco.co.nz', '09 243 1133', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent NZ-owned commercial/specialist insurance brokerage, conventional leased CBD office suite (not co-working). Name+role+email confirmed directly on https://staintonandco.co.nz (JSON-LD + page content). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Stainton & Co.'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@staintonandco.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Kris Pedersen Mortgages Ltd', 'Mortgage/Finance Brokerage', 'https://www.krispedersen.co.nz', '11', '388 Lake Road, Takapuna, Auckland 0622', 'Kris Pedersen', 'Mortgage Adviser - Managing Director', 'info@krispedersen.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent founder-led mortgage brokerage trading since 2007, single Takapuna office, full named team roster on https://www.krispedersen.co.nz/about. Email confirmed on own homepage. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Kris Pedersen Mortgages Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@krispedersen.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Crown Institute of Studies', 'NZQA-registered PTE (Travel, Hospitality, Business, Health & Wellbeing)', 'https://crown.ac.nz', NULL, '80 Anzac Avenue, Auckland CBD, Auckland 1010', 'Dr Josephine Do', 'Managing Director', 'info@crown.ac.nz', '09 357 3161', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent PTE (2 Auckland campuses, not a 3+-site chain), own CBD premises. Name+role+email confirmed directly on https://crown.ac.nz/managing-directors-welcome/ and https://crown.ac.nz/contact-us/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Crown Institute of Studies'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@crown.ac.nz'));
