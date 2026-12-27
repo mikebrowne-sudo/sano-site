@@ -2,9 +2,35 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 103 | A: 77 | B: 26
+-- Total: 106 | A: 80 | B: 26
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 40 (39%) | Education: 28 (27%) | Hospitality: 33 (32%) | Clinic/Other: 2 (2%)
+--   Offices: 42 (40%) | Education: 28 (26%) | Hospitality: 33 (31%) | Clinic/Other: 3 (3%)
+-- Batch 13 (21:18-21:45 NZT, same 21:05 firing, 3 more parallel report-only research forks): Offices
+--   via CBD/Grafton/Newton/Eden Terrace/Parnell boutique professional-services firms (2 A - Network
+--   Communication, PR agency, Auckland CBD; Agents of Architecture/AOA Studio, architecture, Auckland
+--   CBD; several other candidates in this zone turned out unverifiable or out of scope - Thrive PR is
+--   actually Australian, Crosson Architects is Ponsonby not CBD). Clinic/Other via a standout-only
+--   pass on independent boutique gyms/fitness studios and retail showrooms, the category's least-mined
+--   sub-niches (1 A - Carbon Method CrossFit, Mt Eden; showrooms confirmed already heavily mined by
+--   prior seed campaigns, most gym/studio candidates were disqualified as chains, broker listings, or
+--   lacking a named contact). Education via ECE in the newer East Auckland growth suburbs (Flat Bush/
+--   Golflands/Dannemora/Ormiston/East Tamaki Heights) - 0 qualifying leads; this ground turned out to
+--   already be saturated by an earlier Oct-11 campaign and tonight's own Batch 1, caught and correctly
+--   dropped 1 exact cross-campaign duplicate (Little Learners, Botany South) rather than re-adding it.
+--   Net this batch: 3 new A-grade leads, 0 B. Combined across Batches 11-13, this single 21:05 firing
+--   (21:05-21:45 NZT, 9 parallel research forks total) added 10 new A-grade leads, 0 B, while ruling
+--   out a long list of niches/suburbs as now exhausted (see each batch's notes above). Mix: Offices
+--   now exactly at its 40% target; Education close (26% vs 25%); Hospitality still over (31% vs 20%,
+--   all high quality, deliberately not pursued further this firing); Clinic/Other still well under its
+--   15% cap (3%, by design - the category is thin and only standouts were taken). Given 3 consecutive
+--   batches this firing each found progressively fewer genuinely fresh angles, and most obvious
+--   suburb/niche combinations across all 4 categories are now confirmed tried-and-exhausted in the
+--   cumulative notes above, this firing is stopping here. A later firing tonight (23:05 or 00:05 NZT)
+--   should check real wall-clock time with `TZ=Pacific/Auckland date` before resuming, and prioritise
+--   if time allows: environmental/surveying firms in suburbs not yet tried, a fresh Hospitality niche
+--   (function/event venues as their own search, not via catering), or accept diminishing returns and
+--   spend remaining time on final QA (re-verifying older rows' MX records, checking the B-grade ratio
+--   stays under ~20%) ahead of the 00:55 Monday wrap-up.
 -- Batch 12 (21:13-21:35 NZT, same 21:05 firing, 3 more parallel report-only research forks trying
 --   fresh ground flagged by Batch 11): Offices via Mt Wellington/Panmure/Ellerslie/Onehunga/Mangere
 --   Bridge/Penrose (1 A - KempsWeir Limited, law firm, Ellerslie; this zone partially overlapped an
@@ -772,3 +798,18 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Thornley & Associates Surveying', 'Land/Cadastral Surveying', 'https://thornley.co.nz', NULL, '527A Rosebank Road, Avondale, Auckland 1026', 'Rob Thornley / Darren Lloyd', 'Company Directors', 'office@thornley.co.nz', '09 820 5252', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Single Avondale office, two named directors confirmed on own /about-us page. Email was Cloudflare-obfuscated on /about-us and /contact-us, decoded directly to confirm it genuinely reads office@thornley.co.nz (not guessed). MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Thornley & Associates Surveying'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('office@thornley.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Network Communication', 'PR / Communications Agency', 'https://networkcommunication.co.nz', NULL, '5/48 High Street, Auckland Central, Auckland 1010', 'Sandy Trigg', 'Managing Director', 'sandy.trigg@networkcommunication.co.nz', '0800 793 154', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. NZ''s oldest independent full-service PR agency (own claim), single CBD office, not a chain. Email confirmed directly as a mailto link on https://networkcommunication.co.nz/contact. Role (Managing Director) sourced via the PRINZ industry directory and Craft.co, not LinkedIn. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Network Communication'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('sandy.trigg@networkcommunication.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Agents of Architecture (AOA Studio)', 'Architecture', 'https://www.aoastudio.co.nz', NULL, 'Level 4, 43 High Street, Auckland CBD, Auckland 1010', 'David Klosser / Selena Sager', 'Directors', 'design@aoastudio.co.nz', '021 222 1180', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Boutique architecture practice, single CBD studio, not a chain. Both directors named directly on own site (https://www.aoastudio.co.nz/contact); "professional partnership of directors" confirmed via the NZIA practice directory (official architects'' register). Email confirmed directly on own site. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Agents of Architecture (AOA Studio)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('design@aoastudio.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Carbon Method CrossFit', 'Independent CrossFit Gym', 'https://www.carbonmethodcrossfit.co.nz', NULL, '3 George Street, Mount Eden, Auckland', 'Mark Holyoake', 'Founder', 'hello@carbonmethodcrossfit.co.nz', '+64 021 157 1136', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Clinic/Other (standout). Single-site independent CrossFit box, not a chain. Named founder confirmed on own /about page; email confirmed directly on own /contact page. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Carbon Method CrossFit'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@carbonmethodcrossfit.co.nz'));
