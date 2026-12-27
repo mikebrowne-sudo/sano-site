@@ -2,9 +2,21 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 79 | A: 59 | B: 20
+-- Total: 85 | A: 62 | B: 23
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 29 (37%) | Education: 21 (27%) | Hospitality: 27 (34%) | Clinic/Other: 2 (3%)
+--   Offices: 31 (36%) | Education: 21 (25%) | Hospitality: 31 (36%) | Clinic/Other: 2 (2%)
+-- Batch 8 (21:45-22:15 NZT firing, 3 parallel report-only research forks): Clinic/Other standout-only
+--   pass in South Auckland (Manukau/Papatoetoe/Otara/Manurewa/Mangere/Otahuhu) and West Auckland
+--   (Henderson/Te Atatu/Glen Eden/New Lynn) came back with 0 qualifying leads - confirms this category
+--   is now thoroughly exhausted across the whole Auckland region for this campaign, not just the
+--   suburbs tried earlier; Offices via Henderson/Te Atatu/Westgate (1 A, 1 B - Westgate/Massey North
+--   has almost no standalone office stock, dominated by the NorthWest shopping centre); Hospitality
+--   via named-owner venues in CBD/Viaduct Harbour/Wynyard Quarter (2 A, 2 B - that precinct is almost
+--   entirely controlled by large multi-venue hospitality groups (NZ Venue Co, Savor, Good Group,
+--   Foley Hospitality, Star Group) or hotel chains, so independents were thin). B-grade now 23/85
+--   (27%) - education is now exactly on its 25% target; Offices and Hospitality both at 36% (both
+--   over the 40%/20% targets respectively in different directions but net mix is healthy); Clinic/
+--   Other at 2% (well under its 15% cap, deliberately so - category was exhausted early this run).
 -- Batch 7 (21:00-21:45 NZT, spanning into the 21:05 scheduled firing, 3 parallel report-only research
 --   forks): Offices via accountants/law/IT/recruitment in Papakura/Pukekohe/Drury (5 A, 1 B - a fresh,
 --   previously-untried South Auckland town-centre angle that paid off well; Drury itself was dry,
@@ -523,3 +535,33 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Samala Robinson Academy', 'Vocational Training (Makeup Artistry, NZQA PTE)', 'https://www.sramakeup.com', NULL, 'Level 6/7, 3 City Road, Grafton, Auckland CBD 1010', NULL, NULL, 'recruit@sramakeup.com', '027 437 7231', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. NZQA-registered PTE teaching Makeup Artistry/Hairstyling and Skin Care/Cosmetics certificates from its own Grafton premises (plus a Manukau delivery site - 2 Auckland sites, not a chain). NZQA register lists a contact (Matt Wilcox) with no title given, so capped at B. Email confirmed directly on https://www.sramakeup.com/about-us. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Samala Robinson Academy'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('recruit@sramakeup.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Corban Revell Lawyers', 'Law Firm', 'https://www.corbanrevell.co.nz', '15', '2 Trig Road, West Harbour, Auckland 0618', 'John Kahukiwa', 'Managing Partner', 'jkahukiwa@corbanrevell.co.nz', '+64 9 837 0550', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent West Auckland law firm, single office (not a chain), real physical premises. Name+role+email all confirmed directly on https://www.corbanrevell.co.nz/our-people/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Corban Revell Lawyers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('jkahukiwa@corbanrevell.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Computer Repair Specialists (Repair Specialists Ltd)', 'IT/MSP', 'https://www.repairspecialists.co.nz', NULL, '13 Vintage Drive, Henderson, Auckland 0612', NULL, NULL, 'info@repairspecialists.co.nz', '09 835 1227', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Henderson-based, 100% NZ owned and operated, 12+ years trading, offers business IT services (networking/email/on-site support) alongside retail repair. No named decision-maker found on site. Email confirmed directly on https://www.repairspecialists.co.nz/. MX ok. Capped at B - no named contact; staff size unverified, may be below the usual 5-staff floor.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Computer Repair Specialists (Repair Specialists Ltd)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@repairspecialists.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Hello Beasty', 'Restaurant & Bar', 'https://www.hellobeasty.nz', NULL, '99 Customs Street West, Viaduct Harbour, Auckland CBD, 1010', 'Emma Rogan', 'Owner', 'emma@hellobeasty.nz', '+64 21 554 496', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independent single-site restaurant/bar (90 seated/120 standing); chef-owner Stuart Rogan was formerly group exec chef for Good Group before going solo; won "Iconic Auckland Eats 2025." Owners named via press (viaduct.co.nz, Concrete Playground); email confirmed directly on https://hellobeasty.nz. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Hello Beasty'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('emma@hellobeasty.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Shucker Brothers', 'Oyster Bar / Seafood Restaurant', 'https://shuckerbrothers.co.nz', NULL, 'Auckland Ferry Building, 99 Quay Street West, Auckland CBD', 'Geoff Tippett', 'Owner/Operator', 'ahoy@shuckerbrothers.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independent all-day oyster bar in the Ferry Building (co-owner Ana Schwarz also named; the same couple''s other brand, Island Gelato, is separate, not a multi-venue restaurant group). Owners named via press (NZ Herald Viva); email confirmed directly on https://shuckerbrothers.co.nz. MX ok. Note: venue is compact, worth a quick staff-size check before prioritising.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Shucker Brothers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('ahoy@shuckerbrothers.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Conservatory', 'Bar & Restaurant', 'https://theconservatory.co.nz', NULL, '1-17 Jellicoe Street, North Wharf, Wynyard Quarter, Auckland 1010', NULL, NULL, 'info@theconservatory.co.nz', '+64 9-307 2222', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Long-running, genuinely independent Wynyard Quarter bar (not part of any multi-venue group), own site states "individually owned and operated, same owners since it opened" in 2011. No named individual confirmed. Email confirmed directly on https://theconservatory.co.nz. MX ok. Capped at B - no named contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Conservatory'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@theconservatory.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Maritime Room', 'Function/Event Venue (NZ Maritime Museum)', 'https://maritimeroom.co.nz', NULL, 'Princes Wharf, Viaduct Harbour, Auckland 1010', 'Allan', 'Director/Owner', 'info@maritimeroom.co.nz', '09 302 3496', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independently owned single-site function venue (4 founding directors: Allan, Ben, Michael, Melanie), no evidence of belonging to a multi-venue group. Only first names published, no surnames, so capped at B rather than A. Email confirmed directly on https://maritimeroom.co.nz. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Maritime Room'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@maritimeroom.co.nz'));
