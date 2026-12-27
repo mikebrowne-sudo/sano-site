@@ -7,6 +7,20 @@
 --   Offices: 53 (43%) | Education: 32 (26%) | Hospitality: 33 (27%) | Clinic/Other: 5 (4%)
 -- B-grade ratio: 27/123 = 22.0% (still slightly over the ~20% guideline, improving steadily -
 --   24.5% -> 23.0% -> 22.7% -> 22.0% across the last four batches; added 0 new B this batch).
+-- QA pass (23:30-23:35 NZT, same 23:05 firing): verified no internal duplicate company names or
+--   emails anywhere in this file; insert count (123), A-count (96) and B-count (27) all match this
+--   summary header exactly; re-checked MX records for a random sample of 8 older rows spanning several
+--   earlier batches - all still resolve cleanly. Also ran one final retry fork on 3 specific threads
+--   flagged by Batch 16, closing all of them out (0 new leads, so they should NOT be retried again):
+--   Scope Strata (Grey Lynn) is now confirmed to redirect straight into Barfoot & Thompson's Body
+--   Corporate division - it has been absorbed into a chain, permanently ruled out, not a transient
+--   outage; Public Eye (Mt Eden creative agency, publiceye.co.nz - note publiceyecreative.co.nz does
+--   not exist/NXDOMAIN) is reachable with a browser user-agent but has no *current* named
+--   decision-maker (only historical "founded by" language) and only a generic hello@ email - doesn't
+--   clear the Grade A bar and isn't a "genuinely strong" B either, so correctly left out; and the
+--   Parnell physio niche (Tanya Browne/Sports Physio NZ, Parnell Physiotherapy Clinic, Be Physio &
+--   Health, PhysioACTION Parnell, Midas Touch) is now fully exhausted - every candidate lacks either an
+--   own website, a named decision-maker, or both, so none qualify even at B given the B-ratio pressure.
 -- Batch 16 (23:05 firing continued, 2 more parallel report-only research forks targeting fresh ground
 --   flagged by Batch 15): Clinic/Other standout-only pass via Epsom/Mt Eden/Parnell dental/physio/vet
 --   (1 A - Cairnhill Physiotherapy, Epsom, 53 years trading, director + 3 named associates; Parnell
