@@ -2,11 +2,31 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 119 | A: 92 | B: 27
+-- Total: 123 | A: 96 | B: 27
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 50 (42%) | Education: 32 (27%) | Hospitality: 33 (28%) | Clinic/Other: 4 (3%)
--- B-grade ratio: 27/119 = 22.7% (still slightly over the ~20% guideline, improving from 23.0%/24.5% in
---   the last two batches; kept adding only 1 strong B this batch to continue the correction).
+--   Offices: 53 (43%) | Education: 32 (26%) | Hospitality: 33 (27%) | Clinic/Other: 5 (4%)
+-- B-grade ratio: 27/123 = 22.0% (still slightly over the ~20% guideline, improving steadily -
+--   24.5% -> 23.0% -> 22.7% -> 22.0% across the last four batches; added 0 new B this batch).
+-- Batch 16 (23:05 firing continued, 2 more parallel report-only research forks targeting fresh ground
+--   flagged by Batch 15): Clinic/Other standout-only pass via Epsom/Mt Eden/Parnell dental/physio/vet
+--   (1 A - Cairnhill Physiotherapy, Epsom, 53 years trading, director + 3 named associates; Parnell
+--   dental confirmed exhausted - the one named-contact practice found turned out to be part of a 3-site
+--   chain; Mt Eden/Parnell vet and most dental came up directory-only or unverifiable; Parnell physio
+--   flagged as genuinely untried and worth a future pass). Offices via two previously-incidental
+--   sub-niches given a dedicated search - independent property management firms (not real-estate sales
+--   agencies) and small independent marketing/creative agencies - across Ponsonby/Grey Lynn/Kingsland/
+--   Mt Eden/Newmarket/Parnell (3 A - Heights Property Management, Mt Eden; KRISP Design, Kingsland;
+--   The Web Guys (NZ), Parnell; property management in Ponsonby/Kingsland/Newmarket/Parnell confirmed
+--   thin - mostly franchise branches (Quinovic/Bayleys/Barfoot) - worth a future pass via the Companies
+--   Office/REINZ register directly rather than web search; two promising candidates, Scope Strata and
+--   Public Eye Creative, had sites returning 503/Cloudflare-blocked both attempts - worth a retry).
+--   Net this batch: 4 new A-grade leads, 0 new B-grade. Mix: Offices now slightly over target (43% vs
+--   40%, all high quality), Education on target (26% vs 25%), Hospitality slightly over (27% vs 20%,
+--   high quality, by design not pursued), Clinic/Other still well under its 15% cap (4%, by design).
+--   B-grade ratio now 22.0%, closing in on the ~20% guideline. Given the approaching 00:55 Monday NZT
+--   wrap-up and the clear pattern of diminishing returns on fresh niches, remaining time this firing
+--   should go to final QA (re-verifying a sample of older rows' MX records, confirming no duplicate
+--   slipped through) and getting the branch pushed + PR opened/updated, rather than further research.
 -- Batch 15 (23:05 firing continued, 3 more parallel report-only research forks targeting fresh ground
 --   flagged by Batch 14): Offices via architects/engineers/QS firms specifically in Takapuna/Milford
 --   (distinct from the already-covered Devonport) (2 A - Jurado Architects, Takapuna; Respond Architects,
@@ -951,3 +971,23 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Kiddos Childcare Otahuhu (Church Street Educare)', 'Early Childhood Education / childcare centre', 'https://sites.google.com/view/kiddoschildcareotahuhu/home', NULL, '37-39 Church Street, Otahuhu, Auckland 1062', NULL, NULL, 'jdin@kiddoschildcareotahuhu.co.nz', '09 276 2894', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent single-site Otahuhu childcare centre, not a chain. Email confirmed directly on the centre''s own Google Sites page. No named decision-maker found - capped at B. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Kiddos Childcare Otahuhu (Church Street Educare)'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('jdin@kiddoschildcareotahuhu.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Cairnhill Physiotherapy', 'Physiotherapy Clinic', 'https://www.cairnhillphysiotherapy.co.nz', '5', '95 Mountain Road, Epsom, Auckland 1023', 'Harley Matthews', 'Senior Physiotherapist & Director', 'reception@cairnhillphysio.nz', '09 631 5991', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Clinic/Other (standout). Independent single-site Epsom physio clinic, 53 years trading, director + 3 named associates, not a chain. Name+role confirmed on https://www.cairnhillphysiotherapy.co.nz/about; email confirmed on own homepage. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Cairnhill Physiotherapy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@cairnhillphysio.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Heights Property Management', 'Residential Property Management', 'https://heightspm.co.nz', NULL, '451 Mount Eden Road, Mount Eden, Auckland', 'Raimondo Venezia', 'Head of Property Management', 'info@heightspm.co.nz', '027 913 5180', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent dedicated property-management firm (not a real-estate sales agency), single Mt Eden office, not Barfoot/Bayleys/Harcourts/Ray White. Name+role confirmed on https://heightspm.co.nz/ homepage; email on same domain. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Heights Property Management'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@heightspm.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'KRISP Design', 'Branding/Graphic Design & Web Agency', 'https://krispdesign.co.nz', NULL, 'Unit 8, 2 Kingsland Terrace, Kingsland, Auckland 1021', 'Paul Jeffcoat', 'Director and Founder', 'hello@krispdesign.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-office Kingsland creative/branding agency, 15+ years trading, not a chain. Name+role confirmed on https://krispdesign.co.nz/about-us/; email confirmed on https://krispdesign.co.nz/contact/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('KRISP Design'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@krispdesign.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Web Guys (NZ)', 'Digital/Web Marketing Agency', 'https://thewebguys.co.nz', '30', 'Unit 1/114 St Georges Bay Road, Parnell, Auckland 1052', 'Sam Raines', 'Founder / Managing Director', 'hello@thewebguys.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent Parnell HQ (one other office is in Sydney, not a 3+-Auckland-site chain). Founder/MD name+role+email confirmed on https://thewebguys.co.nz/about. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Web Guys (NZ)'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@thewebguys.co.nz'));
