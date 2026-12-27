@@ -2,9 +2,37 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 12 | A: 6 | B: 6
+-- Total: 23 | A: 12 | B: 11
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 6 (50%) | Education: 2 (17%) | Hospitality: 4 (33%) | Clinic/Other: 0 (0%)
+--   Offices: 6 (26%) | Education: 8 (35%) | Hospitality: 9 (39%) | Clinic/Other: 0 (0%)
+-- NOTE: B-grade is 11/23 (48%), well above the ~20% cap. Deliberately favouring A-grade and holding
+--   back weaker B candidates in upcoming batches to correct this over the rest of tonight's campaign.
+--   Already held back 7 marginal West/North Auckland ECE B-candidates this round (no named contact,
+--   generic gmail/xtra inbox only) rather than pad the count - see Batch 2 note below for the list.
+-- Batch 2 (17:40-18:20 NZT firing, 3 parallel report-only research forks + independent verification):
+--   Education via North Shore + West Auckland ECE/flight/PTE (Takapuna/Milford/Browns Bay/Albany/
+--   Glenfield/Birkenhead/Devonport and Henderson/New Lynn/Te Atatu/Glen Eden/Titirangi/Kelston/Massey/
+--   West Harbour); Hospitality via East Auckland clubs/venues + mainland boutique motels (Botany
+--   Downs/Panmure/Pakuranga/Remuera/Cockle Bay). Strongest yield came from independent member-owned
+--   clubs (yacht/rugby/chartered social clubs), which reliably publish named office-holders plus
+--   role-based emails on their own sites. Held back 7 real, verified-but-weaker ECE B-grade candidates
+--   to protect the file's B-ratio rather than pad the count (not written to SQL, so not re-logged in
+--   companies.txt/emails.txt either - a future session could pick these up if the B-ratio recovers):
+--   Henderson Early Learning Centre, Happy Kids Preschool (Henderson), Learning Edge Montessori
+--   Preschool (Titirangi), Biggles Childcare (Glen Eden), Rainbow Cottage Kindergarten (New Lynn),
+--   Creative Minds Childcare Centre (Henderson), Natural Steps Albany - all real, dedup-clean,
+--   MX-ok, just lacking any named decision-maker and often on a generic gmail/xtra inbox.
+--   Dropped 1 candidate (Palms Educare, Browns Bay) as an exact duplicate (same company + email)
+--   already seeded in the unmerged docs/db branch file leads-2026-12-06.sql - the research fork's
+--   dedup grep missed it (that file isn't on main yet), caught here by the coordinator's cross-branch
+--   re-check. CORRECTION: discovered this run's dedup files (companies.txt/emails.txt in the
+--   coordinator's scratchpad) under-counted company names from the older `VALUES (...)` -style seed
+--   files (2026-07-05/06/08-02-sales-leads-seed*.sql) - only emails.txt had full coverage of those,
+--   companies.txt was missing ~200 entries. Rebuilt companies.txt properly before this batch's dedup
+--   checks; also downgraded one candidate from the research fork's claimed Grade A to B after
+--   independently re-checking its source (Duke Institute of Studies: NZQA register lists the named
+--   contact only as "Contact", not an explicit decision-maker role/title, so it doesn't clear the
+--   A-grade bar on inspection despite NZQA being an allowed official register).
 -- Batch 1 (16:05-17:40 NZT firing, 4 parallel report-only research forks + independent verification
 --   of every email/MX/source by the coordinator before insertion): Offices via marketing/creative/IT
 --   agencies (Newmarket/Parnell/Albany/Takapuna/Kingsland/Mt Eden) and via law/accounting firms
@@ -98,3 +126,58 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Westbrook Winery', 'Winery / Function Venue', 'https://www.westbrook.co.nz', NULL, '215 Ararimu Valley Road, Waimauku RD2, Auckland 0882', NULL, NULL, 'info@westbrook.co.nz', '09 411 9924', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independent, privately-owned winery with cellar door (open daily) plus kitchen and function/event bookings - multiple building areas needing regular cleaning. No named decision-maker found (winemaker named is a production role, not a cleaning decision-maker). Email confirmed directly on https://www.westbrook.co.nz/contact. MX ok. Capped at B - no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Westbrook Winery'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@westbrook.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Feathers Early Learning Centre', 'Early Childhood Education', 'https://www.featherschildcare.co.nz', '12', '64 Lincoln Park Ave, Massey, Auckland 0614', 'Jasmin Roys', 'Centre Manager', 'admin@featherschildcare.co.nz', '09 832 7986', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Privately/family-owned (owner Narelle named on site), single-site independent ECE centre in Massey. Name+role confirmed on own team page; email confirmed directly on https://www.featherschildcare.co.nz/ homepage (admin@ and team@ both published). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Feathers Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@featherschildcare.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pīwaka Early Learning Centre', 'Early Childhood Education', 'https://www.piwaka.nz', NULL, '4-6 Wilson Road, Glen Eden, Auckland 0602', 'Ginny and Grant Trethewey', 'Owners', 'enquiry@piwaka.nz', '+64 9 818 2407', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independently owned since 2005, single site in Glen Eden village. Homepage states centre is "privately owned... since 2005" immediately followed by the owners'' names; email confirmed directly on same page. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pīwaka Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('enquiry@piwaka.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Devonport Methodist Childcare Centre', 'Early Childhood Education', 'https://dmcc.live', '10', '18 Owens Road, Devonport, Auckland 0624', 'Marilou Ibanez Diano', 'Centre Manager', 'manager@dmcc.live', '09 445 1072', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent, single-site, church-affiliated childcare centre with full named staff roster on own About page. Name+role+email all independently confirmed directly on https://dmcc.live/ and /about. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Devonport Methodist Childcare Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('manager@dmcc.live'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Howick Club', 'Hospitality - Members'' Club', 'https://www.howickclub.co.nz', NULL, '107 Botany Road, Botany Downs, Auckland', 'Tracey Paskell', 'General Manager', 'functions@howickclub.co.nz', '09 537 7100', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Chartered members'' club in Botany Downs with bar, restaurant/buffet dining and a large function room - real ongoing cleaning need. Name+role confirmed on https://www.howickclub.co.nz/contact-us; email is Cloudflare-display-obfuscated on the same page, decoded directly by the coordinator to confirm it genuinely reads functions@howickclub.co.nz (not guessed; info@howickclub.co.nz also published there). MX ok. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Howick Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('functions@howickclub.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Panmure Yacht and Boating Club', 'Hospitality - Yacht/Boating Club', 'https://pybc.org.nz', NULL, '104 Kings Road, Panmure, Auckland', 'Geoff Hingston', 'Commodore', 'info@pybc.org.nz', '09 570 2318', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Keelboat/powerboat/fishing club with clubhouse, bar and haul-out yard on the Tamaki estuary. Name+role confirmed directly on https://pybc.org.nz/our-club/ ("responsible for club operations"); email confirmed directly on https://pybc.org.nz/contact/. MX ok. No renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Panmure Yacht and Boating Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@pybc.org.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pakuranga United Rugby Club', 'Hospitality - Sports Club & Function Centre', 'https://purc.co.nz', NULL, '78 Bells Road, Pakuranga, Auckland 2010', 'Rachael Sinclair', 'Events / Bar Manager', 'functions@purc.co.nz', '021 498 266', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Trades as Montressor''s Function Centre (300-capacity) out of this club''s own premises. Name+role+email confirmed directly on https://purc.co.nz/contact-us-1/Staff (also lists GM Mike Anderson, gm@purc.co.nz, as an alternate contact). MX ok. Two prior Sunday-burst passes checked Montressor''s via sporty.co.nz and found no contact - this is a genuinely new find via the club''s own purc.co.nz domain.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pakuranga United Rugby Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('functions@purc.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Duke Institute of Studies Limited', 'NZQA Private Training Establishment (English Language School)', 'https://www.duke.ac.nz', NULL, '12/14 Huron Street, Takapuna Beach, Auckland', 'Seyoun Kim', NULL, 'english@duke.ac.nz', '09 488 0505', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Small, independent, family-run English-language PTE on its own Takapuna Beach premises. Name+email both confirmed directly on the official NZQA provider register (https://www.nzqa.govt.nz/providers/details.do?providerId=744978001), which lists "Mr Seyoun Kim" under "Contact" - no explicit decision-maker title given there, and duke.ac.nz itself publishes no email (checked directly), so capped at B rather than A despite NZQA being an allowed official register. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Duke Institute of Studies Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('english@duke.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Shining Starz Early Learning Centre', 'Early Childhood Education', 'https://www.shiningstarz.co.nz', NULL, '131 Atkinson Road, Titirangi, Auckland 0604', NULL, NULL, 'info@shiningstarz.co.nz', '09 816 8072', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent, single-site ECE centre in Titirangi with named qualified teachers but no manager/owner title found on-site. Email confirmed directly on https://www.shiningstarz.co.nz/. MX ok. Capped at B - no named decision-maker.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Shining Starz Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@shiningstarz.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'The Fire Station Early Learning Centre', 'Early Childhood Education', 'https://www.thefirestation.co.nz', NULL, '2 Waipani Road, Te Atatu Peninsula, Auckland 0610', NULL, NULL, 'admin@thefirestation.co.nz', '09 834 5170', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent, single-site ECE centre (Kid Country Te Atatu Ltd) licensed for up to 120 children FTE - large roll, strong cleaning-contract fit, but no named contact found on-site. Email confirmed directly on https://www.thefirestation.co.nz/. MX ok. Capped at B - no named decision-maker.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('The Fire Station Early Learning Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@thefirestation.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Aachen House Boutique Hotel', 'Hospitality - Boutique B&B/Hotel', 'https://aachenhouse.co.nz', NULL, '39 Market Road, Remuera, Auckland', NULL, NULL, 'booking@aachenhouse.co.nz', '+64-21-2548938', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. 1904 heritage villa B&B (10 rooms), renovated 2024, in Remuera (mainland Auckland). Third-party listings name hosts "Linda and Michael" but that is not on the business''s own site, so left unnamed per the strict sourcing rule. Email confirmed directly on https://aachenhouse.co.nz/contact. MX ok. Capped at B - no named contact on own site.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Aachen House Boutique Hotel'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('booking@aachenhouse.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Windross House Restaurant', 'Restaurant', 'https://windross.co.nz', NULL, '41 Shelly Beach Parade, Cockle Bay, Auckland 2014', NULL, NULL, 'windrosshouse@gmail.com', '09 535 8770', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Waterfront restaurant in a historic villa at Cockle Bay. No owner/chef named on site, only a general enquiry email, which is the one the business itself publishes. Email confirmed directly on https://windross.co.nz/contact. MX ok. Capped at B - no named contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Windross House Restaurant'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('windrosshouse@gmail.com'));
