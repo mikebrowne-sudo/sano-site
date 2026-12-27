@@ -2,9 +2,37 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 96 | A: 70 | B: 26
+-- Total: 99 | A: 73 | B: 26
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 35 (36%) | Education: 26 (27%) | Hospitality: 33 (34%) | Clinic/Other: 2 (2%)
+--   Offices: 36 (36%) | Education: 28 (28%) | Hospitality: 33 (33%) | Clinic/Other: 2 (2%)
+-- Batch 11 (21:05-21:40 NZT firing - real wall-clock time was checked via `TZ=Pacific/Auckland date`
+--   this round, confirming prior batches' in-file timestamps were narrated estimates rather than
+--   verified clock reads; this firing actually ran 21:05-21:40 NZT, not any of the earlier batches'
+--   self-reported ranges - 3 parallel report-only research forks targeting fresh ground per Batch 9's
+--   "stopping point" note): Offices via North Shore business parks (Albany/Rosedale/Glenfield/Wairau
+--   Valley/Northcote) - 0 qualifying leads; confirmed that corridor is dominated by serviced/virtual
+--   offices, franchise branches (SBA accounting network) and firms with no named staff, so it's now
+--   ruled out for future batches. Offices via Pakuranga/Howick/Botany/East Tamaki(non-freight)/Flat
+--   Bush - 1 A (Spice HR, Howick) after accountants/architects/IT/recruitment/property-management/
+--   quantity-surveying all came back dry or unverifiable in that zone; also ruled out for future
+--   batches. Education via West Auckland ECE (Henderson/Te Atatu/Glen Eden/New Lynn/Titirangi), a
+--   genuinely untried angle - 2 A (Horizons Montessori Preschool, New Lynn; Magical Years Childcare
+--   Centre, Glendene); caught and dropped 1 duplicate (Pīwaka Early Learning Centre, already in this
+--   file) and flagged but did NOT add 1 borderline candidate (Creative Minds Childcare Centre,
+--   Henderson - owners named only as "Narelle and David", first names only, no surname; left out of
+--   the main list per the coordinator's judgement that this round's intake should stay conservative,
+--   even though an earlier batch accepted a similar first-name-only case). South Auckland PTE/
+--   language/driving-school search came back dry (only state/integrated schools and a franchise
+--   tutoring network, In2Learning, surfaced). Net: 3 new A-grade leads, 0 B. Yield continues the
+--   sharp decline noted in Batch 9 (was already down to 3/round there); two of three niches tried
+--   this round are now confirmed exhausted. Mix: Offices still under its 40% target (36%), Education
+--   now essentially at target (28% vs 25%), Hospitality still over (33% vs 20%, all high quality),
+--   Clinic/Other still far under its 15% cap (2%, by design - exhausted early). Untried ground
+--   flagged by this round's forks for a future firing: Mt Wellington/Panmure/Ellerslie offices,
+--   Māngere Bridge/Onehunga offices, environmental consultants/surveying firms, East Auckland
+--   trade/vocational training centres, and phone/ERO follow-up on 2 West Auckland ECE candidates
+--   (Shining Starz Titirangi, Titirangi Private Kindergarten) that web research alone could only cap
+--   at B.
 -- Batch 10 (22:35-23:05 NZT, spanning into the 23:05 scheduled firing, 3 parallel report-only research
 --   forks trying genuinely fresh angles after Batch 9's "stopping point" note): Offices via East
 --   Tamaki/Highbrook freight-forwarding/logistics firms and law (2 A, 2 B - kept only the stronger of
@@ -686,3 +714,18 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Plum Tree Preschool', 'Early Childhood Education', 'https://www.plumtreepreschool.info', '7', '14 Botanical Drive, Silverdale 0932', 'Kate Olsen', 'Centre Manager', 'info@plumtreepreschool.co.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Privately owned single-site Millwater/Silverdale ECE centre, current owner purchased the centre in Oct 2016 per ERO, no multi-site ownership found. Name+role confirmed on https://www.plumtreepreschool.info/staff; email confirmed directly on https://www.plumtreepreschool.info/contact-5 (note: site uses a .info domain, email uses a separate .co.nz domain - both independently confirmed, not a typo). MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Plum Tree Preschool'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('info@plumtreepreschool.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Spice HR', 'HR Consultancy', 'https://spicehr.co.nz', '5', 'Suite 7, First Floor, Civic House, Rices Mall, 63 Picton Street, Howick, Auckland 2014', 'Nicole Griffiths', 'Director', 'nicole@spicehr.co.nz', '028 255 2757', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Boutique independent HR consultancy, single Howick office, not a chain/franchise. Email confirmed directly on https://spicehr.co.nz/?page_id=6 (team contact page). Name+director role confirmed via HCAMag industry trade press (https://hcamag.com/nz/companies/spice-hr/516780). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Spice HR'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('nicole@spicehr.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Horizons Montessori Preschool', 'Early Childhood Education (Montessori)', 'https://horizonsmontessoripreschool.co.nz', NULL, '1 Arahoe Road, New Lynn, Auckland 0600', 'Mike and Helen Emberson', 'Owners / Operators', 'horizonsmontessoripreschool@xtra.co.nz', '09 827 2525', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Single-site, independently owned and operated Montessori preschool in New Lynn (West Auckland) - the first genuinely new West Auckland ECE angle tried this campaign. Name+role confirmed directly on https://horizonsmontessoripreschool.co.nz/ and /about/. Email is a free-mail (xtra.co.nz) address but is the one the business itself publishes on its own site. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Horizons Montessori Preschool'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('horizonsmontessoripreschool@xtra.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Magical Years Childcare Centre', 'Early Childhood Education', 'https://magicalyears.co.nz', NULL, '4249 Great North Road, Glendene, Auckland 0602', 'Amindra Kumar', 'Centre Manager', 'info@magicalyears.co.nz', '09 818 1285', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Single-site West Auckland (Glendene) ECE centre, no other branches found via search or ERO/Education Counts. Named centre manager Amindra Kumar confirmed directly on own /about page; email confirmed directly on own /contact page. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Magical Years Childcare Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@magicalyears.co.nz'));
