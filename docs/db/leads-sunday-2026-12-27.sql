@@ -2,9 +2,19 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 23 | A: 12 | B: 11
+-- Total: 27 | A: 16 | B: 11
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 6 (26%) | Education: 8 (35%) | Hospitality: 9 (39%) | Clinic/Other: 0 (0%)
+--   Offices: 8 (30%) | Education: 8 (30%) | Hospitality: 9 (33%) | Clinic/Other: 2 (7%)
+-- Batch 3 (18:20-19:05 NZT firing, 3 parallel report-only research forks, all instructed to prioritise
+--   A-grade and report honestly rather than pad): Offices via recruitment firms in Penrose (2 A, rest
+--   of Penrose/Mt Wellington/East Tamaki/Manukau/Ellerslie engineering/architecture/property-mgmt dry
+--   - already saturated by prior campaigns); Offices via insurance/mortgage/finance in Botany/Flat
+--   Bush/Albany/Browns Bay/East Tamaki (0 found - confirmed dry, dominated by Loan Market/NZHL/Mike
+--   Pero franchise networks or multi-region groups with no named on-site contact); Clinic/Other via a
+--   strict standout-only pass across ~20 candidates (2 genuine multidisciplinary-clinic standouts -
+--   everything else was a duplicate, chain, single-practitioner, or lacked a named decision-maker).
+--   B-grade now 11/27 (41%) - improving from 48%, still above the ~20% cap; continuing to favour
+--   A-grade-only research for the rest of tonight's campaign to keep correcting this.
 -- NOTE: B-grade is 11/23 (48%), well above the ~20% cap. Deliberately favouring A-grade and holding
 --   back weaker B candidates in upcoming batches to correct this over the rest of tonight's campaign.
 --   Already held back 7 marginal West/North Auckland ECE B-candidates this round (no named contact,
@@ -181,3 +191,23 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Windross House Restaurant', 'Restaurant', 'https://windross.co.nz', NULL, '41 Shelly Beach Parade, Cockle Bay, Auckland 2014', NULL, NULL, 'windrosshouse@gmail.com', '09 535 8770', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Waterfront restaurant in a historic villa at Cockle Bay. No owner/chef named on site, only a general enquiry email, which is the one the business itself publishes. Email confirmed directly on https://windross.co.nz/contact. MX ok. Capped at B - no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Windross House Restaurant'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('windrosshouse@gmail.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Scitex Recruitment Limited', 'Recruitment', 'https://www.scitex.co.nz', '9-15', '704a Great South Rd, Penrose, Auckland 1061', 'Gareth Robertson', 'Managing Director', 'hello@scitex.co.nz', '09 525 5520', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent NZ specialist/technical recruitment agency, 37 years trading, single Penrose office, not a chain. Name+role confirmed on https://www.scitex.co.nz/meet-the-team; email confirmed directly via mailto link on https://www.scitex.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Scitex Recruitment Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@scitex.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Tech Trade Recruitment Ltd', 'Recruitment', 'https://www.techtrade.co.nz', '7-10', 'Ground Floor, Suite 6, 101 Station Road, Penrose, Auckland 1061', 'Ewen Morgan', 'Business Manager', 'ewen@techtrade.co.nz', '021 991 186', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Trades as "Techtrade" - boutique, independently owned engineering/technical/trades recruitment agency, single Penrose office. Name+role+email all confirmed directly on https://www.techtrade.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Tech Trade Recruitment Ltd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('ewen@techtrade.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Auckland Wellness Centre', 'Multidisciplinary Clinic (Chiropractic/Acupuncture/TCM)', 'https://aucklandwellness.co.nz', '13', 'E2/27 William Pickering Drive, Rosedale, Auckland 0632', 'Dr Jun Chung', 'Principal Chiropractor', 'info@aucklandwellness.co.nz', '09 600 1939', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Clinic/Other (standout). Independent multidisciplinary practice (chiropractic + sizeable acupuncture/TCM team, 13 named practitioners) across 2 trading sites (Rosedale, Milford) - above the single-practitioner norm already heavily mined in this category. Name+role+email confirmed directly on https://aucklandwellness.co.nz/; surname "Chung" cross-confirmed via Healthpoint''s independent listing of the same clinic. MX ok. Expansion signal: 3rd Silverdale site announced for Feb 2027.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Auckland Wellness Centre'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@aucklandwellness.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Premier Wellness', 'Multidisciplinary Clinic (Osteopathy/Physio/Acupuncture/Massage/Nutrition)', 'https://premierwellness.co.nz', '14', '1 View Road, Unit 2, Glenfield, North Shore, Auckland 0627', 'Tonia Peachey', 'Director', 'info@premierwellness.co.nz', '09 444 3231', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Clinic/Other (standout). Large, genuinely multidisciplinary independent clinic (osteo+physio+acupuncture+massage+nutrition+functional medicine) with 14 named practitioners across 2 North Shore/Hibiscus Coast sites - well above the single-practitioner norm already heavily mined in this category. Name+role+email all confirmed directly on https://premierwellness.co.nz/premier-staff and https://premierwellness.co.nz/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Premier Wellness'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@premierwellness.co.nz'));
