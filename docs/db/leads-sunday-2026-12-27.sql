@@ -2,11 +2,40 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 127 | A: 100 | B: 27
+-- Total: 129 | A: 102 | B: 27
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 54 (43%) | Education: 35 (28%) | Hospitality: 33 (26%) | Clinic/Other: 5 (4%)
--- B-grade ratio: 27/127 = 21.3% (still slightly over the ~20% guideline, improving steadily across
---   five straight batches: 24.5% -> 23.0% -> 22.7% -> 22.0% -> 21.3%; added 0 new B this batch).
+--   Offices: 56 (43%) | Education: 35 (27%) | Hospitality: 33 (26%) | Clinic/Other: 5 (4%)
+-- B-grade ratio: 27/129 = 20.9% (improving further: 24.5% -> 23.0% -> 22.7% -> 22.0% -> 21.3% -> 20.9%;
+--   added 0 new B this batch - several B-grade candidates this batch were deliberately held back, see below).
+-- Batch 18 (final 00:05 NZT firing, last of 4 scheduled tonight): 2 parallel report-only research forks
+--   on fresh ground (Offices in Ellerslie/Birkenhead/Mt Wellington/Sylvia Park; NZQA-registered PTEs in
+--   Mt Roskill/Greenlane; independent driving/trade schools citywide; waterfront hospitality venues in
+--   Westhaven/Ponsonby/Northcote Point). Net this batch: 2 new A-grade leads, 0 new B. Both independently
+--   re-verified by the coordinating session directly against the business's own site (not just trusting
+--   the research fork) before insertion: Walthall Ward Limited (Ellerslie chartered accountants - Carole,
+--   Office Manager, carole@walthallward.co.nz confirmed live on https://www.walthallward.co.nz/team) and
+--   Mint Technology New Zealand Limited (Birkenhead IT managed-services firm - Cameron Hicks, Founder &
+--   CEO, kiaora@mint.net.nz confirmed in the firm's own schema.org homepage data). Several other
+--   candidates were found but NOT added after failed independent verification or a disqualifying issue:
+--   Royal New Zealand Yacht Squadron (Westhaven) - the fork's claimed GM/email pairing came from a
+--   2023-24 handbook; a direct re-check of rnzys.org.nz/about/contact/ just now shows the CURRENT GM is
+--   Georgia Witt, not the fork's name, and no email is visible on the page (Cloudflare email-obfuscated) -
+--   good catch of a stale lead, correctly dropped rather than inserted on faith. Ponsonby Cruising Club
+--   (Westhaven) - a named Hospitality Manager + role-based email was reported, but the club's own
+--   officers page (sporty.co.nz, Cloudflare-blocked) could not be independently opened by either WebFetch
+--   or curl, so per the campaign's page-fetch-failure rule this can only be B at best - held back given
+--   the B-ratio is already near its ~20% guideline. DG Law Ltd (Mt Wellington, verified director via the
+--   NZ Law Society register) and JDW Chartered Accountants (Ellerslie) both had NO findable email on any
+--   own-site/official-register source - skipped per the "email-less lead is useless" rule, not even as B.
+--   Westminster School (Unsworth Heights) turned out to be State-Integrated, not a clean match to the
+--   "private/independent school" brief - skipped. NZ Training Assessments/NZTT Group (Mt Roskill, NZQA
+--   register) had a named contact whose email didn't clearly match her name - too uncertain to grade A,
+--   held back rather than guessed. Niche 2 (independent driving schools / trade training centres) was
+--   confirmed dry again, consistent with an earlier batch's finding - the only candidates are either
+--   large multi-site training orgs (NZMA, Skills Group/E-tec, Unitec) or franchises (AA, Driving Miss
+--   Daisy) and should not be retried. This was the last of the 4 scheduled firings tonight (16:05, 21:05,
+--   23:05, 00:05 NZT); stopping here at the 00:55 Monday NZT wrap-up deadline with the branch pushed and
+--   the PR updated - final campaign total 129 leads (A: 102, B: 27).
 -- Batch 17 (23:05 firing continued, 2 more parallel report-only research forks on genuinely fresh
 --   ground after the prior retry-closure batch found nothing): Education via independent flight
 --   training schools/aero clubs at North Shore Aerodrome and Ardmore Airfield, a sub-niche explicitly
@@ -1049,3 +1078,13 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Legal Associates Limited', 'Law Firm (barristers, solicitors & Notary Public)', 'https://legalassociates.co.nz', NULL, 'Level 1, 31 East Tamaki Road, Papatoetoe, Auckland 2025', 'Ashima Singh', 'Partner / Co-founder', 'ashima@legalassociates.co.nz', '09 279 9439', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent Papatoetoe office (1 other office is in Hamilton, a different city - not a 3+-Auckland-site chain). Name+role confirmed on the official NZ Law Society register (https://www.lawsociety.org.nz/register/ashima-singh); email confirmed directly on https://legalassociates.co.nz homepage. MX ok.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Legal Associates Limited'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('ashima@legalassociates.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Walthall Ward Limited', 'Offices (Chartered Accountants)', 'https://www.walthallward.co.nz', NULL, '642 Great South Road, Ellerslie, Auckland 1051', 'Carole', 'Office Manager', 'carole@walthallward.co.nz', '(09) 579 7354', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Single-office Ellerslie chartered accountancy practice (no other branches found in any directory). Office manager Carole''s email published directly on https://www.walthallward.co.nz/team ("email our office manager on carole@walthallward.co.nz") - independently re-confirmed live by the coordinating session, not just the research fork. MX ok (Microsoft 365 / Outlook). Site carried an active Dec-2026 holiday-hours notice confirming current trading. No cleaning/renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Walthall Ward Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('carole@walthallward.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Mint Technology New Zealand Limited', 'Offices (IT Managed Services)', 'https://mint.net.nz', NULL, '48 Enterprise Street, Birkenhead, Auckland 0626', 'Cameron Hicks', 'Founder & CEO', 'kiaora@mint.net.nz', '09 222 0220', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-office Birkenhead IT managed-services firm founded 2010 (no other NZ locations found); founder named via the firm''s own schema.org Organization data and homepage bio at https://mint.net.nz - independently re-confirmed live by the coordinating session, not just the research fork. Email kiaora@mint.net.nz is the firm''s own published contact address (shared inbox, not an individual address). MX ok. No cleaning/renewal hint found.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Mint Technology New Zealand Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('kiaora@mint.net.nz'));
