@@ -2,9 +2,20 @@
 -- Each insert skips existing companies/emails.
 --
 -- SUMMARY (running totals, updated after each batch)
--- Total: 67 | A: 50 | B: 17
+-- Total: 79 | A: 59 | B: 20
 -- Category mix vs target (Offices ~40%, Education ~25%, Hospitality ~20%, Clinic/Other cap ~15%):
---   Offices: 23 (34%) | Education: 19 (28%) | Hospitality: 23 (34%) | Clinic/Other: 2 (3%)
+--   Offices: 29 (37%) | Education: 21 (27%) | Hospitality: 27 (34%) | Clinic/Other: 2 (3%)
+-- Batch 7 (21:00-21:45 NZT, spanning into the 21:05 scheduled firing, 3 parallel report-only research
+--   forks): Offices via accountants/law/IT/recruitment in Papakura/Pukekohe/Drury (5 A, 1 B - a fresh,
+--   previously-untried South Auckland town-centre angle that paid off well; Drury itself was dry,
+--   mostly new subdivision with little established office stock yet); Hospitality via named-owner
+--   venues on the North Shore (Takapuna/Milford/Browns Bay/Albany: 3 A, 1 B - Albany came back dry for
+--   hospitality); Education via vocational/trade training PTEs (hairdressing/beauty/culinary/massage/
+--   TCM: 1 A, 1 B - this niche turned out to be heavily pre-mined too, e.g. Wellpark College
+--   confirmed closed/in liquidation since 2023). B-grade now 20/79 (25%) - holding steady near the
+--   ~20% cap. Mix is now close to target across the board: Offices 37% (vs 40%), Education 27% (vs
+--   25%), Hospitality 34% (vs 20%, still the one over-target category but all high-quality adds),
+--   Clinic/Other 3% (vs 15% cap, deliberately low by design).
 -- Batch 6 (20:35-21:00 NZT firing, 3 parallel report-only research forks): Offices via accountants/
 --   law/consultancies in St Heliers/Mission Bay/Orakei/Albany (3 A - this exact niche+suburb
 --   combination is now heavily picked over, confirming prior saturation); Hospitality via named-owner
@@ -452,3 +463,63 @@ insert into public.sales_leads (company, industry, website, staff_size, address,
 select 'Dance Dimensions', 'Dance Studio', 'https://www.dancedimensions.co.nz', NULL, '2/8 Curley Avenue, Silverdale, Auckland', NULL, NULL, 'silverdale@dancedimensions.co.nz', NULL, 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent dance studio with 2 NZ locations (Silverdale + Mangawhai - not a 3+-site chain). No named owner/director found on site, email is location-generic. Email confirmed directly on https://www.dancedimensions.co.nz/about. MX ok. Capped at B - no named contact.'
 where not exists (select 1 from public.sales_leads where lower(company) = lower('Dance Dimensions'))
   and not exists (select 1 from public.sales_leads where lower(email) = lower('silverdale@dancedimensions.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'People Passion Limited', 'Recruitment / HR Consultancy', 'https://www.peoplepassion.co.nz', '16', 'Office 2, 4 Graham Street, Pukekohe, Auckland 2120', 'Lara Hellier', 'People Director', 'hello@peoplepassion.co.nz', '(09) 299 2525', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent recruitment/HR firm, own leased Pukekohe office (original/main hub; also New Plymouth and Wanaka). Name+role confirmed on https://www.peoplepassion.co.nz/; email confirmed directly on https://www.peoplepassion.co.nz/contact-us. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('People Passion Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('hello@peoplepassion.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Inder Lamborn & Co Lawyers', 'Law Firm', 'https://www.inderlamborn.co.nz', '6', 'Level 1, 46 Edinburgh Street, Pukekohe, Auckland 2120', 'Craig Inder', 'Director', 'craig@inderlamborn.co.nz', '(09) 283 8481', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Long-established (40+ years) single-site Pukekohe law practice. Name+role+email confirmed directly on https://www.inderlamborn.co.nz/our-team/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Inder Lamborn & Co Lawyers'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('craig@inderlamborn.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Dial A Nerd', 'IT/MSP', 'https://www.dialanerd.nz', '5-10', '6 Cape Hill Road, Pukekohe, Auckland 2120', 'Hanlo Reyneke', 'Director & Owner', 'support@dialanerd.nz', NULL, 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Single-office, owner-operated Pukekohe IT support business, no evidence of other branches. Name+role confirmed on https://www.dialanerd.nz/; email confirmed directly on the same page. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Dial A Nerd'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('support@dialanerd.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Business Plus One Limited', 'Accountants', 'https://www.businessplusone.co.nz', '3-10', 'Unit 2/120 King Street, Pukekohe, Auckland 2120', 'Jeff Rowsell', 'Director / Chartered Accountant', 'rowsell@businessplusone.co.nz', '(09) 283 8428', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Independent single-site Pukekohe accounting practice, no chain risk found. Name+role+email confirmed directly on https://businessplusone.co.nz/firm_profile/team_profiles/jeff_rowsell. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Business Plus One Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('rowsell@businessplusone.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Conveyancing Shop Lawyers Limited', 'Law Firm (Property/Conveyancing)', 'https://www.conveyancingshop.co.nz', '8', '2 King Street, Pukekohe, Auckland 2120', 'Thada Chapman', 'Founder & Director', 'reception@conveyancingshop.co.nz', '0800 SOLICITOR', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Offices. Founded 2005, award-winning small firm with only 2 offices (Pukekohe + Flat Bush/Botany - not a chain). Name+role confirmed on https://www.conveyancingshop.co.nz/about-us; email confirmed directly on https://www.conveyancingshop.co.nz/; Pukekohe address corroborated via NZ Law Society register (own site only states "Botany and Pukekohe" without a full street address). MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Conveyancing Shop Lawyers Limited'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('reception@conveyancingshop.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Webtane', 'Marketing/Digital Agency', 'https://webtane.co.nz', '5', '2/182 Great South Road, Papakura, Auckland 2110', NULL, NULL, 'info@webtane.co.nz', NULL, 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Offices. Small (2025-founded) digital agency with its own leased office suite in Papakura (multi-tenant building, same as other verified local firms). No decision-maker carries an explicit director/owner/partner/founder title on site (only CMO/consultant roles). Email is Cloudflare-display-obfuscated on https://webtane.co.nz/, decoded directly by the coordinator to confirm it genuinely reads info@webtane.co.nz (not guessed). MX ok. Capped at B - no named decision-maker.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Webtane'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('info@webtane.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Nanam', 'Restaurant (Filipino-Spanish Fusion)', 'https://nanam.co.nz', NULL, '178 Hurstmere Road, Takapuna, Auckland', 'Jess Granada', 'Executive Chef and Owner', 'eat@nanam.co.nz', '09 488 9976', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Established Takapuna dinner restaurant on the main Hurstmere Rd strip, single site, independently owned. Owner named via press (The Denizen); email confirmed directly on https://nanam.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Nanam'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('eat@nanam.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Strand Wine Bar', 'Wine Bar / Eatery', 'https://strandwinebar.co.nz', NULL, '4 The Strand, Takapuna, Auckland', 'Harriet Shields', 'Part-Owner and Sommelier', 'admin@strandwinebar.co.nz', '09 485 3888', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Recent opening on Takapuna''s beachfront strand (same small team also runs Vic Road Wine Bar in Devonport - 2 sites, not a chain). Owner named via press (Channel Magazine); email confirmed directly on https://strandwinebar.co.nz/contact. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Strand Wine Bar'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('admin@strandwinebar.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Pym''s of Milford', 'Bar and Eatery', 'https://www.pymsofmilford.com', NULL, '154 Kitchener Road, Milford, Auckland', 'Jacqui Blythe', 'Owner', 'drink@pymsofmilford.com', '021 413 850', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Independent 1970s-themed bar/eatery (55-seat venue + 16-seat bar), single site. Co-owners Jacqui Blythe, Sarah Carroll and Craig Pym named via press (The Denizen) and confirmed directly on the business''s own contact page https://www.pymsofmilford.com/contact-us, where the email is also published. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Pym''s of Milford'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('drink@pymsofmilford.com'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Bays Club', 'Licensed Social/Sports Club (Restaurant/Bar/Function Rooms)', 'https://baysclub.co.nz', NULL, '6 Anzac Road, Browns Bay, Auckland', NULL, NULL, 'gm@baysclub.co.nz', '09 478 8171', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Hospitality. Strong scale fit for commercial cleaning: on-site Tiri View Restaurant, bar, multiple function rooms for weddings/events, open 6 days. No named GM found anywhere (own site dead-ends on a role-only "gm@" address). Email confirmed directly on https://baysclub.co.nz/contact. MX ok. Capped at B - no named contact.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Bays Club'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('gm@baysclub.co.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'New Zealand College of Chinese Medicine', 'Vocational Training (TCM & Massage Therapy, NZQA PTE)', 'https://www.chinesemedicine.ac.nz', NULL, '321 Great South Road, Greenlane, Auckland', 'Dr Jessica Li Feng', 'College Principal', 'auck@chinesemedicine.ac.nz', '0800 888 518', 'sunday-burst-2026-12-27', 'A', 'new', '[Sunday burst 2026-12-27] Category: Education. Independent, single-campus NZQA-registered PTE with its own dedicated classrooms and teaching clinic in Greenlane, offering TCM and Wellness/Relaxation Massage diplomas. Name+role confirmed on https://www.chinesemedicine.ac.nz/team/management-support-staff-2/; email confirmed directly on https://www.chinesemedicine.ac.nz/contact-00/. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('New Zealand College of Chinese Medicine'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('auck@chinesemedicine.ac.nz'));
+
+insert into public.sales_leads (company, industry, website, staff_size, address, contact_name, contact_role, email, phone, source, quality_rank, status, notes)
+select 'Samala Robinson Academy', 'Vocational Training (Makeup Artistry, NZQA PTE)', 'https://www.sramakeup.com', NULL, 'Level 6/7, 3 City Road, Grafton, Auckland CBD 1010', NULL, NULL, 'recruit@sramakeup.com', '027 437 7231', 'sunday-burst-2026-12-27', 'B', 'new', '[Sunday burst 2026-12-27] Category: Education. NZQA-registered PTE teaching Makeup Artistry/Hairstyling and Skin Care/Cosmetics certificates from its own Grafton premises (plus a Manukau delivery site - 2 Auckland sites, not a chain). NZQA register lists a contact (Matt Wilcox) with no title given, so capped at B. Email confirmed directly on https://www.sramakeup.com/about-us. MX ok.'
+where not exists (select 1 from public.sales_leads where lower(company) = lower('Samala Robinson Academy'))
+  and not exists (select 1 from public.sales_leads where lower(email) = lower('recruit@sramakeup.com'));
